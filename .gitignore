@@ -48,3 +48,6 @@ coverage/
 *.log
 tmp/
 temp/
+
+# Generated data
+src/data/generated/
