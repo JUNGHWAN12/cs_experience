@@ -324,20 +324,39 @@ describe('DataPrepVizLab component (StrictMode, 3 presets, sourceLabel, reset, m
     expect(screen.getByText(DATASETS[0].sourceLabel)).toBeInTheDocument();
     expect(screen.getByText(SIMPSON_DATASET.sourceLabel)).toBeInTheDocument();
 
-    // Y-axis truncation toggle & slider
+    // Y-axis truncation toggle & slider: disabled at 0% · 시작값 0 when OFF
     const truncateBtn = screen.getByRole('button', {
       name: /Y축 하단 절단 비교/,
     });
     expect(truncateBtn.className).toContain('min-h-[44px]');
-    fireEvent.click(truncateBtn);
-    expect(truncateBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(truncateBtn).toHaveAttribute('aria-pressed', 'false');
 
     const ySlider = screen.getByLabelText(
       '절단된 Y축 시작값 비율',
     ) as HTMLInputElement;
     expect(ySlider.className).toContain('min-h-[44px]');
+    expect(ySlider).toBeDisabled();
+    expect(ySlider.value).toBe('0');
+    const ySliderLabel = document.querySelector(
+      'label[for="y-truncate-slider"]',
+    ) as HTMLLabelElement;
+    expect(ySliderLabel.textContent).toContain('0% · 시작값 0');
+
+    // Enable Y-axis truncation -> slider becomes active at 85% and adjustable
+    fireEvent.click(truncateBtn);
+    expect(truncateBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(ySlider).toBeEnabled();
+    expect(ySlider.value).toBe('85');
     fireEvent.change(ySlider, { target: { value: '85' } });
     expect(ySlider.value).toBe('85');
+
+    // Toggle Y-axis truncation OFF again -> slider resets readout to 0% · 시작값 0 (never 85% · 시작값 0)
+    fireEvent.click(truncateBtn);
+    expect(truncateBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(ySlider).toBeDisabled();
+    expect(ySlider.value).toBe('0');
+    expect(ySliderLabel.textContent).toContain('0% · 시작값 0');
+    expect(ySliderLabel.textContent).not.toContain('85%');
 
     // Scatter plot SVG uses role="group" with keyboard-activatable data point buttons
     const scatterSvg = screen.getByRole('group', { name: '상관관계 산점도' });
@@ -369,9 +388,19 @@ describe('DataPrepVizLab component (StrictMode, 3 presets, sourceLabel, reset, m
     expect(rAfter).not.toBe(rBefore);
     expect(rAfter).toContain('0.99');
 
-    // Simpson's Paradox toggle switches overall -> subgroup breakdown
+    // Simpson's Paradox toggle switches overall -> subgroup breakdown with consistent group colors
     expect(screen.getByText(/40\.0%/)).toBeInTheDocument();
     expect(screen.getByText(/64\.0%/)).toBeInTheDocument();
+
+    const overallBarA = document.querySelector(
+      '[data-simpson-group="지원군 A"]',
+    ) as HTMLElement;
+    const overallBarB = document.querySelector(
+      '[data-simpson-group="지원군 B"]',
+    ) as HTMLElement;
+    expect(overallBarA.style.backgroundColor).toBe('rgb(26, 75, 224)');
+    expect(overallBarB.style.backgroundColor).toBe('rgb(89, 89, 89)');
+
     const simpsonBtn = screen.getByRole('button', {
       name: /세부 학과별 분해 보기/,
     });
@@ -379,6 +408,21 @@ describe('DataPrepVizLab component (StrictMode, 3 presets, sourceLabel, reset, m
     expect(simpsonBtn).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText(/공학부/)).toBeInTheDocument();
     expect(screen.getByText(/인문부/)).toBeInTheDocument();
+
+    const subgroupBarsA = Array.from(
+      document.querySelectorAll('[data-simpson-group="지원군 A"]'),
+    ) as HTMLElement[];
+    const subgroupBarsB = Array.from(
+      document.querySelectorAll('[data-simpson-group="지원군 B"]'),
+    ) as HTMLElement[];
+    expect(subgroupBarsA).toHaveLength(2);
+    expect(subgroupBarsB).toHaveLength(2);
+    for (const barA of subgroupBarsA) {
+      expect(barA.style.backgroundColor).toBe('rgb(26, 75, 224)');
+    }
+    for (const barB of subgroupBarsB) {
+      expect(barB.style.backgroundColor).toBe('rgb(89, 89, 89)');
+    }
 
     unmount();
     expect(onPlaybackChange).toHaveBeenLastCalledWith(null);

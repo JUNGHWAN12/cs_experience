@@ -460,6 +460,32 @@ describe('PathfindingLab component (StrictMode, touch-canvas pointer drawing, Pl
     expect(screen.getByTestId('puzzle-h1-value').textContent).toBe('2');
     expect(screen.getByTestId('puzzle-h2-value').textContent).toBe('2');
 
+    // Solvable hard board under h1 (misplaced) exceeding 5000 expansions shows expansion-limit message
+    rerender(
+      createElement(
+        StrictMode,
+        null,
+        createElement(PathfindingLab, {
+          presetId: 'eight-puzzle',
+          presentationMode: false,
+          resetSignal: 2,
+          seed: 1,
+          initialParams: {
+            board: [8, 6, 7, 2, 5, 4, 3, 0, 1],
+            heuristic: 'misplaced',
+          },
+          onParamsChange,
+          onPlaybackChange,
+          onSummaryChange,
+        }),
+      ),
+    );
+
+    expect(
+      screen.getByText(/탐색 상한\(5000개 확장\) 내에 풀이를 찾지 못했습니다/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/A\* 최단 풀이\(0수\)/)).not.toBeInTheDocument();
+
     unmount();
     expect(onPlaybackChange).toHaveBeenLastCalledWith(null);
   });

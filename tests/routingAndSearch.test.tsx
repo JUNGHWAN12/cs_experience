@@ -1200,4 +1200,142 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
       (document.querySelector('.print-sheet') as HTMLElement).textContent,
     ).not.toContain('EDITED');
   });
+
+  it('remounts real data-prep-viz-lab across preset switches so revisiting Preset A via Back or external URL restores custom ?p= and ?seed= without stale clobbering', async () => {
+    const customHistoryParams = {
+      datasetId: 'school-energy-usage',
+      column: 'kwh',
+      missingStrategy: 'mean',
+      removeOutliers: false,
+      normalization: 'minmax',
+    };
+    const encodedHistoryCustom = encodeUrlParams(customHistoryParams);
+
+    const customExternalParams = {
+      datasetId: 'temp-icecream',
+      column: 'poolVisitors',
+      missingStrategy: 'drop',
+      removeOutliers: true,
+      normalization: 'zscore',
+    };
+    const encodedExternalCustom = encodeUrlParams(customExternalParams);
+
+    let currentSearch = '';
+    let routerNavigate: ReturnType<typeof useNavigate> | null = null;
+
+    function RouterProbe() {
+      const loc = useLocation();
+      const nav = useNavigate();
+      currentSearch = loc.search;
+      routerNavigate = nav;
+      return null;
+    }
+
+    render(
+      <MemoryRouter
+        initialEntries={[
+          `/lab/data-prep-viz-lab?preset=preprocess-iqr&p=${encodedHistoryCustom}&seed=99`,
+          '/lab/data-prep-viz-lab?preset=preprocess-iqr',
+        ]}
+        initialIndex={1}
+      >
+        <RouterProbe />
+        <App />
+      </MemoryRouter>,
+    );
+
+    // 1) Mount on Preset A (preprocess-iqr) and edit a parameter (toggle IQR outlier removal)
+    await waitFor(
+      () => {
+        const el = document.querySelector('[data-lab-id="data-prep-viz-lab"]');
+        expect(el).toBeInTheDocument();
+        expect(el?.getAttribute('data-preset-id')).toBe('preprocess-iqr');
+      },
+      { timeout: 4000 },
+    );
+
+    const outlierBtn = screen.getByRole('button', { name: /IQR 이상치 제거/ });
+    fireEvent.click(outlierBtn);
+    expect(outlierBtn).toHaveAttribute('aria-pressed', 'true');
+
+    await waitFor(() => {
+      const sp = new URLSearchParams(currentSearch);
+      expect(decodeUrlParams(sp.get('p'))).toMatchObject({
+        datasetId: 'student-sleep-score',
+        removeOutliers: true,
+      });
+    });
+
+    // 2) Switch to Preset B (table-join)
+    const presetGroup = screen.getByRole('group', { name: '체험 프리셋 선택' });
+    fireEvent.click(
+      within(presetGroup).getByRole('button', { name: /두 테이블 통합/ }),
+    );
+    await waitFor(() => {
+      const el = document.querySelector('[data-lab-id="data-prep-viz-lab"]');
+      expect(el?.getAttribute('data-preset-id')).toBe('table-join');
+    });
+
+    // 3) Browser Back to history entry Preset A?p=<custom>&seed=99 -> must restore custom params & seed=99
+    act(() => {
+      routerNavigate!(-1);
+    });
+    await waitFor(() => {
+      const el = document.querySelector('[data-lab-id="data-prep-viz-lab"]');
+      expect(el?.getAttribute('data-preset-id')).toBe('preprocess-iqr');
+      expect(
+        (screen.getByLabelText('데이터셋 선택') as HTMLSelectElement).value,
+      ).toBe('school-energy-usage');
+    });
+
+    expect(
+      (screen.getByLabelText('분석 열 선택') as HTMLSelectElement).value,
+    ).toBe('kwh');
+    expect(
+      screen.getByRole('button', { name: /IQR 이상치 제거/ }),
+    ).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /Min-Max/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const backSearch = new URLSearchParams(currentSearch);
+    expect(backSearch.get('seed')).toBe('99');
+    expect(decodeUrlParams(backSearch.get('p'))).toEqual(customHistoryParams);
+
+    // 4) Switch to Preset B again, then external navigation to Preset A?p=<custom2>&seed=105
+    fireEvent.click(
+      within(presetGroup).getByRole('button', { name: /두 테이블 통합/ }),
+    );
+    await waitFor(() => {
+      const el = document.querySelector('[data-lab-id="data-prep-viz-lab"]');
+      expect(el?.getAttribute('data-preset-id')).toBe('table-join');
+    });
+
+    act(() => {
+      routerNavigate!(
+        `/lab/data-prep-viz-lab?preset=preprocess-iqr&p=${encodedExternalCustom}&seed=105`,
+      );
+    });
+    await waitFor(() => {
+      const el = document.querySelector('[data-lab-id="data-prep-viz-lab"]');
+      expect(el?.getAttribute('data-preset-id')).toBe('preprocess-iqr');
+      expect(
+        (screen.getByLabelText('데이터셋 선택') as HTMLSelectElement).value,
+      ).toBe('temp-icecream');
+    });
+
+    expect(
+      (screen.getByLabelText('분석 열 선택') as HTMLSelectElement).value,
+    ).toBe('poolVisitors');
+    expect(
+      screen.getByRole('button', { name: /IQR 이상치 제거/ }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Z-점수/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const extSearch = new URLSearchParams(currentSearch);
+    expect(extSearch.get('seed')).toBe('105');
+    expect(decodeUrlParams(extSearch.get('p'))).toEqual(customExternalParams);
+  });
 });

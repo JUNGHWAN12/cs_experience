@@ -478,6 +478,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
       items,
       minVal,
       maxVal,
+      effectivePercent,
       safeTruncatedStart,
       trueRatio,
       visualRatio,
@@ -1569,7 +1570,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
               htmlFor="y-truncate-slider"
               className="text-sm font-medium text-[#111111]"
             >
-              절단된 Y축 시작값 비율 ({vizState.truncateStartPercent}% · 시작값{' '}
+              절단된 Y축 시작값 비율 ({vizBarData.effectivePercent}% · 시작값{' '}
               <span className="tabular-nums">{vizBarData.safeTruncatedStart}</span>)
             </label>
             <input
@@ -1579,7 +1580,8 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
               min={0}
               max={95}
               step={5}
-              value={vizState.truncateStartPercent}
+              disabled={!vizState.truncateYAxis}
+              value={vizBarData.effectivePercent}
               onChange={(e) => {
                 const nextPct = Number(e.target.value);
                 setVizScoped((prev) => ({
@@ -1591,7 +1593,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                   },
                 }));
               }}
-              className="min-h-[44px] flex-1 min-w-[160px] accent-[#1a4be0]"
+              className="min-h-[44px] flex-1 min-w-[160px] accent-[#1a4be0] disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
@@ -2012,7 +2014,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
               <div className="text-sm font-medium text-[#111111]">
                 전체 합산 합격률 (집단 크기 차이 미반영)
               </div>
-              {simpsonEvaluation.overallByGroup.map((g, idx) => (
+              {simpsonEvaluation.overallByGroup.map((g) => (
                 <div key={g.group} className="space-y-1">
                   <div className="flex justify-between text-sm tabular-nums">
                     <span className="font-medium text-[#111111]">
@@ -2024,10 +2026,12 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                   </div>
                   <div className="h-6 w-full rounded-[var(--r-sm)] bg-white border border-[var(--p-line)] overflow-hidden">
                     <div
+                      data-simpson-group={g.group}
                       className="h-full transition-all"
                       style={{
                         width: `${Math.round(g.rate * 100)}%`,
-                        backgroundColor: idx === 1 ? '#1a4be0' : '#595959',
+                        backgroundColor:
+                          g.group === '지원군 A' ? '#1a4be0' : '#595959',
                       }}
                     />
                   </div>
@@ -2044,7 +2048,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                   <div className="text-sm font-medium text-[#111111]">
                     {sub.subgroup} 세부 합격률
                   </div>
-                  {sub.groups.map((g, idx) => (
+                  {sub.groups.map((g) => (
                     <div key={g.group} className="space-y-1">
                       <div className="flex justify-between text-sm tabular-nums">
                         <span className="font-medium text-[#111111]">
@@ -2056,10 +2060,12 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                       </div>
                       <div className="h-6 w-full rounded-[var(--r-sm)] bg-white border border-[var(--p-line)] overflow-hidden">
                         <div
+                          data-simpson-group={g.group}
                           className="h-full transition-all"
                           style={{
                             width: `${Math.round(g.rate * 100)}%`,
-                            backgroundColor: idx === 0 ? '#1a4be0' : '#595959',
+                            backgroundColor:
+                              g.group === '지원군 A' ? '#1a4be0' : '#595959',
                           }}
                         />
                       </div>

@@ -689,6 +689,7 @@ export function LabWorkspacePage({
         >
           {LazyLab && (
             <LazyLab
+              key={`${lab.id}:${preset.id}`}
               presetId={preset.id}
               conceptId={concept?.id}
               presentationMode={presentationMode}

@@ -882,7 +882,9 @@ export default function PathfindingLab({
                   ? 'border-[#111111] bg-[var(--p-surface)] text-[#111111]'
                   : displayedEval.isGoal
                     ? 'border-[var(--p-accent)] bg-[#e9edf7] text-[#111111]'
-                    : 'border-[var(--p-line)] bg-[var(--p-bg)] text-[var(--p-ink)]',
+                    : !puzzleSolution.solved
+                      ? 'border-[#111111] bg-[var(--p-surface)] text-[#111111]'
+                      : 'border-[var(--p-line)] bg-[var(--p-bg)] text-[var(--p-ink)]',
               ].join(' ')}
             >
               {!displayedEval.solvable ? (
@@ -893,6 +895,14 @@ export default function PathfindingLab({
               ) : displayedEval.isGoal ? (
                 <p className="m-0 font-medium text-[var(--p-accent)]">
                   목표 상태 도달! 아래 재생 막대로 초기 배치에서 목표까지의 최단 이동({puzzleSolution.moves}수)을 다시 확인할 수 있습니다.
+                </p>
+              ) : !puzzleSolution.solved ? (
+                <p className="m-0 font-medium text-[#111111]">
+                  탐색 상한({puzzleSolution.expanded}개 확장) 내에 풀이를 찾지 못했습니다 —{' '}
+                  {puzzle.heuristic === 'misplaced'
+                    ? 'h2(맨해튼 거리)로 바꾸거나 '
+                    : ''}
+                  타일을 움직여 목표 상태에 더 가까운 배치로 시도해 보세요.
                 </p>
               ) : (
                 <p className="m-0 text-[var(--p-ink)]">
