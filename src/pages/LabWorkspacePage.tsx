@@ -32,6 +32,14 @@ import type {
 
 const DEFAULT_SEED = 42;
 
+function makeUrlKey(
+  scopeKey: string,
+  p: string | null,
+  rawSeed: string | null,
+): string {
+  return `${scopeKey}|${p ?? ''}|${rawSeed ?? ''}`;
+}
+
 /**
  * Module-level cache of React.lazy wrappers keyed by lab.id so lazy lab
  * components keep a stable reference and never remount on re-render.
@@ -124,6 +132,11 @@ interface WorkspaceRuntimeState {
   pendingCleanReset: boolean;
 }
 
+interface ScopedValue<T> {
+  scopeKey: string;
+  value: T;
+}
+
 export interface LabWorkspacePageProps {
   onPresentationActiveChange?: (active: boolean) => void;
 }
@@ -166,10 +179,12 @@ export function LabWorkspacePage({
     };
   }, [isReadyLab, presentationMode, onPresentationActiveChange]);
 
-  const [playback, setPlayback] = useState<StepPlaybackState | null>(null);
-  const [labSummary, setLabSummary] = useState<LabExperimentSummary | null>(
-    null,
-  );
+  const [playbackState, setPlaybackState] = useState<
+    ScopedValue<StepPlaybackState | null>
+  >(() => ({ scopeKey: currentScopeKey, value: null }));
+  const [summaryState, setSummaryState] = useState<
+    ScopedValue<LabExperimentSummary | null>
+  >(() => ({ scopeKey: currentScopeKey, value: null }));
   const [workspaceState, setWorkspaceState] = useState<WorkspaceRuntimeState>(
     () => ({
       scopeKey: currentScopeKey,
@@ -181,72 +196,125 @@ export function LabWorkspacePage({
     }),
   );
 
-  // Only read/written inside effects and callbacks (never mutated during render).
-  const lastSyncedRef = useRef<{
+  // Separate URL observation tracking from outgoing self-initiated writes.
+  // Never mutated during render (read/written only in effects and callbacks).
+  const prevObservedRef = useRef<{ scopeKey: string; urlKey: string }>({
+    scopeKey: currentScopeKey,
+    urlKey: makeUrlKey(currentScopeKey, rawEncodedParams, rawSeedParam),
+  });
+  const lastEmittedRef = useRef<{
     scopeKey: string;
     p: string | null;
     seed: number;
+    rawSeed: string | null;
   }>({
     scopeKey: currentScopeKey,
     p: rawEncodedParams,
     seed: urlSeed,
+    rawSeed: rawSeedParam,
   });
+  const selfWrittenUrlKeysRef = useRef<Set<string>>(new Set());
 
-  // Synchronize external URL changes (lab/preset switch, browser Back/Forward,
-  // or completion of a clean reset transition) without churning initialParams
-  // on outgoing onParamsChange writes.
+  // Synchronize ONLY genuine external URL changes (browser Back/Forward or
+  // external links). Self-initiated writes from handleParamsChange /
+  // handleReset / handleSelectPreset are recognized via selfWrittenUrlKeysRef
+  // so child effects running before this parent effect are never clobbered.
   useEffect(() => {
-    const scopeChanged = lastSyncedRef.current.scopeKey !== currentScopeKey;
-    if (scopeChanged) {
-      lastSyncedRef.current = {
-        scopeKey: currentScopeKey,
-        p: rawEncodedParams,
-        seed: urlSeed,
-      };
-      setPlayback(null);
-      setLabSummary(null);
-      setWorkspaceState({
-        scopeKey: currentScopeKey,
-        seed: urlSeed,
-        initialParams: decodedUrlParams ?? undefined,
-        liveParams: null,
-        resetSignal: 0,
-        pendingCleanReset: false,
+    const observedUrlKey = makeUrlKey(
+      currentScopeKey,
+      rawEncodedParams,
+      rawSeedParam,
+    );
+
+    if (prevObservedRef.current.urlKey === observedUrlKey) {
+      return;
+    }
+
+    const scopeChanged = prevObservedRef.current.scopeKey !== currentScopeKey;
+    prevObservedRef.current = {
+      scopeKey: currentScopeKey,
+      urlKey: observedUrlKey,
+    };
+
+    if (selfWrittenUrlKeysRef.current.has(observedUrlKey)) {
+      const latestEmittedUrlKey = makeUrlKey(
+        lastEmittedRef.current.scopeKey,
+        lastEmittedRef.current.p,
+        lastEmittedRef.current.rawSeed,
+      );
+      if (observedUrlKey === latestEmittedUrlKey) {
+        selfWrittenUrlKeysRef.current.clear();
+      } else {
+        selfWrittenUrlKeysRef.current.delete(observedUrlKey);
+      }
+      setWorkspaceState((prev) => {
+        if (prev.scopeKey !== currentScopeKey) {
+          return {
+            scopeKey: currentScopeKey,
+            seed: urlSeed,
+            initialParams: decodedUrlParams ?? undefined,
+            liveParams: null,
+            resetSignal: 0,
+            pendingCleanReset: false,
+          };
+        }
+        if (scopeChanged && decodedUrlParams !== null) {
+          return {
+            ...prev,
+            initialParams: decodedUrlParams,
+            pendingCleanReset: false,
+          };
+        }
+        return prev.pendingCleanReset
+          ? { ...prev, pendingCleanReset: false }
+          : prev;
       });
       return;
     }
 
-    if (workspaceState.pendingCleanReset) {
-      if (rawEncodedParams === null && rawSeedParam === null) {
-        lastSyncedRef.current = {
+    // Genuine external URL change (browser Back/Forward or external <Link>).
+    if (scopeChanged) {
+      const childAlreadyEmittedForNewScope =
+        lastEmittedRef.current.scopeKey === currentScopeKey;
+      if (!childAlreadyEmittedForNewScope) {
+        selfWrittenUrlKeysRef.current.clear();
+        lastEmittedRef.current = {
           scopeKey: currentScopeKey,
-          p: null,
-          seed: DEFAULT_SEED,
+          p: rawEncodedParams,
+          seed: urlSeed,
+          rawSeed: rawSeedParam,
         };
-        setWorkspaceState((prev) =>
-          prev.pendingCleanReset ? { ...prev, pendingCleanReset: false } : prev,
-        );
+        setWorkspaceState({
+          scopeKey: currentScopeKey,
+          seed: urlSeed,
+          initialParams: decodedUrlParams ?? undefined,
+          liveParams: null,
+          resetSignal: 0,
+          pendingCleanReset: false,
+        });
+      } else if (decodedUrlParams !== null) {
+        setWorkspaceState((prev) => ({
+          ...prev,
+          initialParams: decodedUrlParams,
+        }));
       }
       return;
     }
 
-    if (
-      lastSyncedRef.current.p === rawEncodedParams &&
-      lastSyncedRef.current.seed === urlSeed
-    ) {
-      return;
-    }
+    selfWrittenUrlKeysRef.current.clear();
 
-    // External navigation (e.g., browser Back/Forward to a prior ?p= or empty ?p=)
-    lastSyncedRef.current = {
+    // Same scope, external ?p= or ?seed= change (e.g., browser Back to prior
+    // params or empty ?p=): clear stale liveParams/playback/summary and notify
+    // the lab via resetSignal so it re-hydrates from the restored URL.
+    lastEmittedRef.current = {
       scopeKey: currentScopeKey,
       p: rawEncodedParams,
       seed: urlSeed,
+      rawSeed: rawSeedParam,
     };
-    setPlayback(null);
-    setLabSummary(null);
+    setPlaybackState({ scopeKey: currentScopeKey, value: null });
+    setSummaryState({ scopeKey: currentScopeKey, value: null });
     setWorkspaceState((prev) => ({
-      ...prev,
       scopeKey: currentScopeKey,
       seed: urlSeed,
       initialParams: decodedUrlParams ?? undefined,
@@ -260,7 +328,6 @@ export function LabWorkspacePage({
     rawSeedParam,
     urlSeed,
     decodedUrlParams,
-    workspaceState.pendingCleanReset,
   ]);
 
   const isScopeSynced = workspaceState.scopeKey === currentScopeKey;
@@ -273,6 +340,10 @@ export function LabWorkspacePage({
   const activePendingCleanReset = isScopeSynced
     ? workspaceState.pendingCleanReset
     : false;
+  const activePlayback =
+    playbackState.scopeKey === currentScopeKey ? playbackState.value : null;
+  const activeLabSummary =
+    summaryState.scopeKey === currentScopeKey ? summaryState.value : null;
 
   const handleTogglePresentation = useCallback(() => {
     setSearchParams(
@@ -291,28 +362,56 @@ export function LabWorkspacePage({
 
   const handleSelectPreset = useCallback(
     (nextPresetId: string) => {
+      if (!lab) {
+        return;
+      }
+      const resolvedNext = resolvePresetForLab(lab.id, nextPresetId);
+      if (!resolvedNext || resolvedNext.id === preset?.id) {
+        return;
+      }
+
+      const nextScopeKey = `${lab.id}:${resolvedNext.id}`;
+      const nextUrlKey = makeUrlKey(nextScopeKey, null, rawSeedParam);
+
+      lastEmittedRef.current = {
+        scopeKey: nextScopeKey,
+        p: null,
+        seed: urlSeed,
+        rawSeed: rawSeedParam,
+      };
+      selfWrittenUrlKeysRef.current.clear();
+      selfWrittenUrlKeysRef.current.add(nextUrlKey);
+
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          next.set('preset', nextPresetId);
+          next.set('preset', resolvedNext.id);
           next.delete('p');
           return next;
         },
         { replace: true },
       );
     },
-    [setSearchParams],
+    [lab, preset?.id, rawSeedParam, urlSeed, setSearchParams],
   );
 
   const handleReset = useCallback(() => {
     const needsUrlFlush = rawEncodedParams !== null || rawSeedParam !== null;
-    lastSyncedRef.current = {
+    const cleanUrlKey = makeUrlKey(currentScopeKey, null, null);
+
+    lastEmittedRef.current = {
       scopeKey: currentScopeKey,
       p: null,
       seed: DEFAULT_SEED,
+      rawSeed: null,
     };
-    setPlayback(null);
-    setLabSummary(null);
+    selfWrittenUrlKeysRef.current.clear();
+    if (needsUrlFlush && prevObservedRef.current.urlKey !== cleanUrlKey) {
+      selfWrittenUrlKeysRef.current.add(cleanUrlKey);
+    }
+
+    setPlaybackState({ scopeKey: currentScopeKey, value: null });
+    setSummaryState({ scopeKey: currentScopeKey, value: null });
     setWorkspaceState((prev) => ({
       scopeKey: currentScopeKey,
       seed: DEFAULT_SEED,
@@ -321,6 +420,7 @@ export function LabWorkspacePage({
       resetSignal: prev.resetSignal + 1,
       pendingCleanReset: needsUrlFlush,
     }));
+
     if (needsUrlFlush) {
       setSearchParams(
         (prev) => {
@@ -344,27 +444,45 @@ export function LabWorkspacePage({
         encoded = null;
       }
 
+      const desiredRawSeed = String(normalized);
       if (
-        lastSyncedRef.current.scopeKey === currentScopeKey &&
-        lastSyncedRef.current.p === encoded &&
-        lastSyncedRef.current.seed === normalized
+        lastEmittedRef.current.scopeKey === currentScopeKey &&
+        lastEmittedRef.current.p === encoded &&
+        lastEmittedRef.current.seed === normalized &&
+        lastEmittedRef.current.rawSeed === desiredRawSeed
       ) {
         return;
       }
 
-      lastSyncedRef.current = {
+      lastEmittedRef.current = {
         scopeKey: currentScopeKey,
         p: encoded,
         seed: normalized,
+        rawSeed: desiredRawSeed,
       };
 
-      setWorkspaceState((prev) => ({
-        ...prev,
-        scopeKey: currentScopeKey,
-        seed: normalized,
-        liveParams: nextParams,
-        pendingCleanReset: false,
-      }));
+      const nextUrlKey = makeUrlKey(currentScopeKey, encoded, desiredRawSeed);
+      if (prevObservedRef.current.urlKey !== nextUrlKey) {
+        selfWrittenUrlKeysRef.current.add(nextUrlKey);
+      }
+
+      setWorkspaceState((prev) =>
+        prev.scopeKey === currentScopeKey
+          ? {
+              ...prev,
+              seed: normalized,
+              liveParams: nextParams,
+              pendingCleanReset: false,
+            }
+          : {
+              scopeKey: currentScopeKey,
+              seed: normalized,
+              initialParams: undefined,
+              liveParams: nextParams,
+              resetSignal: 0,
+              pendingCleanReset: false,
+            },
+      );
 
       setSearchParams(
         (prev) => {
@@ -391,16 +509,16 @@ export function LabWorkspacePage({
 
   const handlePlaybackChange = useCallback(
     (nextPlayback: StepPlaybackState | null) => {
-      setPlayback(nextPlayback);
+      setPlaybackState({ scopeKey: currentScopeKey, value: nextPlayback });
     },
-    [],
+    [currentScopeKey],
   );
 
   const handleSummaryChange = useCallback(
     (nextSummary: LabExperimentSummary) => {
-      setLabSummary(nextSummary);
+      setSummaryState({ scopeKey: currentScopeKey, value: nextSummary });
     },
-    [],
+    [currentScopeKey],
   );
 
   const shareUrl = useMemo(() => {
@@ -446,11 +564,11 @@ export function LabWorkspacePage({
     if (!lab || !preset) {
       return null;
     }
-    if (labSummary) {
+    if (activeLabSummary) {
       return {
-        ...labSummary,
-        seed: labSummary.seed ?? activeSeed,
-        reproduceUrl: labSummary.reproduceUrl || shareUrl,
+        ...activeLabSummary,
+        seed: activeLabSummary.seed ?? activeSeed,
+        reproduceUrl: activeLabSummary.reproduceUrl || shareUrl,
       };
     }
 
@@ -474,7 +592,7 @@ export function LabWorkspacePage({
   }, [
     lab,
     preset,
-    labSummary,
+    activeLabSummary,
     activeSeed,
     shareUrl,
     activeInitialParams,
@@ -523,7 +641,7 @@ export function LabWorkspacePage({
       onTogglePresentation={handleTogglePresentation}
       onSelectPreset={handleSelectPreset}
       onReset={handleReset}
-      playback={playback}
+      playback={activePlayback}
       summary={effectiveSummary}
       shareUrl={shareUrl}
     >
