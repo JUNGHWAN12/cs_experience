@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout';
 
@@ -62,7 +62,17 @@ export default function App() {
     }
   }, [isLabRoute]);
 
+  const prevPathnameRef = useRef(location.pathname);
+
   useEffect(() => {
+    const pathnameChanged = prevPathnameRef.current !== location.pathname;
+    prevPathnameRef.current = location.pathname;
+    if (!pathnameChanged) {
+      return;
+    }
+    if (new URLSearchParams(location.search).has('focus')) {
+      return;
+    }
     if (
       typeof window !== 'undefined' &&
       typeof navigator !== 'undefined' &&
@@ -71,7 +81,7 @@ export default function App() {
     ) {
       window.scrollTo(0, 0);
     }
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   return (
     <Layout hideChrome={hideChrome}>

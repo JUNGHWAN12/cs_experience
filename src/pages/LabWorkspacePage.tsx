@@ -95,7 +95,7 @@ class LabErrorBoundary extends Component<
           <p className="text-base font-medium text-[var(--p-ink)]">
             체험 랩 실행 중 오류가 발생했습니다.
           </p>
-          <p className="text-[14px] text-[var(--p-muted)]">
+          <p className="text-base text-[var(--p-muted)]">
             초기화 버튼을 눌러 기본 설정으로 다시 시작해 보세요.
           </p>
           <button
@@ -115,6 +115,15 @@ class LabErrorBoundary extends Component<
   }
 }
 
+interface WorkspaceRuntimeState {
+  scopeKey: string;
+  seed: number;
+  initialParams: Record<string, unknown> | undefined;
+  liveParams: Record<string, unknown> | null;
+  resetSignal: number;
+  pendingCleanReset: boolean;
+}
+
 export interface LabWorkspacePageProps {
   onPresentationActiveChange?: (active: boolean) => void;
 }
@@ -130,8 +139,16 @@ export function LabWorkspacePage({
     ? resolvePresetForLab(lab.id, searchParams.get('preset'))
     : undefined;
 
-  const seed = normalizeSeed(searchParams.get('seed'), DEFAULT_SEED);
+  const currentScopeKey = `${lab?.id ?? ''}:${preset?.id ?? ''}`;
+  const rawSeedParam = searchParams.get('seed');
+  const urlSeed = normalizeSeed(rawSeedParam, DEFAULT_SEED);
   const rawEncodedParams = searchParams.get('p');
+  const decodedUrlParams = useMemo(
+    () => decodeUrlParams(rawEncodedParams),
+    [rawEncodedParams],
+  );
+  const validEncodedP =
+    rawEncodedParams && decodedUrlParams !== null ? rawEncodedParams : null;
 
   const rawConceptId = searchParams.get('concept');
   const concept = useMemo(
@@ -149,61 +166,113 @@ export function LabWorkspacePage({
     };
   }, [isReadyLab, presentationMode, onPresentationActiveChange]);
 
-  const [resetSignal, setResetSignal] = useState(0);
   const [playback, setPlayback] = useState<StepPlaybackState | null>(null);
   const [labSummary, setLabSummary] = useState<LabExperimentSummary | null>(
     null,
   );
-  const [liveParams, setLiveParams] = useState<Record<string, unknown> | null>(
-    null,
+  const [workspaceState, setWorkspaceState] = useState<WorkspaceRuntimeState>(
+    () => ({
+      scopeKey: currentScopeKey,
+      seed: urlSeed,
+      initialParams: decodedUrlParams ?? undefined,
+      liveParams: null,
+      resetSignal: 0,
+      pendingCleanReset: false,
+    }),
   );
 
-  const selfWrittenPRef = useRef<string | null>(null);
-  const lastSyncedRef = useRef<{ p: string | null; seed: number }>({
+  // Only read/written inside effects and callbacks (never mutated during render).
+  const lastSyncedRef = useRef<{
+    scopeKey: string;
+    p: string | null;
+    seed: number;
+  }>({
+    scopeKey: currentScopeKey,
     p: rawEncodedParams,
-    seed,
+    seed: urlSeed,
   });
 
-  // Keep initialParams referentially stable across outgoing onParamsChange writes
-  // so labs do not re-initialize or loop infinitely when syncing params to the URL.
-  const initialParamsRef = useRef<{
-    scopeKey: string;
-    rawP: string | null;
-    value: Record<string, unknown> | undefined;
-  }>({ scopeKey: '', rawP: null, value: undefined });
-
-  const scopeKey = `${lab?.id ?? ''}:${preset?.id ?? ''}:${resetSignal}`;
-  if (
-    initialParamsRef.current.scopeKey !== scopeKey ||
-    (initialParamsRef.current.rawP !== rawEncodedParams &&
-      rawEncodedParams !== selfWrittenPRef.current)
-  ) {
-    initialParamsRef.current = {
-      scopeKey,
-      rawP: rawEncodedParams,
-      value: decodeUrlParams(rawEncodedParams) ?? undefined,
-    };
-  }
-  const initialParams = initialParamsRef.current.value;
-
-  const validEncodedP = useMemo(() => {
-    if (!rawEncodedParams) {
-      return null;
-    }
-    return decodeUrlParams(rawEncodedParams) !== null
-      ? rawEncodedParams
-      : null;
-  }, [rawEncodedParams]);
-
-  // Reset transient playback & summary whenever lab or preset changes
+  // Synchronize external URL changes (lab/preset switch, browser Back/Forward,
+  // or completion of a clean reset transition) without churning initialParams
+  // on outgoing onParamsChange writes.
   useEffect(() => {
-    selfWrittenPRef.current = null;
-    lastSyncedRef.current = { p: rawEncodedParams, seed };
+    const scopeChanged = lastSyncedRef.current.scopeKey !== currentScopeKey;
+    if (scopeChanged) {
+      lastSyncedRef.current = {
+        scopeKey: currentScopeKey,
+        p: rawEncodedParams,
+        seed: urlSeed,
+      };
+      setPlayback(null);
+      setLabSummary(null);
+      setWorkspaceState({
+        scopeKey: currentScopeKey,
+        seed: urlSeed,
+        initialParams: decodedUrlParams ?? undefined,
+        liveParams: null,
+        resetSignal: 0,
+        pendingCleanReset: false,
+      });
+      return;
+    }
+
+    if (workspaceState.pendingCleanReset) {
+      if (rawEncodedParams === null && rawSeedParam === null) {
+        lastSyncedRef.current = {
+          scopeKey: currentScopeKey,
+          p: null,
+          seed: DEFAULT_SEED,
+        };
+        setWorkspaceState((prev) =>
+          prev.pendingCleanReset ? { ...prev, pendingCleanReset: false } : prev,
+        );
+      }
+      return;
+    }
+
+    if (
+      lastSyncedRef.current.p === rawEncodedParams &&
+      lastSyncedRef.current.seed === urlSeed
+    ) {
+      return;
+    }
+
+    // External navigation (e.g., browser Back/Forward to a prior ?p= or empty ?p=)
+    lastSyncedRef.current = {
+      scopeKey: currentScopeKey,
+      p: rawEncodedParams,
+      seed: urlSeed,
+    };
     setPlayback(null);
     setLabSummary(null);
-    setLiveParams(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lab?.id, preset?.id]);
+    setWorkspaceState((prev) => ({
+      ...prev,
+      scopeKey: currentScopeKey,
+      seed: urlSeed,
+      initialParams: decodedUrlParams ?? undefined,
+      liveParams: null,
+      resetSignal: prev.resetSignal + 1,
+      pendingCleanReset: false,
+    }));
+  }, [
+    currentScopeKey,
+    rawEncodedParams,
+    rawSeedParam,
+    urlSeed,
+    decodedUrlParams,
+    workspaceState.pendingCleanReset,
+  ]);
+
+  const isScopeSynced = workspaceState.scopeKey === currentScopeKey;
+  const activeSeed = isScopeSynced ? workspaceState.seed : urlSeed;
+  const activeInitialParams = isScopeSynced
+    ? workspaceState.initialParams
+    : (decodedUrlParams ?? undefined);
+  const activeLiveParams = isScopeSynced ? workspaceState.liveParams : null;
+  const activeResetSignal = isScopeSynced ? workspaceState.resetSignal : 0;
+  const activePendingCleanReset = isScopeSynced
+    ? workspaceState.pendingCleanReset
+    : false;
 
   const handleTogglePresentation = useCallback(() => {
     setSearchParams(
@@ -222,8 +291,6 @@ export function LabWorkspacePage({
 
   const handleSelectPreset = useCallback(
     (nextPresetId: string) => {
-      selfWrittenPRef.current = null;
-      lastSyncedRef.current = { p: null, seed: lastSyncedRef.current.seed };
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
@@ -238,21 +305,34 @@ export function LabWorkspacePage({
   );
 
   const handleReset = useCallback(() => {
-    selfWrittenPRef.current = null;
-    lastSyncedRef.current = { p: null, seed: DEFAULT_SEED };
-    setResetSignal((count) => count + 1);
+    const needsUrlFlush = rawEncodedParams !== null || rawSeedParam !== null;
+    lastSyncedRef.current = {
+      scopeKey: currentScopeKey,
+      p: null,
+      seed: DEFAULT_SEED,
+    };
+    setPlayback(null);
     setLabSummary(null);
-    setLiveParams(null);
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete('p');
-        next.delete('seed');
-        return next;
-      },
-      { replace: true },
-    );
-  }, [setSearchParams]);
+    setWorkspaceState((prev) => ({
+      scopeKey: currentScopeKey,
+      seed: DEFAULT_SEED,
+      initialParams: undefined,
+      liveParams: null,
+      resetSignal: prev.resetSignal + 1,
+      pendingCleanReset: needsUrlFlush,
+    }));
+    if (needsUrlFlush) {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete('p');
+          next.delete('seed');
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  }, [currentScopeKey, rawEncodedParams, rawSeedParam, setSearchParams]);
 
   const handleParamsChange = useCallback(
     (nextParams: Record<string, unknown>, nextSeed: number) => {
@@ -264,17 +344,27 @@ export function LabWorkspacePage({
         encoded = null;
       }
 
-      setLiveParams(nextParams);
-
       if (
+        lastSyncedRef.current.scopeKey === currentScopeKey &&
         lastSyncedRef.current.p === encoded &&
         lastSyncedRef.current.seed === normalized
       ) {
         return;
       }
 
-      selfWrittenPRef.current = encoded;
-      lastSyncedRef.current = { p: encoded, seed: normalized };
+      lastSyncedRef.current = {
+        scopeKey: currentScopeKey,
+        p: encoded,
+        seed: normalized,
+      };
+
+      setWorkspaceState((prev) => ({
+        ...prev,
+        scopeKey: currentScopeKey,
+        seed: normalized,
+        liveParams: nextParams,
+        pendingCleanReset: false,
+      }));
 
       setSearchParams(
         (prev) => {
@@ -296,7 +386,7 @@ export function LabWorkspacePage({
         { replace: true },
       );
     },
-    [setSearchParams],
+    [currentScopeKey, setSearchParams],
   );
 
   const handlePlaybackChange = useCallback(
@@ -319,9 +409,20 @@ export function LabWorkspacePage({
     }
     const params = new URLSearchParams();
     params.set('preset', preset.id);
-    params.set('seed', String(seed));
-    if (validEncodedP) {
-      params.set('p', validEncodedP);
+    params.set('seed', String(activeSeed));
+    const effectiveEncodedP = activePendingCleanReset
+      ? null
+      : activeLiveParams
+        ? (() => {
+            try {
+              return encodeUrlParams(activeLiveParams);
+            } catch {
+              return validEncodedP;
+            }
+          })()
+        : validEncodedP;
+    if (effectiveEncodedP) {
+      params.set('p', effectiveEncodedP);
     }
     if (concept) {
       params.set('concept', concept.id);
@@ -331,7 +432,15 @@ export function LabWorkspacePage({
         ? `${window.location.origin}${window.location.pathname}`
         : '';
     return `${base}#/lab/${lab.id}?${params.toString()}`;
-  }, [lab, preset, seed, validEncodedP, concept]);
+  }, [
+    lab,
+    preset,
+    activeSeed,
+    activePendingCleanReset,
+    activeLiveParams,
+    validEncodedP,
+    concept,
+  ]);
 
   const effectiveSummary = useMemo<LabExperimentSummary | null>(() => {
     if (!lab || !preset) {
@@ -340,21 +449,21 @@ export function LabWorkspacePage({
     if (labSummary) {
       return {
         ...labSummary,
-        seed: labSummary.seed ?? seed,
+        seed: labSummary.seed ?? activeSeed,
         reproduceUrl: labSummary.reproduceUrl || shareUrl,
       };
     }
 
     const mergedParams: Record<string, unknown> = {
       ...(preset.defaultParams as Record<string, unknown>),
-      ...(initialParams ?? {}),
-      ...(liveParams ?? {}),
+      ...(activeInitialParams ?? {}),
+      ...(activeLiveParams ?? {}),
     };
 
     return {
       labTitle: lab.title,
       presetLabel: preset.label,
-      seed,
+      seed: activeSeed,
       params: Object.entries(mergedParams).map(([key, value]) => ({
         label: key,
         value: Array.isArray(value) ? value.join(', ') : String(value),
@@ -362,7 +471,15 @@ export function LabWorkspacePage({
       metrics: [],
       reproduceUrl: shareUrl,
     };
-  }, [lab, preset, labSummary, seed, shareUrl, initialParams, liveParams]);
+  }, [
+    lab,
+    preset,
+    labSummary,
+    activeSeed,
+    shareUrl,
+    activeInitialParams,
+    activeLiveParams,
+  ]);
 
   if (!lab || !preset) {
     return (
@@ -411,14 +528,14 @@ export function LabWorkspacePage({
       shareUrl={shareUrl}
     >
       <LabErrorBoundary
-        resetKey={`${lab.id}:${preset.id}:${resetSignal}`}
+        resetKey={`${lab.id}:${preset.id}:${activeResetSignal}`}
         onReset={handleReset}
       >
         <Suspense
           fallback={
             <div
               role="status"
-              className="flex min-h-[280px] items-center justify-center text-[15px] text-[var(--p-muted)]"
+              className="flex min-h-[280px] items-center justify-center text-base text-[var(--p-muted)]"
             >
               체험 랩을 불러오는 중입니다...
             </div>
@@ -429,9 +546,9 @@ export function LabWorkspacePage({
               presetId={preset.id}
               conceptId={concept?.id}
               presentationMode={presentationMode}
-              resetSignal={resetSignal}
-              seed={seed}
-              initialParams={initialParams}
+              resetSignal={activeResetSignal}
+              seed={activeSeed}
+              initialParams={activeInitialParams}
               onParamsChange={handleParamsChange}
               onPlaybackChange={handlePlaybackChange}
               onSummaryChange={handleSummaryChange}

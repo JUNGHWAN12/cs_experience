@@ -61,7 +61,7 @@ export function GuidePage() {
             <h3 className="text-[17px] font-medium text-[var(--p-ink)]">
               근거: 명시 / 확장
             </h3>
-            <dl className="mt-3 space-y-3 text-[15px]">
+            <dl className="mt-3 space-y-3 text-base">
               <div>
                 <dt className="inline-flex items-center gap-2 font-medium text-[var(--p-ink)]">
                   <span className="rounded-[6px] border border-[var(--p-ink)] bg-[var(--p-bg)] px-2 py-0.5 text-[13px]">
@@ -96,7 +96,7 @@ export function GuidePage() {
             <h3 className="text-[17px] font-medium text-[var(--p-ink)]">
               수준: 기본 / 심화
             </h3>
-            <dl className="mt-3 space-y-3 text-[15px]">
+            <dl className="mt-3 space-y-3 text-base">
               <div>
                 <dt className="inline-flex items-center gap-2 font-medium text-[var(--p-ink)]">
                   <span className="rounded-[6px] border border-[var(--p-line)] bg-[var(--p-bg)] px-2 py-0.5 text-[13px] text-[var(--p-muted)]">
@@ -158,7 +158,7 @@ export function GuidePage() {
             <span className="inline-flex rounded-[6px] bg-[var(--p-action)] px-2.5 py-1 text-[13px] font-medium text-[var(--p-action-ink)]">
               맞춤 체험
             </span>
-            <p className="mt-2 text-[14px] text-[var(--p-muted)]">
+            <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
               해당 개념의 동작 원리를 직접 실험하는 전용 프리셋으로 바로 연결됩니다.
             </p>
           </div>
@@ -166,7 +166,7 @@ export function GuidePage() {
             <span className="inline-flex rounded-[6px] border border-[var(--p-accent)] px-2.5 py-1 text-[13px] font-medium text-[var(--p-accent)]">
               관련 랩 체험
             </span>
-            <p className="mt-2 text-[14px] text-[var(--p-muted)]">
+            <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
               같은 성취기준 묶음에 속한 관련 체험 랩으로 연결됩니다.
             </p>
           </div>
@@ -174,7 +174,7 @@ export function GuidePage() {
             <span className="inline-flex rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2.5 py-1 text-[13px] text-[var(--p-muted)]">
               체험 추가 예정
             </span>
-            <p className="mt-2 text-[14px] text-[var(--p-muted)]">
+            <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
               향후 공개될 체험 랩과 연결 예정이며, 예정된 탐구 주제를 미리 확인할 수 있습니다.
             </p>
           </div>
@@ -182,7 +182,7 @@ export function GuidePage() {
             <span className="inline-flex rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2.5 py-1 text-[13px] text-[var(--p-muted)]">
               읽기·탐구 자료
             </span>
-            <p className="mt-2 text-[14px] text-[var(--p-muted)]">
+            <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
               진로 설계, 저작권, 디지털 윤리, 프로젝트 성찰 등 읽기·토의 중심 개념입니다.
             </p>
           </div>
@@ -197,7 +197,7 @@ export function GuidePage() {
         >
           공식 교육과정 출처 및 데이터 안내
         </h2>
-        <div className="space-y-3 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-5 text-[15px] leading-relaxed text-[var(--p-ink)]">
+        <div className="space-y-3 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-5 text-base leading-relaxed text-[var(--p-ink)]">
           <p>
             <strong>교육부 고시 제2022-33호 별책 10 (정보과 교육과정):</strong>{' '}
             고등학교 <strong>정보</strong>, <strong>인공지능 기초</strong>,{' '}
@@ -247,7 +247,7 @@ export function GuidePage() {
           <p
             role="status"
             aria-live="polite"
-            className="mt-3 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] px-3.5 py-2.5 text-[14px] text-[var(--p-ink)]"
+            className="mt-3 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] px-3.5 py-2.5 text-base text-[var(--p-ink)]"
           >
             {resetNotice}
           </p>

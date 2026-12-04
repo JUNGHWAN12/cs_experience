@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Info } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Info } from 'lucide-react';
 import {
   getSubjectById,
   getUnitById,
@@ -47,6 +47,7 @@ export function UnitPage() {
     }
 
     let cancelled = false;
+    setCommentary(null);
     setLoadingCommentary(true);
 
     loadSubjectCommentary(subject.id)
@@ -78,7 +79,14 @@ export function UnitPage() {
     const target = document.getElementById(focusedConceptId);
     if (target && typeof target.scrollIntoView === 'function') {
       try {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const reducedMotion =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'center',
+        });
       } catch {
         // Ignore in environments without scrollIntoView options support
       }
@@ -140,14 +148,14 @@ export function UnitPage() {
       >
         <Link
           to="/"
-          className="inline-flex min-h-[44px] items-center text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
         >
           홈
         </Link>
         <span aria-hidden="true">/</span>
         <Link
           to={`/subject/${subject.id}`}
-          className="inline-flex min-h-[44px] items-center text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
         >
           {subject.number} {subject.name}
         </Link>
@@ -214,7 +222,7 @@ export function UnitPage() {
               <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
                 지식·이해
               </h3>
-              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[15px] text-[var(--p-ink)]">
+              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
                 {unitMeta.contentElements.knowledge.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
@@ -225,7 +233,7 @@ export function UnitPage() {
               <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
                 과정·기능
               </h3>
-              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[15px] text-[var(--p-ink)]">
+              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
                 {unitMeta.contentElements.process.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
@@ -236,7 +244,7 @@ export function UnitPage() {
               <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
                 가치·태도
               </h3>
-              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[15px] text-[var(--p-ink)]">
+              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
                 {unitMeta.contentElements.attitude.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
@@ -259,7 +267,7 @@ export function UnitPage() {
                 {unitMeta.sourceCitation}
               </p>
               {unitMeta.pdfNotice && (
-                <p className="text-[15px] leading-relaxed text-[var(--p-muted)]">
+                <p className="text-base leading-relaxed text-[var(--p-muted)]">
                   {unitMeta.pdfNotice}
                 </p>
               )}
@@ -307,11 +315,15 @@ export function UnitPage() {
                 </div>
 
                 {officialExplanation && (
-                  <details className="mt-3 border-t border-[var(--p-line)] pt-2">
-                    <summary className="inline-flex min-h-[44px] cursor-pointer items-center text-[14px] font-medium text-[var(--p-accent)]">
-                      [{standard.code}] 공식 성취기준 해설 보기
+                  <details className="group mt-3 border-t border-[var(--p-line)] pt-2">
+                    <summary className="inline-flex min-h-[44px] list-none cursor-pointer items-center gap-1.5 text-[14px] font-medium text-[var(--p-accent)] [&::-webkit-details-marker]:hidden">
+                      <span>[{standard.code}] 공식 성취기준 해설 보기</span>
+                      <ChevronDown
+                        className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180"
+                        aria-hidden="true"
+                      />
                     </summary>
-                    <div className="mt-2 rounded-[var(--r-sm)] bg-[var(--p-surface)] p-4 text-[15px] leading-relaxed text-[var(--p-ink)]">
+                    <div className="mt-2 rounded-[var(--r-sm)] bg-[var(--p-surface)] p-4 text-base leading-relaxed text-[var(--p-ink)]">
                       <p>{officialExplanation}</p>
                       {commentary?.sourceCitation && (
                         <p className="mt-2 text-[13px] text-[var(--p-muted)]">
@@ -327,13 +339,20 @@ export function UnitPage() {
         </ol>
 
         {commentary?.hasOfficialPdf && commentary.considerations.length > 0 && (
-          <details className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4 sm:p-5">
-            <summary className="inline-flex min-h-[44px] cursor-pointer items-center text-[15px] font-medium text-[var(--p-ink)]">
+          <details
+            key={unit.id}
+            className="group rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4 sm:p-5"
+          >
+            <summary className="flex min-h-[44px] list-none cursor-pointer items-center justify-between gap-2 text-base font-medium text-[var(--p-ink)] [&::-webkit-details-marker]:hidden">
               <span className="tabular-nums">
                 성취기준 적용 시 고려 사항 보기 ({commentary.considerations.length}항목)
               </span>
+              <ChevronDown
+                className="h-4 w-4 shrink-0 text-[var(--p-muted)] transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              />
             </summary>
-            <ul className="mt-3 list-disc space-y-2.5 border-t border-[var(--p-line)] pl-5 pt-3 text-[15px] leading-relaxed text-[var(--p-ink)]">
+            <ul className="mt-3 list-disc space-y-2.5 border-t border-[var(--p-line)] pl-5 pt-3 text-base leading-relaxed text-[var(--p-ink)]">
               {commentary.considerations.map((note, idx) => (
                 <li key={idx}>{note}</li>
               ))}
@@ -351,10 +370,10 @@ export function UnitPage() {
           aria-label="단원 범위 및 용어 안내"
           className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4 sm:p-5"
         >
-          <h2 className="text-[15px] font-medium text-[var(--p-ink)]">
+          <h2 className="text-[16px] font-medium text-[var(--p-ink)]">
             범위 및 용어 안내
           </h2>
-          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[var(--p-muted)]">
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-[var(--p-muted)]">
             {unit.notes.map((note, idx) => (
               <li key={idx}>{note}</li>
             ))}
@@ -384,7 +403,7 @@ export function UnitPage() {
                     <h3 className="text-[18px] font-medium text-[var(--p-ink)]">
                       {lab.title}
                     </h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-[var(--p-muted)]">
+                    <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
                       {lab.summary}
                     </p>
                   </div>
@@ -398,11 +417,15 @@ export function UnitPage() {
           )}
 
           {plannedUnitLabs.length > 0 && (
-            <details className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4 sm:p-5">
-              <summary className="flex min-h-[44px] cursor-pointer items-center justify-between text-[15px] font-medium text-[var(--p-ink)]">
+            <details className="group rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4 sm:p-5">
+              <summary className="flex min-h-[44px] list-none cursor-pointer items-center justify-between gap-2 text-base font-medium text-[var(--p-ink)] [&::-webkit-details-marker]:hidden">
                 <span className="tabular-nums">
                   앞으로 추가될 체험 랩 보기 ({plannedUnitLabs.length}개)
                 </span>
+                <ChevronDown
+                  className="h-4 w-4 shrink-0 text-[var(--p-muted)] transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                />
               </summary>
               <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[var(--p-line)] pt-4 md:grid-cols-2">
                 {plannedUnitLabs.map((lab) => (
@@ -414,7 +437,7 @@ export function UnitPage() {
                     <p className="text-[16px] font-medium text-[var(--p-ink)]">
                       {lab.title}
                     </p>
-                    <p className="mt-1 text-[14px] text-[var(--p-muted)]">
+                    <p className="mt-1 text-base leading-relaxed text-[var(--p-muted)]">
                       {lab.summary}
                     </p>
                   </Link>

@@ -56,14 +56,14 @@ export const ConceptRow = memo(function ConceptRow({
               </span>
               <Link
                 to={`/subject/${subject.id}`}
-                className="inline-flex min-h-[44px] items-center text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
               >
                 {subject.name}
               </Link>
               <span aria-hidden="true">/</span>
               <Link
                 to={`/unit/${unit.id}`}
-                className="inline-flex min-h-[44px] items-center font-medium text-[var(--p-ink)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 font-medium text-[var(--p-ink)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
               >
                 {unit.number} {unit.title}
               </Link>
@@ -126,7 +126,7 @@ export const ConceptRow = memo(function ConceptRow({
                   <Link
                     key={rel.id}
                     to={`/unit/${rel.unitId}?focus=${encodeURIComponent(rel.id)}`}
-                    className="inline-flex min-h-[44px] items-center rounded-[6px] px-1.5 text-[13px] font-medium text-[var(--p-accent)] underline underline-offset-4"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center rounded-[6px] px-1.5 text-[13px] font-medium text-[var(--p-accent)] underline underline-offset-4"
                   >
                     {relSubject ? `${relSubject.name} ` : ''}
                     {relUnit ? `${relUnit.number} ${relUnit.title}` : rel.unitId}

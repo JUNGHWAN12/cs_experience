@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { curriculum, getSubjectById } from '../data/curriculum';
 import { getPlannedLabs, getReadyLabs } from '../labs/registry';
 import type { SubjectId } from '../types/curriculum';
@@ -135,7 +135,7 @@ export function LabsDirectoryPage() {
                 <h3 className="mt-3 text-xl font-medium text-[var(--p-ink)]">
                   {lab.title}
                 </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[var(--p-muted)]">
+                <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
                   {lab.summary}
                 </p>
 
@@ -173,11 +173,15 @@ export function LabsDirectoryPage() {
 
       {/* Planned Labs inside Collapsed <details> (hidden by default for students) */}
       {filteredPlannedLabs.length > 0 && (
-        <details className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-5">
-          <summary className="flex min-h-[44px] cursor-pointer items-center justify-between text-base font-medium text-[var(--p-ink)]">
+        <details className="group rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-5">
+          <summary className="flex min-h-[44px] list-none cursor-pointer items-center justify-between gap-2 text-base font-medium text-[var(--p-ink)] [&::-webkit-details-marker]:hidden">
             <span className="tabular-nums">
               앞으로 추가될 체험 랩 보기 ({filteredPlannedLabs.length}개)
             </span>
+            <ChevronDown
+              className="h-4 w-4 shrink-0 text-[var(--p-muted)] transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
           </summary>
 
           <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[var(--p-line)] pt-4 md:grid-cols-2 lg:grid-cols-3">
@@ -206,7 +210,7 @@ export function LabsDirectoryPage() {
                   <h3 className="mt-2.5 text-[16px] font-medium text-[var(--p-ink)]">
                     {lab.title}
                   </h3>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--p-muted)]">
+                  <p className="mt-1.5 text-base leading-relaxed text-[var(--p-muted)]">
                     {lab.summary}
                   </p>
                 </div>

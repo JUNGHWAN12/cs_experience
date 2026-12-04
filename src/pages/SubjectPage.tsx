@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { getSubjectById } from '../data/curriculum';
 import { SUBJECT_META, getUnitMeta } from '../data/curriculumMeta';
 import { getLabsBySubject, getLabsByUnit } from '../labs/registry';
@@ -48,7 +48,7 @@ export function SubjectPage() {
       >
         <Link
           to="/"
-          className="inline-flex min-h-[44px] items-center text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
         >
           홈
         </Link>
@@ -98,10 +98,10 @@ export function SubjectPage() {
         </p>
 
         <div className="border-t border-[var(--p-line)] pt-4">
-          <h3 className="text-[15px] font-medium text-[var(--p-ink)]">
+          <h3 className="text-base font-medium text-[var(--p-ink)]">
             과목 목표
           </h3>
-          <ol className="mt-2 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--p-ink)]">
+          <ol className="mt-2 list-decimal space-y-2 pl-5 text-base leading-relaxed text-[var(--p-ink)]">
             {meta.goals.map((goal, idx) => (
               <li key={idx}>{goal}</li>
             ))}
@@ -145,7 +145,7 @@ export function SubjectPage() {
                   </h3>
 
                   {unitMeta?.coreIdeas[0] && (
-                    <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-[var(--p-muted)]">
+                    <p className="mt-2 line-clamp-2 text-base leading-relaxed text-[var(--p-muted)]">
                       {unitMeta.coreIdeas[0]}
                     </p>
                   )}
@@ -188,7 +188,7 @@ export function SubjectPage() {
                   <h3 className="text-[17px] font-medium text-[var(--p-ink)]">
                     {lab.title}
                   </h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[var(--p-muted)]">
+                  <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
                     {lab.summary}
                   </p>
                 </div>
@@ -204,11 +204,15 @@ export function SubjectPage() {
 
       {/* Collapsed planned labs toggle (S3) */}
       {plannedLabs.length > 0 && (
-        <details className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-5">
-          <summary className="flex min-h-[44px] cursor-pointer items-center justify-between text-base font-medium text-[var(--p-ink)]">
+        <details className="group rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-5">
+          <summary className="flex min-h-[44px] list-none cursor-pointer items-center justify-between gap-2 text-base font-medium text-[var(--p-ink)] [&::-webkit-details-marker]:hidden">
             <span className="tabular-nums">
               앞으로 추가될 체험 랩 보기 ({plannedLabs.length}개)
             </span>
+            <ChevronDown
+              className="h-4 w-4 shrink-0 text-[var(--p-muted)] transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
           </summary>
           <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[var(--p-line)] pt-4 md:grid-cols-2">
             {plannedLabs.map((lab) => (
@@ -221,7 +225,7 @@ export function SubjectPage() {
                   <p className="text-[16px] font-medium text-[var(--p-ink)]">
                     {lab.title}
                   </p>
-                  <p className="mt-1 text-[14px] text-[var(--p-muted)]">
+                  <p className="mt-1 text-base leading-relaxed text-[var(--p-muted)]">
                     {lab.summary}
                   </p>
                 </div>

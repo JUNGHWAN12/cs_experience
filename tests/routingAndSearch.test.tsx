@@ -1,17 +1,29 @@
+import { useEffect, useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  act,
   fireEvent,
   render,
   screen,
   waitFor,
   within,
 } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import {
+  HashRouter,
+  MemoryRouter,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import App from '../src/App';
 import { LabShell } from '../src/components/LabShell';
-import { curriculumStats, getConceptById } from '../src/data/curriculum';
+import {
+  curriculumStats,
+  getConceptById,
+  searchConcepts,
+} from '../src/data/curriculum';
 import { getUnitMeta } from '../src/data/curriculumMeta';
 import { getLabById, getPlannedLabs, getReadyLabs } from '../src/labs/registry';
+import { decodeUrlParams, encodeUrlParams } from '../src/lib/prng';
 import {
   clearStudyData,
   getBookmarks,
@@ -19,7 +31,99 @@ import {
   toggleBookmark,
   toggleMission,
 } from '../src/lib/studyStorage';
-import type { LabExperimentSummary, StepPlaybackState } from '../src/labs/types';
+import type {
+  LabExperimentSummary,
+  LabRuntimeProps,
+  StepPlaybackState,
+} from '../src/labs/types';
+
+// Controlled probe lab for testing LabWorkspacePage onParamsChange, Back, and Reset
+const probeStats = {
+  renderCount: 0,
+  initialParamsChangeCount: 0,
+  snapshots: [] as {
+    resetSignal: number;
+    seed: number;
+    initialParams: Record<string, unknown> | undefined;
+  }[],
+};
+
+vi.mock('../src/labs/compression-lab', () => {
+  function CompressionProbeLab({
+    presetId,
+    seed,
+    resetSignal,
+    initialParams,
+    onParamsChange,
+    onPlaybackChange,
+    onSummaryChange,
+  }: LabRuntimeProps) {
+    probeStats.renderCount += 1;
+    probeStats.snapshots.push({ resetSignal, seed, initialParams });
+
+    const prevInitialRef = useRef<Record<string, unknown> | undefined>(
+      initialParams,
+    );
+    useEffect(() => {
+      if (prevInitialRef.current !== initialParams) {
+        probeStats.initialParamsChangeCount += 1;
+        prevInitialRef.current = initialParams;
+      }
+    }, [initialParams]);
+
+    return (
+      <section
+        data-lab-id="compression-lab"
+        data-preset-id={presetId}
+        data-seed={seed}
+        data-reset-signal={resetSignal}
+        data-initial-params={JSON.stringify(initialParams ?? null)}
+      >
+        <button
+          type="button"
+          onClick={() => onParamsChange({ text: 'HELLO_WORLD', step: 3 }, 99)}
+        >
+          Emit Params
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            onPlaybackChange?.({
+              currentStep: 1,
+              totalSteps: 4,
+              isPlaying: false,
+              speedMs: 600,
+              stepLabel: '탐구 단계 2',
+              onPlayPause: () => undefined,
+              onStepDelta: () => undefined,
+              onSeek: () => undefined,
+              onSpeedChange: () => undefined,
+            })
+          }
+        >
+          Emit Playback
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            onSummaryChange({
+              labTitle: '디지털 표현 & 데이터 압축 랩',
+              presetLabel: '무손실 압축 (RLE · 허프만 트리)',
+              seed,
+              params: [{ label: '입력 문자열', value: 'HELLO_WORLD' }],
+              metrics: [{ label: '압축률', value: '62%' }],
+              reproduceUrl: '',
+            })
+          }
+        >
+          Emit Summary
+        </button>
+      </section>
+    );
+  }
+
+  return { default: CompressionProbeLab };
+});
 
 function renderApp(initialEntries: string[]) {
   return render(
@@ -32,11 +136,16 @@ function renderApp(initialEntries: string[]) {
 describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabShell', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.location.hash = '';
+    probeStats.renderCount = 0;
+    probeStats.initialParamsChangeCount = 0;
+    probeStats.snapshots = [];
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     window.localStorage.clear();
+    window.location.hash = '';
   });
 
   it('renders HomePage (/) with all 5 subjects, dynamic conceptCount, 5 ready labs, and zero internal milestone codes', async () => {
@@ -76,6 +185,27 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     // No internal milestone codes in student UI
     const text = document.body.textContent ?? '';
     expect(text).not.toMatch(/\bM[1-4]\b/);
+  });
+
+  it('focuses main#top when clicking the skip link under HashRouter without navigating to 404', async () => {
+    window.location.hash = '#/guide';
+
+    render(
+      <HashRouter>
+        <App />
+      </HashRouter>,
+    );
+
+    await screen.findByRole('heading', { name: '일러두기' });
+
+    const skipLink = screen.getByRole('link', { name: '본문으로 건너뛰기' });
+    fireEvent.click(skipLink);
+
+    const main = document.getElementById('top');
+    expect(main).toBeInTheDocument();
+    expect(document.activeElement).toBe(main);
+    expect(window.location.hash).toBe('#/guide');
+    expect(screen.queryByText(/찾을 수 없습니다/)).not.toBeInTheDocument();
   });
 
   it('renders GuidePage (/guide) with basis/level/citation docs and clears bookmarks on public-device reset', async () => {
@@ -160,13 +290,54 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     });
     expect(crossLinks.length).toBeGreaterThanOrEqual(2);
 
-    // 3) Clear search and test combined filters: subject + level (심화) + basis (명시)
+    // 3) Clear search and verify EXACT combined filter: ai-basics + 심화 + 명시
+    const expectedAiAdvancedExplicit = searchConcepts('', {
+      subjectId: 'ai-basics',
+      level: '심화',
+      basis: '명시',
+    });
     fireEvent.change(searchInput, { target: { value: '' } });
     fireEvent.change(subjectSelect, { target: { value: 'ai-basics' } });
     fireEvent.change(levelSelect, { target: { value: '심화' } });
     fireEvent.change(basisSelect, { target: { value: '명시' } });
+
     const resultSummary = screen.getByTestId('curriculum-result-count');
-    expect(resultSummary.textContent).toMatch(/개/);
+    expect(resultSummary).toHaveTextContent(
+      `${expectedAiAdvancedExplicit.length}개 표시`,
+    );
+    if (expectedAiAdvancedExplicit.length > 0) {
+      const combinedList = screen.getByTestId('curriculum-concept-list');
+      const articles = within(combinedList).getAllByRole('article');
+      expect(articles).toHaveLength(expectedAiAdvancedExplicit.length);
+      for (const expectedConcept of expectedAiAdvancedExplicit) {
+        expect(
+          within(combinedList).getByText(expectedConcept.title),
+        ).toBeInTheDocument();
+      }
+      for (const article of articles) {
+        expect(article).toHaveTextContent('인공지능 기초');
+        expect(article).toHaveTextContent('심화');
+        expect(article).toHaveTextContent('명시');
+      }
+    }
+
+    // Also verify a guaranteed non-empty combined filter: info + 심화 + 확장
+    const expectedInfoAdvancedExtended = searchConcepts('', {
+      subjectId: 'info',
+      level: '심화',
+      basis: '확장',
+    });
+    expect(expectedInfoAdvancedExtended.length).toBeGreaterThan(0);
+    fireEvent.change(subjectSelect, { target: { value: 'info' } });
+    fireEvent.change(basisSelect, { target: { value: '확장' } });
+    expect(screen.getByTestId('curriculum-result-count')).toHaveTextContent(
+      `${expectedInfoAdvancedExtended.length}개 표시`,
+    );
+    const infoList = screen.getByTestId('curriculum-concept-list');
+    expect(within(infoList).getAllByRole('article')).toHaveLength(
+      expectedInfoAdvancedExtended.length,
+    );
+    expect(within(infoList).getByText('퀵 정렬 (Quick Sort)')).toBeInTheDocument();
 
     // Reset subject/level/basis and filter by experience state: 바로 체험 vs 읽기·탐구 자료
     fireEvent.change(subjectSelect, { target: { value: 'all' } });
@@ -175,7 +346,9 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     fireEvent.change(experienceSelect, { target: { value: 'ready' } });
     const readyList = screen.getByTestId('curriculum-concept-list');
-    expect(within(readyList).queryByText('읽기·탐구 자료')).not.toBeInTheDocument();
+    expect(
+      within(readyList).queryByText('읽기·탐구 자료'),
+    ).not.toBeInTheDocument();
     expect(
       within(readyList).getAllByRole('link', { name: /맞춤 체험|관련 랩 체험/ })
         .length,
@@ -184,7 +357,9 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     fireEvent.change(experienceSelect, { target: { value: 'reading' } });
     const readingList = screen.getByTestId('curriculum-concept-list');
     expect(
-      within(readingList).queryByRole('link', { name: /맞춤 체험|관련 랩 체험/ }),
+      within(readingList).queryByRole('link', {
+        name: /맞춤 체험|관련 랩 체험/,
+      }),
     ).not.toBeInTheDocument();
     expect(
       within(readingList).getAllByText('읽기·탐구 자료').length,
@@ -229,13 +404,12 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(detailsEl.open).toBe(false);
 
     fireEvent.click(summaryEl);
-    await waitFor(() => {
-      expect(
-        screen.getByText(
-          /네트워크의 개념과 구성요소, 유·무선 통신의 특성 등을 구체적인 예를 들어 설명/,
-        ),
-      ).toBeInTheDocument();
-    });
+    expect(detailsEl.open).toBe(true);
+    expect(
+      screen.getByText(
+        /네트워크의 개념과 구성요소, 유·무선 통신의 특성 등을 구체적인 예를 들어 설명/,
+      ),
+    ).toBeInTheDocument();
 
     unmount();
 
@@ -334,7 +508,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     ).toBeGreaterThanOrEqual(1);
   });
 
-  it('supports LabShell presentation toggle, persisted mission checkboxes, hint expansion, playback bar, summary copy, and print sheet', async () => {
+  it('supports LabShell presentation toggle, WAI-ARIA tabs keyboard navigation, persisted mission checkboxes, hint expansion, playback bar, summary copy, and print sheet', async () => {
     clearStudyData();
     const writeTextMock = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
@@ -406,6 +580,36 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     const conceptBanner = screen.getByLabelText('연계 개념 안내');
     expect(within(conceptBanner).getByText(concept.title)).toBeInTheDocument();
 
+    // WAI-ARIA Tabs linkage and keyboard navigation (ArrowRight, ArrowLeft, Home, End)
+    const controlsTab = screen.getByRole('tab', { name: '조작' });
+    const missionsTab = screen.getByRole('tab', { name: '탐구 미션' });
+    const conceptsTab = screen.getByRole('tab', { name: '관련 개념' });
+
+    const controlsPanelId = controlsTab.getAttribute('aria-controls');
+    const missionsPanelId = missionsTab.getAttribute('aria-controls');
+    const conceptsPanelId = conceptsTab.getAttribute('aria-controls');
+    expect(controlsPanelId).toBeTruthy();
+    expect(missionsPanelId).toBeTruthy();
+    expect(conceptsPanelId).toBeTruthy();
+    expect(document.getElementById(missionsPanelId!)?.getAttribute('role')).toBe(
+      'tabpanel',
+    );
+    expect(
+      document.getElementById(missionsPanelId!)?.getAttribute('aria-labelledby'),
+    ).toBe(missionsTab.id);
+
+    expect(missionsTab).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(missionsTab, { key: 'ArrowRight' });
+    expect(conceptsTab).toHaveAttribute('aria-selected', 'true');
+    expect(document.activeElement).toBe(conceptsTab);
+    fireEvent.keyDown(conceptsTab, { key: 'Home' });
+    expect(controlsTab).toHaveAttribute('aria-selected', 'true');
+    expect(document.activeElement).toBe(controlsTab);
+    fireEvent.keyDown(controlsTab, { key: 'End' });
+    expect(conceptsTab).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(conceptsTab, { key: 'ArrowLeft' });
+    expect(missionsTab).toHaveAttribute('aria-selected', 'true');
+
     // Presentation mode toggle
     fireEvent.click(screen.getByRole('button', { name: /시연 확대/ }));
     expect(onTogglePresentation).toHaveBeenCalledTimes(1);
@@ -426,11 +630,12 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(missionCheckbox.checked).toBe(true);
     expect(getCompletedMissions(lab.id, preset.id)).toContain(firstMission.id);
 
-    // Expand mission hint
+    // Expand mission hint and assert details.open === true
     const hintSummaries = screen.getAllByText('힌트 보기');
     const hintDetails = hintSummaries[0].closest('details') as HTMLDetailsElement;
     expect(hintDetails.open).toBe(false);
     fireEvent.click(hintSummaries[0]);
+    expect(hintDetails.open).toBe(true);
     expect(screen.getByText(firstMission.hint)).toBeInTheDocument();
 
     // Copy formatted summary containing seed and reproduce URL
@@ -526,5 +731,116 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
           ?.getAttribute('data-preset-id'),
       ).toBe('basic-compare');
     });
+  });
+
+  it('syncs onParamsChange to ?p=/?seed= without loops, supports browser Back to empty ?p=, and cleanly resets params/seed/playback', async () => {
+    const encodedHistoryEntry = encodeUrlParams({ text: 'FROM_HISTORY', step: 7 });
+    let currentSearch = '';
+    let routerNavigate: ReturnType<typeof useNavigate> | null = null;
+
+    function RouterProbe() {
+      const loc = useLocation();
+      const nav = useNavigate();
+      currentSearch = loc.search;
+      routerNavigate = nav;
+      return null;
+    }
+
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/lab/compression-lab',
+          `/lab/compression-lab?p=${encodedHistoryEntry}&seed=200`,
+        ]}
+        initialIndex={0}
+      >
+        <RouterProbe />
+        <App />
+      </MemoryRouter>,
+    );
+
+    const probeEl = await waitFor(
+      () => {
+        const el = document.querySelector('[data-lab-id="compression-lab"]');
+        expect(el).toBeInTheDocument();
+        return el as HTMLElement;
+      },
+      { timeout: 4000 },
+    );
+
+    expect(probeEl.getAttribute('data-seed')).toBe('42');
+    expect(probeEl.getAttribute('data-initial-params')).toBe('null');
+
+    // 1) Emit params -> updates ?p= and ?seed=99 without churning initialParams or looping
+    fireEvent.click(screen.getByRole('button', { name: 'Emit Params' }));
+    await waitFor(() => {
+      const sp = new URLSearchParams(currentSearch);
+      expect(sp.get('seed')).toBe('99');
+      expect(decodeUrlParams(sp.get('p'))).toEqual({
+        text: 'HELLO_WORLD',
+        step: 3,
+      });
+    });
+    expect(probeStats.initialParamsChangeCount).toBe(0);
+    const rendersAfterFirstEmit = probeStats.renderCount;
+    expect(rendersAfterFirstEmit).toBeLessThan(8);
+
+    // 2) Emitting identical params is deduped before state updates (zero redundant renders)
+    fireEvent.click(screen.getByRole('button', { name: 'Emit Params' }));
+    expect(probeStats.renderCount).toBe(rendersAfterFirstEmit);
+
+    // 3) Emit playback & summary, then click Reset -> immediately passes clean initialParams/seed and clears URL
+    fireEvent.click(screen.getByRole('button', { name: 'Emit Playback' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Emit Summary' }));
+    expect(screen.getByText('탐구 단계 2')).toBeInTheDocument();
+    expect(screen.getAllByText('62%').length).toBeGreaterThanOrEqual(1);
+
+    const snapshotsBeforeReset = probeStats.snapshots.length;
+    fireEvent.click(screen.getByRole('button', { name: '초기화' }));
+
+    await waitFor(() => {
+      const sp = new URLSearchParams(currentSearch);
+      expect(sp.get('p')).toBeNull();
+      expect(sp.get('seed')).toBeNull();
+    });
+
+    // Verify the very first render after Reset already had clean seed=42 & initialParams=undefined (no race!)
+    const postResetSnapshots = probeStats.snapshots.slice(snapshotsBeforeReset);
+    expect(postResetSnapshots.length).toBeGreaterThanOrEqual(1);
+    expect(postResetSnapshots[0].resetSignal).toBe(1);
+    expect(postResetSnapshots[0].seed).toBe(42);
+    expect(postResetSnapshots[0].initialParams).toBeUndefined();
+    expect(screen.queryByText('탐구 단계 2')).not.toBeInTheDocument();
+    expect(screen.queryByText('62%')).not.toBeInTheDocument();
+
+    // 4) Navigate forward to history entry with ?p=FROM_HISTORY&seed=200, then Back to clean URL
+    act(() => {
+      routerNavigate!(1);
+    });
+    await waitFor(() => {
+      const el = document.querySelector('[data-lab-id="compression-lab"]');
+      expect(el?.getAttribute('data-seed')).toBe('200');
+      expect(el?.getAttribute('data-initial-params')).toBe(
+        JSON.stringify({ text: 'FROM_HISTORY', step: 7 }),
+      );
+    });
+
+    // Emit live params on entry 1, then navigate Back to clean entry 0 (empty ?p=)
+    fireEvent.click(screen.getByRole('button', { name: 'Emit Params' }));
+    await waitFor(() => {
+      expect(new URLSearchParams(currentSearch).get('seed')).toBe('99');
+    });
+
+    act(() => {
+      routerNavigate!(-1);
+    });
+    await waitFor(() => {
+      const el = document.querySelector('[data-lab-id="compression-lab"]');
+      expect(el?.getAttribute('data-seed')).toBe('42');
+      expect(el?.getAttribute('data-initial-params')).toBe('null');
+    });
+    // Ensure stale liveParams ('HELLO_WORLD') did NOT stick into print-sheet/summary after Back
+    const printSheet = document.querySelector('.print-sheet') as HTMLElement;
+    expect(printSheet.textContent).not.toContain('HELLO_WORLD');
   });
 });

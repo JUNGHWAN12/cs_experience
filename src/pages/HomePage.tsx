@@ -117,7 +117,7 @@ export function HomePage() {
             >
               과목별 교육과정 탐색
             </h2>
-            <p className="mt-1 text-[15px] text-[var(--p-muted)]">
+            <p className="mt-1 text-base text-[var(--p-muted)]">
               과목 번호와 영역별 성취기준을 따라 개념과 공식 해설을 확인하세요.
             </p>
           </div>
@@ -155,7 +155,7 @@ export function HomePage() {
                   <h3 className="mt-4 text-xl font-medium text-[var(--p-ink)]">
                     {subject.name}
                   </h3>
-                  <p className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-[var(--p-muted)]">
+                  <p className="mt-2 line-clamp-3 text-base leading-relaxed text-[var(--p-muted)]">
                     {firstSentence(meta.natureSummary)}
                   </p>
                 </div>
@@ -185,7 +185,7 @@ export function HomePage() {
             >
               지금 바로 체험할 수 있는 랩
             </h2>
-            <p className="mt-1 text-[15px] text-[var(--p-muted)]">
+            <p className="mt-1 text-base text-[var(--p-muted)]">
               5개 과목 핵심 주제를 브라우저에서 직접 조작하고 탐구 미션을 수행해 보세요.
             </p>
           </div>
@@ -228,7 +228,7 @@ export function HomePage() {
                 <h3 className="mt-3 text-[18px] font-medium text-[var(--p-ink)]">
                   {lab.title}
                 </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[var(--p-muted)]">
+                <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
                   {lab.summary}
                 </p>
               </div>

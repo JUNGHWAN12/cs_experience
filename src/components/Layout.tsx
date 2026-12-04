@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 
@@ -52,9 +52,31 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
     }
   };
 
+  const handleSkipToContent = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const target = document.getElementById('top');
+    if (target) {
+      target.focus();
+      if (
+        typeof window !== 'undefined' &&
+        typeof navigator !== 'undefined' &&
+        !navigator.userAgent.includes('jsdom') &&
+        typeof target.scrollIntoView === 'function'
+      ) {
+        const reducedMotion =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[var(--p-bg)] text-[var(--p-ink)]">
-      <a href="#top" className="skip-link">
+      <a href="#top" onClick={handleSkipToContent} className="skip-link">
         본문으로 건너뛰기
       </a>
 
@@ -82,7 +104,7 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
                     end={item.end}
                     className={({ isActive }) =>
                       [
-                        'inline-flex min-h-[44px] items-center rounded-[var(--r-btn)] px-3 text-[15px] no-underline transition-colors',
+                        'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--r-btn)] px-3 text-[15px] no-underline transition-colors',
                         isActive
                           ? 'bg-[var(--p-surface)] font-medium text-[var(--p-accent)]'
                           : 'text-[var(--p-ink)] hover:bg-[var(--p-surface)]',
@@ -153,19 +175,19 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
             <div className="flex flex-wrap items-center gap-2 text-[14px]">
               <Link
                 to="/curriculum"
-                className="inline-flex min-h-[44px] items-center rounded-[var(--r-btn)] px-3 text-[var(--p-ink)] underline-offset-4 hover:underline"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--r-btn)] px-3 text-[var(--p-ink)] underline-offset-4 hover:underline"
               >
                 개념 백과
               </Link>
               <Link
                 to="/labs"
-                className="inline-flex min-h-[44px] items-center rounded-[var(--r-btn)] px-3 text-[var(--p-ink)] underline-offset-4 hover:underline"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--r-btn)] px-3 text-[var(--p-ink)] underline-offset-4 hover:underline"
               >
                 체험 랩
               </Link>
               <Link
                 to="/guide"
-                className="inline-flex min-h-[44px] items-center rounded-[var(--r-btn)] px-3 text-[var(--p-accent)] underline-offset-4 hover:underline"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--r-btn)] px-3 text-[var(--p-accent)] underline-offset-4 hover:underline"
               >
                 일러두기
               </Link>

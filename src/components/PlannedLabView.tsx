@@ -25,7 +25,7 @@ export function PlannedLabView({ lab, preset, concept }: PlannedLabViewProps) {
       >
         <Link
           to="/labs"
-          className="inline-flex min-h-[44px] items-center text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
         >
           체험 랩
         </Link>
@@ -34,7 +34,7 @@ export function PlannedLabView({ lab, preset, concept }: PlannedLabViewProps) {
             <span aria-hidden="true">/</span>
             <Link
               to={`/subject/${primarySubject.id}`}
-              className="inline-flex min-h-[44px] items-center text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
             >
               {primarySubject.number} {primarySubject.name}
             </Link>
@@ -75,7 +75,7 @@ export function PlannedLabView({ lab, preset, concept }: PlannedLabViewProps) {
           {lab.summary}
         </p>
 
-        <div className="mt-5 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4 text-[15px] text-[var(--p-muted)]">
+        <div className="mt-5 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4 text-base leading-relaxed text-[var(--p-muted)]">
           이 체험 랩은 현재 제작 준비 중입니다. 아래 예정된 활동 구성과 관련 단원 개념을 먼저 살펴보고, 지금 바로 체험할 수 있는 다른 랩도 함께 탐구해 보세요.
         </div>
 
@@ -148,11 +148,11 @@ export function PlannedLabView({ lab, preset, concept }: PlannedLabViewProps) {
                     </span>
                   )}
                 </div>
-                <p className="mt-2 text-[15px] text-[var(--p-muted)]">
+                <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
                   {item.description}
                 </p>
                 {item.missions.length > 0 && (
-                  <ul className="mt-3 list-disc space-y-1.5 border-t border-[var(--p-line)] pl-5 pt-3 text-[14px] text-[var(--p-ink)]">
+                  <ul className="mt-3 list-disc space-y-1.5 border-t border-[var(--p-line)] pl-5 pt-3 text-base text-[var(--p-ink)]">
                     {item.missions.map((mission) => (
                       <li key={mission.id} className="leading-relaxed">
                         {mission.question}
@@ -208,7 +208,7 @@ export function PlannedLabView({ lab, preset, concept }: PlannedLabViewProps) {
                 <h3 className="text-[16px] font-medium text-[var(--p-ink)]">
                   {readyLab.title}
                 </h3>
-                <p className="mt-1.5 line-clamp-2 text-[14px] text-[var(--p-muted)]">
+                <p className="mt-1.5 line-clamp-2 text-base text-[var(--p-muted)]">
                   {readyLab.summary}
                 </p>
               </div>

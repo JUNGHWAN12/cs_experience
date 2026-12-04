@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -47,6 +48,12 @@ export interface LabShellProps {
 }
 
 type SidePanelTab = 'controls' | 'missions' | 'concepts';
+
+const SIDE_TABS: readonly { id: SidePanelTab; label: string }[] = [
+  { id: 'controls', label: '조작' },
+  { id: 'missions', label: '탐구 미션' },
+  { id: 'concepts', label: '관련 개념' },
+];
 
 const SPEED_OPTIONS = [
   { ms: 1000, label: '느리게 (1.0초)' },
@@ -142,12 +149,41 @@ export function LabShell({
   shareUrl,
   children,
 }: LabShellProps) {
+  const tabBaseId = useId();
   const [activeTab, setActiveTab] = useState<SidePanelTab>('missions');
+  const tabRefs = useRef<Record<SidePanelTab, HTMLButtonElement | null>>({
+    controls: null,
+    missions: null,
+    concepts: null,
+  });
   const [completedMissionIds, setCompletedMissionIds] = useState<string[]>(() =>
     getCompletedMissions(lab.id, preset.id),
   );
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
   const mountedRef = useRef(true);
+
+  const handleTabKeyDown = (
+    e: KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight') {
+      nextIndex = (currentIndex + 1) % SIDE_TABS.length;
+    } else if (e.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + SIDE_TABS.length) % SIDE_TABS.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = SIDE_TABS.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      const nextTabId = SIDE_TABS[nextIndex].id;
+      setActiveTab(nextTabId);
+      tabRefs.current[nextTabId]?.focus();
+    }
+  };
 
   useEffect(() => {
     mountedRef.current = true;
@@ -274,7 +310,7 @@ export function LabShell({
                 <>
                   <Link
                     to={`/subject/${primarySubject.id}`}
-                    className="inline-flex min-h-[44px] items-center text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
                   >
                     {primarySubject.number} {primarySubject.name}
                   </Link>
@@ -285,7 +321,7 @@ export function LabShell({
                 <>
                   <Link
                     to={`/unit/${primaryUnit.id}`}
-                    className="inline-flex min-h-[44px] items-center text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 text-[var(--p-muted)] underline-offset-4 hover:text-[var(--p-accent)] hover:underline"
                   >
                     {primaryUnit.number} {primaryUnit.title}
                   </Link>
@@ -472,7 +508,7 @@ export function LabShell({
               <h2 className="text-[17px] font-medium text-[var(--p-ink)]">
                 {concept.title}
               </h2>
-              <p className="text-[15px] text-[var(--p-muted)]">
+              <p className="text-base leading-relaxed text-[var(--p-muted)]">
                 {concept.summary}
               </p>
             </div>
@@ -562,7 +598,7 @@ export function LabShell({
                     max={Math.max(0, playback.totalSteps - 1)}
                     value={playback.currentStep}
                     onChange={(e) => playback.onSeek(Number(e.target.value))}
-                    className="h-2 w-full cursor-pointer accent-[var(--p-accent)]"
+                    className="min-h-[44px] w-full cursor-pointer accent-[var(--p-accent)]"
                   />
                   <span className="tabular-nums shrink-0 font-mono text-[13px] font-medium text-[var(--p-ink)]">
                     {playback.totalSteps > 0 ? playback.currentStep + 1 : 0} /{' '}
@@ -590,7 +626,7 @@ export function LabShell({
               </div>
 
               {playback.stepLabel && (
-                <p className="mt-2 border-t border-[var(--p-line)] pt-2 text-[14px] text-[var(--p-ink)]">
+                <p className="mt-2 border-t border-[var(--p-line)] pt-2 text-base text-[var(--p-ink)]">
                   {playback.stepLabel}
                 </p>
               )}
@@ -605,21 +641,22 @@ export function LabShell({
             aria-label="탐구 패널 전환"
             className="flex gap-1.5 border-b border-[var(--p-line)] pb-2 lg:hidden"
           >
-            {(
-              [
-                { id: 'controls', label: '조작' },
-                { id: 'missions', label: '탐구 미션' },
-                { id: 'concepts', label: '관련 개념' },
-              ] as const
-            ).map((tab) => {
+            {SIDE_TABS.map((tab, index) => {
               const selected = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[tab.id] = el;
+                  }}
+                  id={`${tabBaseId}-tab-${tab.id}`}
                   type="button"
                   role="tab"
                   aria-selected={selected}
+                  aria-controls={`${tabBaseId}-panel-${tab.id}`}
+                  tabIndex={selected ? 0 : -1}
                   onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, index)}
                   className={[
                     'min-h-[44px] flex-1 rounded-[var(--r-btn)] border px-3 text-[14px] font-medium transition-colors',
                     selected
@@ -635,7 +672,9 @@ export function LabShell({
 
           {/* Panel 1: 조작 · 실험 요약 */}
           <section
-            aria-label="조작 및 실험 요약"
+            role="tabpanel"
+            id={`${tabBaseId}-panel-controls`}
+            aria-labelledby={`${tabBaseId}-tab-controls`}
             className={[
               'rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4',
               activeTab === 'controls' ? 'block' : 'hidden lg:block',
@@ -644,7 +683,7 @@ export function LabShell({
             <h2 className="text-[16px] font-medium text-[var(--p-ink)]">
               현재 프리셋 안내
             </h2>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--p-muted)]">
+            <p className="mt-1.5 text-base leading-relaxed text-[var(--p-muted)]">
               {preset.description}
             </p>
 
@@ -679,7 +718,9 @@ export function LabShell({
 
           {/* Panel 2: 탐구 미션 */}
           <section
-            aria-label="탐구 미션"
+            role="tabpanel"
+            id={`${tabBaseId}-panel-missions`}
+            aria-labelledby={`${tabBaseId}-tab-missions`}
             className={[
               'rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4',
               activeTab === 'missions' ? 'block' : 'hidden lg:block',
@@ -714,7 +755,7 @@ export function LabShell({
                       />
                       <span
                         className={[
-                          'text-[15px] leading-relaxed',
+                          'text-base leading-relaxed',
                           checked
                             ? 'text-[var(--p-muted)] line-through'
                             : 'text-[var(--p-ink)]',
@@ -724,11 +765,15 @@ export function LabShell({
                       </span>
                     </label>
 
-                    <details className="mt-2 border-t border-[var(--p-line)] pt-1.5">
-                      <summary className="inline-flex min-h-[44px] cursor-pointer items-center text-[13px] font-medium text-[var(--p-accent)]">
-                        힌트 보기
+                    <details className="group mt-2 border-t border-[var(--p-line)] pt-1.5">
+                      <summary className="inline-flex min-h-[44px] list-none cursor-pointer items-center gap-1.5 text-[14px] font-medium text-[var(--p-accent)] [&::-webkit-details-marker]:hidden">
+                        <span>힌트 보기</span>
+                        <ChevronDown
+                          className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180"
+                          aria-hidden="true"
+                        />
                       </summary>
-                      <p className="pb-1 text-[14px] leading-relaxed text-[var(--p-muted)]">
+                      <p className="pb-1 text-base leading-relaxed text-[var(--p-muted)]">
                         {mission.hint}
                       </p>
                     </details>
@@ -740,7 +785,9 @@ export function LabShell({
 
           {/* Panel 3: 관련 개념 & 단원 */}
           <section
-            aria-label="관련 개념"
+            role="tabpanel"
+            id={`${tabBaseId}-panel-concepts`}
+            aria-labelledby={`${tabBaseId}-tab-concepts`}
             className={[
               'rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4',
               activeTab === 'concepts' ? 'block' : 'hidden lg:block',
