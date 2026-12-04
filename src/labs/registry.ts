@@ -1,8 +1,9 @@
 import { getMissionsForPreset } from '../content/labMissions';
+import { deepFreeze } from '../lib/deepFreeze';
 import type { SubjectId } from '../types/curriculum';
 import type { LabModuleMeta } from './types';
 
-export const LAB_REGISTRY: readonly LabModuleMeta[] = Object.freeze([
+export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
   // =========================================================================
   // M1: 전 과목 균형 공개 (status: 'ready', 5개 과목 모두 1개 이상 커버)
   // =========================================================================

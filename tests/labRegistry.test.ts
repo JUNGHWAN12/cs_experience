@@ -30,6 +30,7 @@ import {
   toggleBookmark,
   toggleMission,
 } from '../src/lib/studyStorage';
+import { deepFreeze } from '../src/lib/deepFreeze';
 import type { Concept, SubjectId } from '../src/types/curriculum';
 
 const EXPECTED_M1_READY_IDS = [
@@ -153,6 +154,66 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     const originalInfoCount = subjectCopy.length;
     subjectCopy.length = 0;
     expect(getLabsBySubject('info')).toHaveLength(originalInfoCount);
+  });
+
+  it('deep-freezes all exported registry, mission, dataset, and mapping singletons without mutability leaks', () => {
+    // Registry nested immutability (including nested arrays like defaultParams.board)
+    expect(Object.isFrozen(LAB_REGISTRY)).toBe(true);
+    const pathfinding = getLabById('pathfinding-lab')!;
+    expect(Object.isFrozen(pathfinding)).toBe(true);
+    expect(Object.isFrozen(pathfinding.unitIds)).toBe(true);
+    expect(Object.isFrozen(pathfinding.subjectIds)).toBe(true);
+    expect(Object.isFrozen(pathfinding.presets)).toBe(true);
+    expect(Object.isFrozen(pathfinding.presets[2])).toBe(true);
+    expect(Object.isFrozen(pathfinding.presets[2].defaultParams)).toBe(true);
+    expect(Object.isFrozen(pathfinding.presets[2].defaultParams.board)).toBe(true);
+    expect(Object.isFrozen(pathfinding.presets[2].missions)).toBe(true);
+    expect(Object.isFrozen(pathfinding.presets[2].missions[0])).toBe(true);
+    expect(() => {
+      (pathfinding.presets[2].defaultParams.board as number[]).push(9);
+    }).toThrow(TypeError);
+
+    // Datasets nested immutability
+    expect(Object.isFrozen(DATASETS)).toBe(true);
+    expect(Object.isFrozen(DATASETS[0])).toBe(true);
+    expect(Object.isFrozen(DATASETS[0].columns)).toBe(true);
+    expect(Object.isFrozen(DATASETS[0].columns[0])).toBe(true);
+    expect(Object.isFrozen(DATASETS[0].numericColumns)).toBe(true);
+    expect(Object.isFrozen(DATASETS[0].rows)).toBe(true);
+    expect(Object.isFrozen(DATASETS[0].rows[0])).toBe(true);
+    expect(() => {
+      DATASETS[0].rows[0].temperature = 999;
+    }).toThrow(TypeError);
+
+    expect(Object.isFrozen(JOIN_DATASET_PAIR)).toBe(true);
+    expect(Object.isFrozen(JOIN_DATASET_PAIR.leftTable)).toBe(true);
+    expect(Object.isFrozen(JOIN_DATASET_PAIR.leftTable.rows)).toBe(true);
+    expect(Object.isFrozen(JOIN_DATASET_PAIR.leftTable.rows[0])).toBe(true);
+    expect(Object.isFrozen(JOIN_DATASET_PAIR.rightTable.rows[0])).toBe(true);
+
+    expect(Object.isFrozen(SIMPSON_DATASET)).toBe(true);
+    expect(Object.isFrozen(SIMPSON_DATASET.records)).toBe(true);
+    expect(Object.isFrozen(SIMPSON_DATASET.records[0])).toBe(true);
+
+    // Missions & concept mapping tables nested immutability
+    expect(Object.isFrozen(LAB_MISSIONS)).toBe(true);
+    expect(Object.isFrozen(LAB_MISSIONS['sorting-lab'])).toBe(true);
+    expect(Object.isFrozen(LAB_MISSIONS['sorting-lab']['basic-compare'])).toBe(true);
+    expect(Object.isFrozen(LAB_MISSIONS['sorting-lab']['basic-compare'][0])).toBe(
+      true,
+    );
+
+    expect(Object.isFrozen(DIRECT_CONCEPT_MAP)).toBe(true);
+    expect(Object.isFrozen(DIRECT_CONCEPT_MAP['info-1-3-quick-sort'])).toBe(true);
+    expect(Object.isFrozen(GROUP_LAB_MAP)).toBe(true);
+    expect(Object.isFrozen(GROUP_LAB_MAP['1-3-B'])).toBe(true);
+
+    // deepFreeze handles cyclic graphs and preserves functions safely
+    const cyclic: { fn: () => number; self?: unknown } = { fn: () => 42 };
+    cyclic.self = cyclic;
+    const frozenCyclic = deepFreeze(cyclic);
+    expect(Object.isFrozen(frozenCyclic)).toBe(true);
+    expect(frozenCyclic.fn()).toBe(42);
   });
 
   it('covers all 5 subjects with at least 1 M1 ready lab (S3)', () => {
@@ -540,5 +601,73 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     expect(getCompletedMissions('sorting-lab', 'basic-compare')).toEqual([]);
     expect(() => toggleBookmark('info-1-3-quick-sort')).not.toThrow();
     expect(() => clearStudyData()).not.toThrow();
+  });
+
+  it('sanitizes prototype-pollution & malformed JSON payloads on read, persists cleanup, and ignores empty/whitespace IDs', () => {
+    // 1) Empty / whitespace-only IDs are strict no-ops and do not pollute storage
+    expect(toggleBookmark('')).toEqual([]);
+    expect(toggleBookmark('   ')).toEqual([]);
+    expect(toggleMission('', 'basic-compare', 'm1')).toEqual([]);
+    expect(toggleMission('   ', 'basic-compare', 'm1')).toEqual([]);
+    expect(toggleMission('sorting-lab', '', 'm1')).toEqual([]);
+    expect(toggleMission('sorting-lab', '   ', 'm1')).toEqual([]);
+    expect(toggleMission('sorting-lab', 'basic-compare', '')).toEqual([]);
+    expect(toggleMission('sorting-lab', 'basic-compare', '   ')).toEqual([]);
+    expect(toggleMission('__proto__', 'basic-compare', 'm1')).toEqual([]);
+    expect(toggleMission('sorting-lab', 'constructor', 'm1')).toEqual([]);
+    expect(window.localStorage.getItem(STUDY_STORAGE_KEY)).toBeNull();
+
+    // Whitespace around valid IDs trims cleanly
+    expect(toggleBookmark('  info-1-3-quick-sort  ')).toEqual([
+      'info-1-3-quick-sort',
+    ]);
+    expect(toggleBookmark('   ')).toEqual(['info-1-3-quick-sort']);
+    expect(toggleMission(' sorting-lab ', ' basic-compare ', ' m1 ')).toEqual([
+      'm1',
+    ]);
+    expect(getCompletedMissions('sorting-lab', 'basic-compare')).toEqual(['m1']);
+    expect(toggleMission('sorting-lab', 'basic-compare', '   ')).toEqual(['m1']);
+    expect(getCompletedMissions('', 'basic-compare')).toEqual([]);
+    expect(getCompletedMissions('sorting-lab', '   ')).toEqual([]);
+
+    // 2) Malicious JSON payload with __proto__, constructor, prototype, and malformed entries
+    const maliciousJson =
+      '{"version":1,"bookmarks":["  info-1-3-quick-sort  ","",123,"   ","info-1-3-quick-sort"],"completedMissions":{"__proto__":["polluted"],"constructor":["bad"],"prototype":["bad2"],"bad-no-sep":["m0"],"::":["m0"],"sorting-lab::basic-compare":["m1",42,"   ","m1"],"sorting-lab::divide-conquer":"not-an-array","compression-lab::digital-bits":[]}}';
+    window.localStorage.setItem(STUDY_STORAGE_KEY, maliciousJson);
+
+    expect(getBookmarks()).toEqual(['info-1-3-quick-sort']);
+    expect(getCompletedMissions('sorting-lab', 'basic-compare')).toEqual(['m1']);
+    expect(getCompletedMissions('sorting-lab', 'divide-conquer')).toEqual([]);
+    expect(getCompletedMissions('compression-lab', 'digital-bits')).toEqual([]);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+
+    // Verify readState persisted the sanitized payload back to localStorage
+    const persistedRaw = window.localStorage.getItem(STUDY_STORAGE_KEY)!;
+    expect(persistedRaw).not.toContain('__proto__');
+    expect(persistedRaw).not.toContain('constructor');
+    expect(persistedRaw).not.toContain('prototype');
+    expect(JSON.parse(persistedRaw)).toEqual({
+      version: 1,
+      bookmarks: ['info-1-3-quick-sort'],
+      completedMissions: {
+        'sorting-lab::basic-compare': ['m1'],
+      },
+    });
+
+    // 3) Malformed bookmarks (non-array) and completedMissions (array/null) recover and persist clean shape
+    window.localStorage.setItem(
+      STUDY_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        bookmarks: { not: 'an-array' },
+        completedMissions: ['not-an-object'],
+      }),
+    );
+    expect(getBookmarks()).toEqual([]);
+    expect(JSON.parse(window.localStorage.getItem(STUDY_STORAGE_KEY)!)).toEqual({
+      version: 1,
+      bookmarks: [],
+      completedMissions: {},
+    });
   });
 });

@@ -1,10 +1,11 @@
+import { deepFreeze } from '../lib/deepFreeze';
 import type { LabMission } from '../labs/types';
 
 /**
  * 교사가 직접 검수·수정할 수 있도록 체험 랩 코드와 분리 보관하는 탐구 질문과 힌트.
  * 키 구조: LAB_MISSIONS[labId][presetId] -> LabMission[]
  */
-export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = {
+export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFreeze({
   'iot-physical-lab': {
     'iot-4stage': [
       {
@@ -189,7 +190,7 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = {
       },
     ],
   },
-};
+});
 
 export function getMissionsForPreset(
   labId: string,

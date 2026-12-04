@@ -29,8 +29,31 @@ function getStorage(): Storage | null {
   }
 }
 
-function missionKey(labId: string, presetId: string): string {
-  return `${labId}::${presetId}`;
+function buildSafeMissionKey(labId: string, presetId: string): string | null {
+  const cleanLabId = labId.trim();
+  const cleanPresetId = presetId.trim();
+  if (
+    cleanLabId.length === 0 ||
+    cleanPresetId.length === 0 ||
+    cleanLabId.includes('::') ||
+    cleanPresetId.includes('::') ||
+    FORBIDDEN_KEYS.has(cleanLabId) ||
+    FORBIDDEN_KEYS.has(cleanPresetId)
+  ) {
+    return null;
+  }
+  return `${cleanLabId}::${cleanPresetId}`;
+}
+
+function parseMissionKey(rawKey: string): string | null {
+  if (FORBIDDEN_KEYS.has(rawKey)) {
+    return null;
+  }
+  const parts = rawKey.split('::');
+  if (parts.length !== 2) {
+    return null;
+  }
+  return buildSafeMissionKey(parts[0], parts[1]);
 }
 
 function uniqueStrings(items: string[]): string[] {
@@ -98,18 +121,34 @@ function readState(
 
   // Sanitize & migrate bookmarked concept IDs via alias table
   let needsPersist = false;
-  const rawBookmarks = Array.isArray(record.bookmarks) ? record.bookmarks : [];
+  let rawBookmarks: unknown[] = [];
+  if (Array.isArray(record.bookmarks)) {
+    rawBookmarks = record.bookmarks;
+  } else {
+    needsPersist = true;
+  }
+
   const rawStringBookmarks: string[] = [];
   for (const entry of rawBookmarks) {
-    if (typeof entry === 'string' && entry.length > 0) {
-      rawStringBookmarks.push(entry);
+    if (typeof entry === 'string') {
+      const trimmed = entry.trim();
+      if (trimmed.length > 0) {
+        if (trimmed !== entry) {
+          needsPersist = true;
+        }
+        rawStringBookmarks.push(trimmed);
+      } else {
+        needsPersist = true;
+      }
     } else {
       needsPersist = true;
     }
   }
 
   const resolvedBookmarks = uniqueStrings(
-    rawStringBookmarks.map((id) => resolveConceptId(id, aliasMap)),
+    rawStringBookmarks
+      .map((id) => resolveConceptId(id, aliasMap).trim())
+      .filter((id) => id.length > 0),
   );
   if (
     resolvedBookmarks.length !== rawStringBookmarks.length ||
@@ -127,19 +166,59 @@ function readState(
   ) {
     const rawMissions = record.completedMissions as Record<string, unknown>;
     for (const key of Object.keys(rawMissions)) {
-      if (FORBIDDEN_KEYS.has(key)) {
+      const cleanKey = parseMissionKey(key);
+      if (!cleanKey) {
+        needsPersist = true;
         continue;
       }
+      if (cleanKey !== key) {
+        needsPersist = true;
+      }
+
       const value = rawMissions[key];
-      if (Array.isArray(value)) {
-        const cleaned = uniqueStrings(
-          value.filter((v): v is string => typeof v === 'string' && v.length > 0),
-        );
-        if (cleaned.length > 0) {
-          completedMissions[key] = cleaned;
+      if (!Array.isArray(value)) {
+        needsPersist = true;
+        continue;
+      }
+
+      const trimmedItems: string[] = [];
+      for (const item of value) {
+        if (typeof item === 'string') {
+          const trimmed = item.trim();
+          if (trimmed.length > 0) {
+            if (trimmed !== item) {
+              needsPersist = true;
+            }
+            trimmedItems.push(trimmed);
+          } else {
+            needsPersist = true;
+          }
+        } else {
+          needsPersist = true;
         }
       }
+
+      const cleaned = uniqueStrings(trimmedItems);
+      if (cleaned.length !== value.length) {
+        needsPersist = true;
+      }
+      if (cleaned.length === 0) {
+        needsPersist = true;
+        continue;
+      }
+
+      if (Object.hasOwn(completedMissions, cleanKey)) {
+        completedMissions[cleanKey] = uniqueStrings([
+          ...completedMissions[cleanKey],
+          ...cleaned,
+        ]);
+        needsPersist = true;
+      } else {
+        completedMissions[cleanKey] = cleaned;
+      }
     }
+  } else {
+    needsPersist = true;
   }
 
   const nextState: StudyStorageState = {
@@ -165,7 +244,12 @@ export function toggleBookmark(
   conceptId: string,
   aliasMap: Record<string, string> = curriculum.aliases,
 ): string[] {
-  const canonicalId = resolveConceptId(conceptId, aliasMap);
+  const trimmed = conceptId.trim();
+  if (!trimmed) {
+    return getBookmarks(aliasMap);
+  }
+
+  const canonicalId = resolveConceptId(trimmed, aliasMap).trim();
   if (!canonicalId) {
     return getBookmarks(aliasMap);
   }
@@ -188,8 +272,12 @@ export function getCompletedMissions(
   labId: string,
   presetId: string,
 ): string[] {
+  const key = buildSafeMissionKey(labId, presetId);
+  if (!key) {
+    return [];
+  }
+
   const state = readState();
-  const key = missionKey(labId, presetId);
   if (!Object.hasOwn(state.completedMissions, key)) {
     return [];
   }
@@ -201,20 +289,25 @@ export function toggleMission(
   presetId: string,
   missionId: string,
 ): string[] {
+  const key = buildSafeMissionKey(labId, presetId);
+  const cleanMissionId = missionId.trim();
+  if (!key) {
+    return [];
+  }
+
   const state = readState();
-  const key = missionKey(labId, presetId);
   const current = Object.hasOwn(state.completedMissions, key)
     ? state.completedMissions[key]
     : [];
 
-  if (!missionId) {
+  if (!cleanMissionId) {
     return [...current];
   }
 
-  const exists = current.includes(missionId);
+  const exists = current.includes(cleanMissionId);
   const nextList = exists
-    ? current.filter((id) => id !== missionId)
-    : [...current, missionId];
+    ? current.filter((id) => id !== cleanMissionId)
+    : [...current, cleanMissionId];
 
   const nextMissions: Record<string, string[]> = { ...state.completedMissions };
   if (nextList.length > 0) {

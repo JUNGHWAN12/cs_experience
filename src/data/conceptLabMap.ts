@@ -1,5 +1,6 @@
 import { getAllConcepts, resolveConceptId } from './curriculum';
 import { getLabById } from '../labs/registry';
+import { deepFreeze } from '../lib/deepFreeze';
 import type { LabPreset, LabStatus } from '../labs/types';
 import type { Concept } from '../types/curriculum';
 
@@ -29,7 +30,7 @@ export interface LabTarget {
  * 개별 개념(locked conceptId)과 직접 대응되는 체험 랩 프리셋 매핑.
  * 강제 단원 폴백 없이, 실제 인터랙티브 체험이 대응되는 개념만 명시한다.
  */
-export const DIRECT_CONCEPT_MAP: Record<string, LabTarget> = {
+export const DIRECT_CONCEPT_MAP: Record<string, LabTarget> = deepFreeze({
   // === 1-1. 컴퓨팅 시스템 ===
   'info-1-1-yuseon-tongsin': { labId: 'network-lab', presetId: 'wired-wireless' },
   'info-1-1-museon-tongsin': { labId: 'network-lab', presetId: 'wired-wireless' },
@@ -918,14 +919,14 @@ export const DIRECT_CONCEPT_MAP: Record<string, LabTarget> = {
     labId: 'project-canvas-lab',
     presetId: 'rubric-evaluation',
   },
-};
+});
 
 /**
  * 성취기준 묶음(`${unitId}-${groupCode}`) 단위 관련 랩 매핑.
  * 묶음 전체가 동일한 기술 체험 범위에 속하는 경우에만 등록하며,
  * 진로·윤리·저작권·성찰 등 읽기 중심 개념이 섞인 묶음은 등록하지 않는다.
  */
-export const GROUP_LAB_MAP: Record<string, LabTarget> = {
+export const GROUP_LAB_MAP: Record<string, LabTarget> = deepFreeze({
   '1-1-A': { labId: 'network-lab', presetId: 'packet-routing' },
   '1-1-C': { labId: 'iot-physical-lab', presetId: 'physical-pwm' },
   '1-2-A': { labId: 'compression-lab', presetId: 'digital-bits' },
@@ -971,7 +972,7 @@ export const GROUP_LAB_MAP: Record<string, LabTarget> = {
   '5-3-C': { labId: 'sorting-lab', presetId: 'divide-conquer' },
   '5-3-D': { labId: 'paradigm-algo-lab', presetId: 'greedy-vs-dp' },
   '5-3-E': { labId: 'search-bigo-lab', presetId: 'bigo-growth' },
-};
+});
 
 const NONE_RESOLUTION: ConceptLabResolution = Object.freeze({
   matchLevel: 'none',

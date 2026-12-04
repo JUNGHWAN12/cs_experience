@@ -1,3 +1,5 @@
+import { deepFreeze } from '../lib/deepFreeze';
+
 export interface DatasetColumn {
   key: string;
   label: string;
@@ -59,7 +61,7 @@ const SYNTHETIC_SOURCE_LABEL = '가상 교육용 데이터 (수업 체험용)';
  * 데이터 전처리·시각화·상관관계 체험용 내장 데이터셋.
  * 모든 데이터셋은 sourceType과 sourceLabel로 출처(또는 가상 교육용 여부)를 명시한다.
  */
-export const DATASETS: readonly CurriculumDataset[] = Object.freeze([
+export const DATASETS: readonly CurriculumDataset[] = deepFreeze([
   {
     id: 'temp-icecream',
     title: '기온과 아이스크림·음료 판매량',
@@ -146,7 +148,7 @@ export const DATASETS: readonly CurriculumDataset[] = Object.freeze([
   },
 ]);
 
-export const JOIN_DATASET_PAIR: JoinDatasetPair = {
+export const JOIN_DATASET_PAIR: JoinDatasetPair = deepFreeze({
   id: 'student-club-join',
   title: '학생 명부 · 동아리 활동 테이블 통합',
   description:
@@ -189,7 +191,7 @@ export const JOIN_DATASET_PAIR: JoinDatasetPair = {
       { studentId: 'S109', clubName: 'AI연구반', hours: 20 },
     ],
   },
-};
+});
 
 /**
  * 심슨의 역설(Simpson's Paradox) 체험용 가상 학과별 합격률 데이터.
@@ -197,7 +199,7 @@ export const JOIN_DATASET_PAIR: JoinDatasetPair = {
  * - 인문부: 지원군 A 24/80 (30%) > 지원군 B 4/20 (20%)
  * - 전체 합산: 지원군 A 40/100 (40%) < 지원군 B 64/100 (64%)
  */
-export const SIMPSON_DATASET: SimpsonDataset = {
+export const SIMPSON_DATASET: SimpsonDataset = deepFreeze({
   id: 'simpson-admissions',
   title: '학과별·전체 합격률 비교 (심슨의 역설)',
   description:
@@ -210,4 +212,4 @@ export const SIMPSON_DATASET: SimpsonDataset = {
     { subgroup: '인문부', group: '지원군 A', applicants: 80, admitted: 24 },
     { subgroup: '인문부', group: '지원군 B', applicants: 20, admitted: 4 },
   ],
-};
+});
