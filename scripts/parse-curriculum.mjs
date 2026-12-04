@@ -223,6 +223,7 @@ export function parseCurriculumMarkdown(markdown, lockData, options = {}) {
 
     // Unit heading: ### 1-1. 컴퓨팅 시스템
     if (line.startsWith('### ')) {
+      awaitingSubjectCategory = false;
       const unitMatch = line.match(/^###\s+(\d+-\d+)\.\s+(.+)$/);
       if (!unitMatch) {
         throw new Error(`Invalid unit heading "${line}" at line ${i + 1}`);
@@ -322,7 +323,12 @@ export function parseCurriculumMarkdown(markdown, lockData, options = {}) {
     }
 
     // Concept table row
-    if (currentSection === 'concepts' && currentGroup && line.startsWith('|')) {
+    if (currentSection === 'concepts' && line.startsWith('|')) {
+      if (!currentGroup) {
+        throw new Error(
+          `Concept table row found before any concept group heading in unit ${currentUnit.id} at line ${i + 1}`,
+        );
+      }
       if (
         line.startsWith('| 세부 개념 |') ||
         /^\|[\s:|-]+\|$/.test(line)

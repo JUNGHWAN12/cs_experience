@@ -65,7 +65,12 @@ export function resolveConceptId(
 ): string {
   let current = idOrAlias;
   const visited = new Set<string>();
-  while (aliasMap[current] && !visited.has(current)) {
+  while (
+    Object.hasOwn(aliasMap, current) &&
+    typeof aliasMap[current] === 'string' &&
+    aliasMap[current].length > 0 &&
+    !visited.has(current)
+  ) {
     visited.add(current);
     current = aliasMap[current];
   }
@@ -90,7 +95,7 @@ export function getConceptById(idOrAlias: string): Concept | undefined {
 }
 
 export function getAllConcepts(): Concept[] {
-  return allConceptsList;
+  return [...allConceptsList];
 }
 
 export function getRelatedConcepts(conceptId: string): Concept[] {

@@ -524,5 +524,5 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
 };
 
 export function getUnitMeta(unitId: string): UnitCurriculumMeta | undefined {
-  return UNIT_META[unitId];
+  return Object.hasOwn(UNIT_META, unitId) ? UNIT_META[unitId] : undefined;
 }

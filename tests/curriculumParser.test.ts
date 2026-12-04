@@ -605,4 +605,58 @@ describe('curriculum parser, ID lock, official PDF metadata & 80-standard verifi
     expect(searchRes.some((c) => c.title.includes('허프만'))).toBe(true);
     expect(searchRes.every((c) => c.subjectId === 'info')).toBe(true);
   });
+
+  it('guards lookup helpers against Object.prototype keys and prevents getAllConcepts() mutation leaks', () => {
+    for (const protoKey of ['toString', 'constructor', '__proto__']) {
+      expect(resolveConceptId(protoKey)).toBe(protoKey);
+      expect(typeof resolveConceptId(protoKey)).toBe('string');
+      expect(getConceptById(protoKey)).toBeUndefined();
+      expect(getRelatedConcepts(protoKey)).toEqual([]);
+      expect(getUnitMeta(protoKey)).toBeUndefined();
+    }
+
+    const originalCount = getAllConcepts().length;
+    const originalFirstId = getAllConcepts()[0].id;
+    const originalSearchCount = searchConcepts('허프만').length;
+
+    const leaked = getAllConcepts();
+    leaked.reverse();
+    leaked.pop();
+
+    expect(getAllConcepts()).toHaveLength(originalCount);
+    expect(getAllConcepts()[0].id).toBe(originalFirstId);
+    expect(searchConcepts('허프만')).toHaveLength(originalSearchCount);
+  });
+
+  it('handles omitted subject subtitle without swallowing standards and throws on concept rows before a group heading', () => {
+    // 1) Omitting the subtitle line under "## 1. 정보" must not swallow the first standard of unit 1-1
+    const noSubtitleMd = sourceMd.replace(
+      '일반 선택 과목 · 단원 5개 · 성취기준 23개 · 세부 개념 112개',
+      '',
+    );
+    expect(noSubtitleMd).not.toBe(sourceMd);
+
+    const parsedNoSubtitle = parseCurriculumMarkdown(noSubtitleMd, lockData);
+    const infoSubject = parsedNoSubtitle.data.subjects[0];
+    expect(infoSubject.category).toBe('');
+    expect(infoSubject.units[0].standards).toHaveLength(3);
+    expect(infoSubject.units[0].standards[0].code).toBe('12정01-01');
+
+    // 2) Concept table row directly under "#### 세부 개념" without a "#####" group heading throws
+    const orphanRowMd = sourceMd.replace(
+      '#### 세부 개념\r\n\r\n##### A. 네트워크 [12정01-01]',
+      '#### 세부 개념\r\n\r\n| 고아 개념 | 그룹 헤더 없이 등장한 행 | 명시 | 기본 |\r\n\r\n##### A. 네트워크 [12정01-01]',
+    );
+    const effectiveOrphanMd =
+      orphanRowMd !== sourceMd
+        ? orphanRowMd
+        : sourceMd.replace(
+            '#### 세부 개념\n\n##### A. 네트워크 [12정01-01]',
+            '#### 세부 개념\n\n| 고아 개념 | 그룹 헤더 없이 등장한 행 | 명시 | 기본 |\n\n##### A. 네트워크 [12정01-01]',
+          );
+    expect(effectiveOrphanMd).not.toBe(sourceMd);
+    expect(() => parseCurriculumMarkdown(effectiveOrphanMd, lockData)).toThrow(
+      /group heading/i,
+    );
+  });
 });
