@@ -339,6 +339,26 @@ describe('DataPrepVizLab component (StrictMode, 3 presets, sourceLabel, reset, m
     fireEvent.change(ySlider, { target: { value: '85' } });
     expect(ySlider.value).toBe('85');
 
+    // Scatter plot SVG uses role="group" with keyboard-activatable data point buttons
+    const scatterSvg = screen.getByRole('group', { name: '상관관계 산점도' });
+    const firstScatterPoint = within(scatterSvg).getByRole('button', {
+      name: /7\/01: 최고 기온 22, 아이스크림 판매 82/,
+    });
+    expect(firstScatterPoint).toHaveAttribute('tabindex', '0');
+    expect(firstScatterPoint).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.keyDown(firstScatterPoint, { key: 'Enter' });
+    expect(firstScatterPoint).toHaveAttribute('aria-pressed', 'true');
+    const readout = screen.getByText(/선택 지점:/);
+    expect(readout.textContent).toContain('7/01');
+
+    const secondScatterPoint = within(scatterSvg).getByRole('button', {
+      name: /7\/02: 최고 기온 24, 아이스크림 판매 95/,
+    });
+    fireEvent.keyDown(secondScatterPoint, { key: ' ' });
+    expect(secondScatterPoint).toHaveAttribute('aria-pressed', 'true');
+    expect(firstScatterPoint).toHaveAttribute('aria-pressed', 'false');
+    expect(readout.textContent).toContain('7/02');
+
     // Scatter outlier toggle jumps Pearson r toward 1.00
     const rBefore = screen.getByTestId('scatter-pearson-r').textContent;
     const scatterOutlierBtn = screen.getByRole('button', {

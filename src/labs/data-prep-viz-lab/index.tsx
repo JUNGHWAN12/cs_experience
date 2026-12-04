@@ -1782,7 +1782,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
             <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] p-3">
               <svg
                 viewBox={`0 0 ${scatterW} ${scatterH}`}
-                role="img"
+                role="group"
                 aria-label="상관관계 산점도"
                 className="w-full h-auto"
               >
@@ -1828,15 +1828,25 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                   const cx = mapSX(pt.x);
                   const cy = mapSY(pt.y);
                   const isSelected = vizState.selectedPointIndex === pt.idx;
+                  const selectPoint = () =>
+                    setVizScoped((prev) => ({
+                      scopeKey: prev.scopeKey,
+                      data: { ...prev.data, selectedPointIndex: pt.idx },
+                    }));
                   return (
                     <g
                       key={pt.idx}
-                      onClick={() =>
-                        setVizScoped((prev) => ({
-                          scopeKey: prev.scopeKey,
-                          data: { ...prev.data, selectedPointIndex: pt.idx },
-                        }))
-                      }
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={isSelected}
+                      aria-label={`${pt.label}: ${xMeta?.label ?? vizXColumn} ${pt.x}, ${yMeta?.label ?? vizYColumn} ${pt.y}`}
+                      onClick={selectPoint}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          selectPoint();
+                        }
+                      }}
                       className="cursor-pointer"
                     >
                       <circle
