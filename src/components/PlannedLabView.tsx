@@ -99,7 +99,7 @@ export function PlannedLabView({ lab, preset, concept }: PlannedLabViewProps) {
       {concept && (
         <section className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <p className="text-[13px] font-medium text-[var(--p-accent)]">
                 연계 개념
               </p>

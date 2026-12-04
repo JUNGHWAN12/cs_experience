@@ -16,7 +16,7 @@ function PageLoadingFallback() {
       role="status"
       className="flex min-h-[240px] items-center justify-center text-[15px] text-[var(--p-muted)]"
     >
-      화면을 불러오는 중입니다...
+      화면을 불러오는 중입니다…
     </div>
   );
 }

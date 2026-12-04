@@ -137,10 +137,12 @@ export function CurriculumPage() {
             />
             <input
               id="concept-search"
+              name="q"
               type="search"
+              autoComplete="off"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="개념명, 설명, 성취기준 코드 입력 (예: 허프만, k-평균, 12정01-01)"
+              placeholder="개념명, 설명, 성취기준 코드 입력 (예: 허프만, k-평균, 12정01-01)…"
               className="min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] py-2 pl-10 pr-4 text-base text-[var(--p-ink)] placeholder:text-[var(--p-muted)]"
             />
           </div>
@@ -273,6 +275,7 @@ export function CurriculumPage() {
 
           <p
             data-testid="curriculum-result-count"
+            aria-live="polite"
             className="tabular-nums text-[14px] text-[var(--p-muted)]"
           >
             전체 {curriculumStats.conceptCount}개 중{' '}
@@ -305,10 +308,13 @@ export function CurriculumPage() {
         </div>
       ) : (
         <section
-          aria-label="검색된 개념 목록"
+          aria-labelledby="curriculum-results-heading"
           data-testid="curriculum-concept-list"
           className="space-y-3"
         >
+          <h2 id="curriculum-results-heading" className="sr-only">
+            검색된 개념 목록
+          </h2>
           {visibleConcepts.map((concept) => (
             <ConceptRow
               key={concept.id}

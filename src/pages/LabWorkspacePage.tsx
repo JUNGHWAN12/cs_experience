@@ -683,7 +683,7 @@ export function LabWorkspacePage({
               role="status"
               className="flex min-h-[280px] items-center justify-center text-base text-[var(--p-muted)]"
             >
-              체험 랩을 불러오는 중입니다...
+              체험 랩을 불러오는 중입니다…
             </div>
           }
         >

@@ -34,6 +34,7 @@
     font-family: var(--font-text);
     font-size: 16px;
     line-height: 1.6;
+    touch-action: manipulation;
   }
 
   body {
@@ -53,6 +54,11 @@
     font-family: var(--font-display);
     font-weight: var(--display-weight);
     letter-spacing: var(--display-tracking);
+    text-wrap: balance;
+  }
+
+  [id] {
+    scroll-margin-top: 1.5rem;
   }
 
   button,

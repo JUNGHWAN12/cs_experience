@@ -9,6 +9,7 @@
     "dev": "vite",
     "prebuild": "npm run data:build",
     "build": "vite build",
+    "check:budget": "node scripts/check-bundle-budget.mjs",
     "preview": "vite preview",
     "pretest": "npm run data:build",
     "test": "vitest run",

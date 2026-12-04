@@ -99,10 +99,10 @@ export function HomePage() {
             <dd className="tabular-nums mt-1 text-2xl font-medium text-[var(--p-ink)]">
               {curriculumStats.conceptCount}개
             </dd>
-            <p className="tabular-nums mt-0.5 text-[13px] text-[var(--p-muted)]">
+            <dd className="tabular-nums mt-0.5 text-[13px] text-[var(--p-muted)]">
               명시 {curriculumStats.basisCounts.명시} · 확장{' '}
               {curriculumStats.basisCounts.확장}
-            </p>
+            </dd>
           </div>
         </dl>
       </section>

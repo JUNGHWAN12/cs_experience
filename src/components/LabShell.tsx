@@ -490,7 +490,7 @@ export function LabShell({
           className="no-print rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4"
         >
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2 text-[13px]">
                 <span className="font-medium text-[var(--p-accent)]">
                   연계 개념
@@ -878,9 +878,9 @@ export function LabShell({
 
             <div>
               <h3 className="font-medium text-[var(--p-ink)]">관찰 수치</h3>
-              <dl className="mt-2 space-y-1">
-                {(summary?.metrics ?? []).length > 0 ? (
-                  (summary?.metrics ?? []).map((m) => (
+              {(summary?.metrics ?? []).length > 0 ? (
+                <dl className="mt-2 space-y-1">
+                  {(summary?.metrics ?? []).map((m) => (
                     <div
                       key={m.label}
                       className="flex justify-between border-b border-[var(--p-line)] py-1"
@@ -888,13 +888,13 @@ export function LabShell({
                       <dt>{m.label}</dt>
                       <dd className="tabular-nums font-mono">{m.value}</dd>
                     </div>
-                  ))
-                ) : (
-                  <p className="py-1 text-[var(--p-muted)]">
-                    실험 실행 후 관찰 수치를 기록하세요.
-                  </p>
-                )}
-              </dl>
+                  ))}
+                </dl>
+              ) : (
+                <p className="mt-2 py-1 text-[var(--p-muted)]">
+                  실험 실행 후 관찰 수치를 기록하세요.
+                </p>
+              )}
             </div>
           </div>
 

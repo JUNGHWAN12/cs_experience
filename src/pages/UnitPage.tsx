@@ -262,7 +262,7 @@ export function UnitPage() {
               className="mt-0.5 h-5 w-5 shrink-0 text-[var(--p-muted)]"
               aria-hidden="true"
             />
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <p className="text-[14px] font-medium text-[var(--p-ink)]">
                 {unitMeta.sourceCitation}
               </p>
@@ -286,8 +286,12 @@ export function UnitPage() {
             성취기준 ({unit.standards.length}개)
           </h2>
           {loadingCommentary && (
-            <span className="text-[13px] text-[var(--p-muted)]">
-              공식 성취기준 해설 불러오는 중...
+            <span
+              role="status"
+              aria-live="polite"
+              className="text-[13px] text-[var(--p-muted)]"
+            >
+              공식 성취기준 해설 불러오는 중…
             </span>
           )}
         </div>
@@ -309,7 +313,7 @@ export function UnitPage() {
                   <span className="shrink-0 font-mono text-[14px] font-medium text-[var(--p-ink)]">
                     [{standard.code}]
                   </span>
-                  <p className="text-base leading-relaxed text-[var(--p-ink)]">
+                  <p className="min-w-0 text-base leading-relaxed text-[var(--p-ink)]">
                     {standard.text}
                   </p>
                 </div>
