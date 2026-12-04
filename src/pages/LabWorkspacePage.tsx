@@ -198,10 +198,16 @@ export function LabWorkspacePage({
 
   // Separate URL observation tracking from outgoing self-initiated writes.
   // Never mutated during render (read/written only in effects and callbacks).
+  const initialUrlKey = makeUrlKey(
+    currentScopeKey,
+    rawEncodedParams,
+    rawSeedParam,
+  );
   const prevObservedRef = useRef<{ scopeKey: string; urlKey: string }>({
     scopeKey: currentScopeKey,
-    urlKey: makeUrlKey(currentScopeKey, rawEncodedParams, rawSeedParam),
+    urlKey: initialUrlKey,
   });
+  const pendingUrlKeyRef = useRef<string>(initialUrlKey);
   const lastEmittedRef = useRef<{
     scopeKey: string;
     p: string | null;
@@ -236,6 +242,19 @@ export function LabWorkspacePage({
       urlKey: observedUrlKey,
     };
 
+    if (scopeChanged) {
+      setPlaybackState((prev) =>
+        prev.scopeKey === currentScopeKey
+          ? prev
+          : { scopeKey: currentScopeKey, value: null },
+      );
+      setSummaryState((prev) =>
+        prev.scopeKey === currentScopeKey
+          ? prev
+          : { scopeKey: currentScopeKey, value: null },
+      );
+    }
+
     if (selfWrittenUrlKeysRef.current.has(observedUrlKey)) {
       const latestEmittedUrlKey = makeUrlKey(
         lastEmittedRef.current.scopeKey,
@@ -244,6 +263,7 @@ export function LabWorkspacePage({
       );
       if (observedUrlKey === latestEmittedUrlKey) {
         selfWrittenUrlKeysRef.current.clear();
+        pendingUrlKeyRef.current = observedUrlKey;
       } else {
         selfWrittenUrlKeysRef.current.delete(observedUrlKey);
       }
@@ -278,6 +298,7 @@ export function LabWorkspacePage({
         lastEmittedRef.current.scopeKey === currentScopeKey;
       if (!childAlreadyEmittedForNewScope) {
         selfWrittenUrlKeysRef.current.clear();
+        pendingUrlKeyRef.current = observedUrlKey;
         lastEmittedRef.current = {
           scopeKey: currentScopeKey,
           p: rawEncodedParams,
@@ -302,6 +323,7 @@ export function LabWorkspacePage({
     }
 
     selfWrittenUrlKeysRef.current.clear();
+    pendingUrlKeyRef.current = observedUrlKey;
 
     // Same scope, external ?p= or ?seed= change (e.g., browser Back to prior
     // params or empty ?p=): clear stale liveParams/playback/summary and notify
@@ -379,6 +401,7 @@ export function LabWorkspacePage({
         seed: urlSeed,
         rawSeed: rawSeedParam,
       };
+      pendingUrlKeyRef.current = nextUrlKey;
       selfWrittenUrlKeysRef.current.clear();
       selfWrittenUrlKeysRef.current.add(nextUrlKey);
 
@@ -405,6 +428,7 @@ export function LabWorkspacePage({
       seed: DEFAULT_SEED,
       rawSeed: null,
     };
+    pendingUrlKeyRef.current = cleanUrlKey;
     selfWrittenUrlKeysRef.current.clear();
     if (needsUrlFlush && prevObservedRef.current.urlKey !== cleanUrlKey) {
       selfWrittenUrlKeysRef.current.add(cleanUrlKey);
@@ -462,9 +486,13 @@ export function LabWorkspacePage({
       };
 
       const nextUrlKey = makeUrlKey(currentScopeKey, encoded, desiredRawSeed);
-      if (prevObservedRef.current.urlKey !== nextUrlKey) {
+      if (
+        prevObservedRef.current.urlKey !== nextUrlKey ||
+        pendingUrlKeyRef.current !== nextUrlKey
+      ) {
         selfWrittenUrlKeysRef.current.add(nextUrlKey);
       }
+      pendingUrlKeyRef.current = nextUrlKey;
 
       setWorkspaceState((prev) =>
         prev.scopeKey === currentScopeKey

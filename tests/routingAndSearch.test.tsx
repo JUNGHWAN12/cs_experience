@@ -998,8 +998,44 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
         ?.getAttribute('data-reset-signal'),
     ).toBe('0');
 
-    // (a) Edit params, then click Reset -> child effect emits defaults/playback/summary
-    //     and LabWorkspacePage must NOT wipe them or double-increment resetSignal!
+    // (a1) Click Reset immediately after mount (while URL already holds default params/seed),
+    //      and click Reset a SECOND time consecutively — resetSignal must increment strictly once per click!
+    fireEvent.click(screen.getByRole('button', { name: '초기화' }));
+    await waitFor(() => {
+      const el = document.querySelector('[data-lab-id="iot-physical-lab"]');
+      expect(el?.getAttribute('data-reset-signal')).toBe('1');
+      expect(screen.getByText('IoT 단계 1')).toBeInTheDocument();
+      expect(screen.getAllByText('IOT-1').length).toBeGreaterThanOrEqual(1);
+    });
+    expect(
+      decodeUrlParams(new URLSearchParams(currentSearch).get('p')),
+    ).toEqual({ mode: 'iot-4stage', threshold: 40 });
+    expect(
+      document
+        .querySelector('[data-lab-id="iot-physical-lab"]')
+        ?.getAttribute('data-initial-params'),
+    ).toBe('null');
+    expect(Math.max(...autoProbeStats.resetSignalsObserved)).toBe(1);
+
+    fireEvent.click(screen.getByRole('button', { name: '초기화' }));
+    await waitFor(() => {
+      const el = document.querySelector('[data-lab-id="iot-physical-lab"]');
+      expect(el?.getAttribute('data-reset-signal')).toBe('2');
+      expect(screen.getByText('IoT 단계 2')).toBeInTheDocument();
+      expect(screen.getAllByText('IOT-2').length).toBeGreaterThanOrEqual(1);
+    });
+    expect(
+      decodeUrlParams(new URLSearchParams(currentSearch).get('p')),
+    ).toEqual({ mode: 'iot-4stage', threshold: 40 });
+    expect(
+      document
+        .querySelector('[data-lab-id="iot-physical-lab"]')
+        ?.getAttribute('data-initial-params'),
+    ).toBe('null');
+    expect(Math.max(...autoProbeStats.resetSignalsObserved)).toBe(2);
+
+    // (a2) Edit params, then click Reset -> child effect emits defaults/playback/summary
+    //      and LabWorkspacePage must NOT wipe them or double-increment resetSignal!
     fireEvent.click(screen.getByRole('button', { name: 'Edit Auto Params' }));
     await waitFor(() => {
       const sp = new URLSearchParams(currentSearch);
@@ -1023,9 +1059,11 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     const afterResetEl = document.querySelector(
       '[data-lab-id="iot-physical-lab"]',
     );
-    expect(afterResetEl?.getAttribute('data-reset-signal')).toBe('1');
-    expect(screen.getByText('IoT 단계 1')).toBeInTheDocument();
-    expect(screen.getAllByText('IOT-1').length).toBeGreaterThanOrEqual(1);
+    expect(afterResetEl?.getAttribute('data-reset-signal')).toBe('3');
+    expect(afterResetEl?.getAttribute('data-initial-params')).toBe('null');
+    expect(Math.max(...autoProbeStats.resetSignalsObserved)).toBe(3);
+    expect(screen.getByText('IoT 단계 3')).toBeInTheDocument();
+    expect(screen.getAllByText('IOT-3').length).toBeGreaterThanOrEqual(1);
 
     // (b) Switch preset -> child effect emits new preset's params/playback/summary
     //     without wiping them or spuriously incrementing resetSignal!
@@ -1091,6 +1129,73 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
       expect(el?.getAttribute('data-seed')).toBe('42');
       expect(el?.getAttribute('data-initial-params')).toBe('null');
     });
+    expect(
+      (document.querySelector('.print-sheet') as HTMLElement).textContent,
+    ).not.toContain('EDITED');
+  });
+
+  it('handles same-scope browser Back to empty ?p= on an effect-driven lab without double-reset or stale params', async () => {
+    const encodedModified = encodeUrlParams({
+      mode: 'iot-4stage',
+      threshold: 75,
+    });
+    let currentSearch = '';
+    let routerNavigate: ReturnType<typeof useNavigate> | null = null;
+
+    function RouterProbe() {
+      const loc = useLocation();
+      const nav = useNavigate();
+      currentSearch = loc.search;
+      routerNavigate = nav;
+      return null;
+    }
+
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/lab/iot-physical-lab',
+          `/lab/iot-physical-lab?p=${encodedModified}&seed=123`,
+        ]}
+        initialIndex={1}
+      >
+        <RouterProbe />
+        <App />
+      </MemoryRouter>,
+    );
+
+    await waitFor(
+      () => {
+        const el = document.querySelector('[data-lab-id="iot-physical-lab"]');
+        expect(el?.getAttribute('data-seed')).toBe('123');
+        expect(el?.getAttribute('data-initial-params')).toBe(
+          JSON.stringify({ mode: 'iot-4stage', threshold: 75 }),
+        );
+      },
+      { timeout: 4000 },
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Auto Params' }));
+    await waitFor(() => {
+      expect(new URLSearchParams(currentSearch).get('seed')).toBe('88');
+    });
+
+    // Browser Back to untouched empty ?p= on the SAME scope (iot-4stage)
+    act(() => {
+      routerNavigate!(-1);
+    });
+    await waitFor(() => {
+      const el = document.querySelector('[data-lab-id="iot-physical-lab"]');
+      expect(el?.getAttribute('data-preset-id')).toBe('iot-4stage');
+      expect(el?.getAttribute('data-seed')).toBe('42');
+      expect(el?.getAttribute('data-initial-params')).toBe('null');
+      expect(el?.getAttribute('data-reset-signal')).toBe('1');
+      expect(screen.getByText('IoT 단계 1')).toBeInTheDocument();
+      expect(screen.getAllByText('IOT-1').length).toBeGreaterThanOrEqual(1);
+    });
+    expect(Math.max(...autoProbeStats.resetSignalsObserved)).toBe(1);
+    expect(
+      decodeUrlParams(new URLSearchParams(currentSearch).get('p')),
+    ).toEqual({ mode: 'iot-4stage', threshold: 40 });
     expect(
       (document.querySelector('.print-sheet') as HTMLElement).textContent,
     ).not.toContain('EDITED');
