@@ -1,0 +1,350 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Bookmark, RotateCcw, Search } from 'lucide-react';
+import {
+  curriculum,
+  curriculumStats,
+  searchConcepts,
+} from '../data/curriculum';
+import { resolveConceptLab } from '../data/conceptLabMap';
+import { getBookmarks, toggleBookmark } from '../lib/studyStorage';
+import { ConceptRow } from '../components/ConceptRow';
+import { STUDY_DATA_EVENT, notifyStudyDataChanged } from '../components/Layout';
+import type {
+  ConceptBasis,
+  ConceptLevel,
+  SubjectId,
+} from '../types/curriculum';
+
+type ExperienceFilter = 'all' | 'ready' | 'planned' | 'reading';
+
+const INITIAL_VISIBLE_COUNT = 50;
+
+export function CurriculumPage() {
+  const [query, setQuery] = useState('');
+  const [subjectId, setSubjectId] = useState<SubjectId | 'all'>('all');
+  const [basis, setBasis] = useState<ConceptBasis | 'all'>('all');
+  const [level, setLevel] = useState<ConceptLevel | 'all'>('all');
+  const [experience, setExperience] = useState<ExperienceFilter>('all');
+  const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
+  const [bookmarks, setBookmarks] = useState<string[]>(() => getBookmarks());
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
+
+  useEffect(() => {
+    const sync = () => {
+      setBookmarks(getBookmarks());
+    };
+    window.addEventListener(STUDY_DATA_EVENT, sync);
+    return () => window.removeEventListener(STUDY_DATA_EVENT, sync);
+  }, []);
+
+  const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
+
+  const filteredConcepts = useMemo(() => {
+    const baseResults = searchConcepts(query, {
+      subjectId,
+      basis,
+      level,
+    });
+
+    return baseResults.filter((concept) => {
+      if (bookmarkedOnly && !bookmarkSet.has(concept.id)) {
+        return false;
+      }
+
+      if (experience !== 'all') {
+        const res = resolveConceptLab(concept);
+        if (experience === 'ready') {
+          return res.matchLevel !== 'none' && res.labStatus === 'ready';
+        }
+        if (experience === 'planned') {
+          return res.matchLevel !== 'none' && res.labStatus === 'planned';
+        }
+        if (experience === 'reading') {
+          return res.matchLevel === 'none';
+        }
+      }
+
+      return true;
+    });
+  }, [query, subjectId, basis, level, experience, bookmarkedOnly, bookmarkSet]);
+
+  const visibleConcepts = useMemo(
+    () => filteredConcepts.slice(0, visibleCount),
+    [filteredConcepts, visibleCount],
+  );
+  const remainingCount = filteredConcepts.length - visibleConcepts.length;
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
+  }, [query, subjectId, basis, level, experience, bookmarkedOnly]);
+
+  const hasActiveFilter =
+    query.trim().length > 0 ||
+    subjectId !== 'all' ||
+    basis !== 'all' ||
+    level !== 'all' ||
+    experience !== 'all' ||
+    bookmarkedOnly;
+
+  const handleToggleBookmark = useCallback((conceptId: string) => {
+    const next = toggleBookmark(conceptId);
+    setBookmarks(next);
+    notifyStudyDataChanged();
+  }, []);
+
+  const handleResetFilters = () => {
+    setQuery('');
+    setSubjectId('all');
+    setBasis('all');
+    setLevel('all');
+    setExperience('all');
+    setBookmarkedOnly(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <header className="border-b border-[var(--p-line)] pb-5">
+        <p className="font-mono text-[13px] text-[var(--p-muted)]">
+          CURRICULUM ENCYCLOPEDIA
+        </p>
+        <h1 className="mt-1.5 text-3xl font-medium tracking-[-0.04em] text-[var(--p-ink)]">
+          정보과 전체 개념 백과
+        </h1>
+        <p className="mt-2 text-base text-[var(--p-muted)]">
+          <span className="tabular-nums font-medium text-[var(--p-ink)]">
+            {curriculumStats.subjectCount}개 과목 {curriculumStats.conceptCount}개
+          </span>{' '}
+          세부 개념을 키워드, 과목, 근거(명시/확장), 수준(기본/심화), 체험 상태별로 검색하고 북마크할 수 있습니다.
+        </p>
+      </header>
+
+      {/* Search & Filter Panel */}
+      <section
+        aria-label="필터 패널"
+        className="space-y-4 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4 sm:p-5"
+      >
+        <div>
+          <label
+            htmlFor="concept-search"
+            className="mb-1.5 block text-[14px] font-medium text-[var(--p-ink)]"
+          >
+            개념 검색
+          </label>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--p-muted)]"
+              aria-hidden="true"
+            />
+            <input
+              id="concept-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="개념명, 설명, 성취기준 코드 입력 (예: 허프만, k-평균, 12정01-01)"
+              className="min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] py-2 pl-10 pr-4 text-base text-[var(--p-ink)] placeholder:text-[var(--p-muted)]"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label
+              htmlFor="filter-subject"
+              className="mb-1 block text-[13px] font-medium text-[var(--p-muted)]"
+            >
+              과목
+            </label>
+            <select
+              id="filter-subject"
+              value={subjectId}
+              onChange={(e) =>
+                setSubjectId(e.target.value as SubjectId | 'all')
+              }
+              className="min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] px-3 text-[14px] text-[var(--p-ink)]"
+            >
+              <option value="all">전체 과목</option>
+              {curriculum.subjects.map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {subject.number} {subject.name} ({subject.code})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-basis"
+              className="mb-1 block text-[13px] font-medium text-[var(--p-muted)]"
+            >
+              근거
+            </label>
+            <select
+              id="filter-basis"
+              value={basis}
+              onChange={(e) =>
+                setBasis(e.target.value as ConceptBasis | 'all')
+              }
+              className="min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] px-3 text-[14px] text-[var(--p-ink)]"
+            >
+              <option value="all">전체 근거</option>
+              <option value="명시">명시 (교육과정 원문)</option>
+              <option value="확장">확장 (교과서·수업 확장)</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-level"
+              className="mb-1 block text-[13px] font-medium text-[var(--p-muted)]"
+            >
+              수준
+            </label>
+            <select
+              id="filter-level"
+              value={level}
+              onChange={(e) =>
+                setLevel(e.target.value as ConceptLevel | 'all')
+              }
+              className="min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] px-3 text-[14px] text-[var(--p-ink)]"
+            >
+              <option value="all">전체 수준</option>
+              <option value="기본">기본</option>
+              <option value="심화">심화</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-experience"
+              className="mb-1 block text-[13px] font-medium text-[var(--p-muted)]"
+            >
+              체험 상태
+            </label>
+            <select
+              id="filter-experience"
+              value={experience}
+              onChange={(e) =>
+                setExperience(e.target.value as ExperienceFilter)
+              }
+              className="min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] px-3 text-[14px] text-[var(--p-ink)]"
+            >
+              <option value="all">전체 상태</option>
+              <option value="ready">바로 체험</option>
+              <option value="planned">체험 추가 예정</option>
+              <option value="reading">읽기·탐구 자료</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--p-line)] pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={bookmarkedOnly}
+              onClick={() => setBookmarkedOnly((prev) => !prev)}
+              className={[
+                'inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--r-btn)] border px-3.5 text-[14px] font-medium transition-colors',
+                bookmarkedOnly
+                  ? 'border-[var(--p-accent)] bg-[var(--p-action)] text-[var(--p-action-ink)]'
+                  : 'border-[var(--p-line)] bg-[var(--p-bg)] text-[var(--p-ink)] hover:border-[rgba(17,17,17,0.3)]',
+              ].join(' ')}
+            >
+              <Bookmark
+                className="h-4 w-4"
+                fill={bookmarkedOnly ? 'currentColor' : 'none'}
+                aria-hidden="true"
+              />
+              <span className="tabular-nums">
+                북마크만 보기 ({bookmarks.length})
+              </span>
+            </button>
+
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] px-3.5 text-[14px] text-[var(--p-muted)] hover:text-[var(--p-ink)]"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>필터 초기화</span>
+              </button>
+            )}
+          </div>
+
+          <p
+            data-testid="curriculum-result-count"
+            className="tabular-nums text-[14px] text-[var(--p-muted)]"
+          >
+            전체 {curriculumStats.conceptCount}개 중{' '}
+            <strong className="font-medium text-[var(--p-ink)]">
+              {filteredConcepts.length}개
+            </strong>{' '}
+            표시
+          </p>
+        </div>
+      </section>
+
+      {/* Concept List */}
+      {filteredConcepts.length === 0 ? (
+        <div className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-8 text-center">
+          <p className="text-base text-[var(--p-ink)]">
+            선택한 조건에 해당하는 개념이 없습니다.
+          </p>
+          <p className="mt-1 text-[14px] text-[var(--p-muted)]">
+            검색어나 필터 조건을 넓혀 다시 찾아보세요.
+          </p>
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="mt-4 inline-flex min-h-[44px] items-center rounded-[var(--r-btn)] bg-[var(--p-action)] px-4 text-[14px] font-medium text-[var(--p-action-ink)]"
+            >
+              모든 필터 초기화
+            </button>
+          )}
+        </div>
+      ) : (
+        <section
+          aria-label="검색된 개념 목록"
+          data-testid="curriculum-concept-list"
+          className="space-y-3"
+        >
+          {visibleConcepts.map((concept) => (
+            <ConceptRow
+              key={concept.id}
+              concept={concept}
+              showContext
+              isBookmarked={bookmarkSet.has(concept.id)}
+              onToggleBookmark={handleToggleBookmark}
+            />
+          ))}
+
+          {remainingCount > 0 && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+              <button
+                type="button"
+                onClick={() =>
+                  setVisibleCount((prev) => prev + INITIAL_VISIBLE_COUNT)
+                }
+                className="inline-flex min-h-[44px] items-center rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] px-5 text-[14px] font-medium text-[var(--p-ink)] hover:bg-[var(--p-surface)]"
+              >
+                <span className="tabular-nums">
+                  개념 더 보기 (남은 {remainingCount}개)
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleCount(filteredConcepts.length)}
+                className="inline-flex min-h-[44px] items-center rounded-[var(--r-btn)] px-4 text-[14px] font-medium text-[var(--p-accent)] underline-offset-4 hover:underline"
+              >
+                전체 모두 보기
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
+export default CurriculumPage;
