@@ -1,0 +1,608 @@
+import { describe, expect, it } from 'vitest';
+import { parseCurriculumMarkdown } from '../scripts/parse-curriculum.mjs';
+import sourceMd from '../docs/정보과_과목별_단원별_주요개념_정리.md?raw';
+import rawLockData from '../src/data/concept-id-lock.json';
+import statsFromDisk from '../src/data/generated/curriculum-stats.json';
+import {
+  curriculum,
+  curriculumStats,
+  getAllConcepts,
+  getConceptById,
+  getRelatedConcepts,
+  getSubjectById,
+  getUnitById,
+  resolveConceptId,
+  searchConcepts,
+} from '../src/data/curriculum';
+import { SUBJECT_META, UNIT_META, getUnitMeta } from '../src/data/curriculumMeta';
+import { loadSubjectCommentary } from '../src/data/pdfCommentary';
+import { RELATED_CONCEPT_GROUPS } from '../src/data/relatedConcepts';
+import type { ConceptIdLock, SubjectId } from '../src/types/curriculum';
+
+const lockData = rawLockData as ConceptIdLock;
+
+const OFFICIAL_CITATION = '교육부 고시 제2022-33호 별책 10';
+const PDF_SUBJECT_IDS: readonly SubjectId[] = [
+  'info',
+  'ai-basics',
+  'data-science',
+  'sw-life',
+];
+
+/**
+ * Verbatim 80 official achievement standards transcribed from
+ * docs/정보과 교육과정.pdf (교육부 고시 제2022-33호 별책 10):
+ * - 정보 (23)
+ * - 인공지능 기초 (19)
+ * - 데이터 과학 (19)
+ * - 소프트웨어와 생활 (19)
+ */
+const OFFICIAL_PDF_STANDARDS: Record<string, string> = {
+  // 1. 정보 (23)
+  '12정01-01':
+    '유무선 네트워크의 특성을 이해하고, 컴퓨팅 시스템 간 공유, 협력, 소통을 위한 네트워크 환경을 구성한다.',
+  '12정01-02':
+    '사물인터넷의 구성과 동작 원리를 분석하고, 사물인터넷 기술로 인한 개인의 삶과 사회의 변화를 예측한다.',
+  '12정01-03':
+    '문제 해결에 적합한 피지컬 컴퓨팅 시스템 장치를 선택하여 사물인터넷 시스템을 설계한다.',
+  '12정02-01':
+    '디지털 데이터 압축의 개념과 필요성을 이해하고, 압축의 효율성을 분석하여 평가한다.',
+  '12정02-02':
+    '암호화의 개념을 이해하고, 암호화를 활용하여 데이터를 안전하게 관리하는 사례를 비교⋅분석한다.',
+  '12정02-03':
+    '빅데이터의 개념과 특징에 대한 이해를 바탕으로, 문제 해결에 적합한 데이터를 수집한다.',
+  '12정02-04':
+    '빅데이터 분석 도구를 활용하여 데이터를 시각화하고 그 의미와 가치를 해석한다.',
+  '12정03-01':
+    '복잡한 문제를 해결 가능한 작은 문제로 분해하고 모델링한다.',
+  '12정03-02':
+    '데이터를 정렬하는 다양한 알고리즘의 특징과 효율을 비교⋅분석한다.',
+  '12정03-03':
+    '데이터를 탐색하는 다양한 알고리즘의 특징과 효율을 비교⋅분석한다.',
+  '12정03-04':
+    '자료형의 종류와 특성을 알고, 적합한 자료형을 선택하여 프로그램을 작성한다.',
+  '12정03-05':
+    '표준입출력과 파일입출력을 활용한 프로그램을 작성한다.',
+  '12정03-06':
+    '다차원 데이터 구조를 활용한 프로그램을 작성한다.',
+  '12정03-07':
+    '다양한 제어 구조를 복합적으로 활용한 프로그램을 작성한다.',
+  '12정03-08':
+    '객체를 구현하는 클래스와 인스턴스를 활용하여 프로그램을 작성한다.',
+  '12정03-09':
+    '실생활 및 다양한 학문 분야의 문제 해결을 위한 프로그램을 협력적으로 설계⋅구현한다.',
+  '12정03-10':
+    '문제 해결을 위한 프로그램의 성능을 평가하고 공유한다.',
+  '12정04-01':
+    '지능 에이전트의 개념과 특성을 이해하고, 인간과 인공지능의 관계를 분석한다.',
+  '12정04-02':
+    '기계학습의 개념을 이해하고, 지도학습과 비지도학습의 차이를 비교⋅분석한다.',
+  '12정04-03':
+    '기계학습을 활용하여 해결할 수 있는 문제와 그렇지 않은 문제를 구분하고, 사회문제 해결에 기계학습을 적용한다.',
+  '12정05-01':
+    '디지털 기술이 사회에 미치는 영향력을 분석하고 발전 방향을 예측하여 진로를 설계한다.',
+  '12정05-02':
+    '보호해야 할 정보와 공유해야 할 정보를 구분하고, 올바른 정보 보호 방법을 실천한다.',
+  '12정05-03':
+    '정보보안의 필요성을 이해하고, 보안 기술을 활용하여 디지털 윤리를 실천한다.',
+
+  // 2. 인공지능 기초 (19)
+  '12인기01-01':
+    '인공지능의 지능적 판단에 대한 이해를 바탕으로 인공지능을 활용한 실생활 및 다양한 학문 분야의 문제 해결 사례를 비교⋅분석한다.',
+  '12인기01-02':
+    '인공지능에서 탐색의 중요성을 이해하고 문제 해결을 위한 탐색 과정을 설계한다.',
+  '12인기01-03':
+    '맹목적 탐색과 정보 이용 탐색의 차이를 중심으로 지능적 탐색의 원리를 파악한다.',
+  '12인기01-04':
+    '지능적 탐색이 필요한 문제를 찾아보고 문제 해결을 위해 정보 이용 탐색 알고리즘을 적용한다.',
+  '12인기01-05':
+    '규칙과 사실을 활용하여 지식을 표현하고, 새로운 지식을 추론하여 생성한다.',
+  '12인기02-01':
+    '기계학습을 적용할 문제를 정의하고, 문제 해결에 필요한 데이터를 선정하여 수집한다.',
+  '12인기02-02':
+    '수집한 데이터를 가공하여 핵심 속성을 추출한다.',
+  '12인기02-03':
+    '문제 해결에 적합한 기계학습의 유형과 알고리즘을 선정한다.',
+  '12인기02-04':
+    '훈련 데이터를 이용하여 학습을 진행하고, 테스트 데이터를 사용하여 성능을 평가한다.',
+  '12인기02-05':
+    '인공신경망과 딥러닝의 특성에 대한 이해를 바탕으로 활용 분야를 탐색한다.',
+  '12인기02-06':
+    '딥러닝을 활용하여 실생활 및 다양한 학문 분야의 문제를 해결하고, 성능을 평가한다.',
+  '12인기03-01':
+    '인공지능의 발전으로 인한 사회 변화를 살펴보고, 인공지능으로 해결할 수 있는 사회적 문제를 분석한다.',
+  '12인기03-02':
+    '인공지능에 의해 변화하는 인간의 삶과 직업의 양상에 대해 이해하고 진로를 탐색한다.',
+  '12인기03-03':
+    '인공지능에 대한 비판적 자세를 바탕으로 인공지능과 인간의 공존 방안을 도출한다.',
+  '12인기03-04':
+    '인공지능의 활용사례와 윤리적 딜레마 상황을 인공지능 윤리 관점에서 분석한다.',
+  '12인기04-01':
+    '지속가능발전목표를 해결하기 위해 인공지능을 적용할 수 있는 방안을 탐색하고, 인공지능 프로젝트 활동에 적합한 주제를 도출한다.',
+  '12인기04-02':
+    '인공지능 문제 해결 과정에 기반하여 프로젝트 수행 계획을 구안한다.',
+  '12인기04-03':
+    '인공지능 프로젝트를 수행하는 과정에서 협력적인 문제 해결 자세를 바탕으로 인공지능 소프트웨어를 개발한다.',
+  '12인기04-04':
+    '인공지능의 사회적 영향을 고려하여 인공지능 소프트웨어를 개발하고, 평가 결과를 반영하여 성능을 개선한다.',
+
+  // 3. 데이터 과학 (19)
+  '12데과01-01':
+    '데이터 과학의 개념을 이해하고, 문제 해결 사례를 데이터 기반 의사 결정 상황에 적용한다.',
+  '12데과01-02':
+    '정형 데이터와 비정형 데이터를 구분하고, 데이터 속성에서 데이터의 잠재적 가치를 파악한다.',
+  '12데과01-03':
+    '데이터셋의 집합인 데이터베이스를 이해하고, 서로 다른 데이터셋의 데이터를 분석이 가능한 형태로 통합하는 것의 의미를 파악한다.',
+  '12데과01-04':
+    '데이터로 인한 사회 변화를 인식하고, 진로 및 직업과 관련한 데이터 기반 문제 해결 사례를 분석한다.',
+  '12데과02-01':
+    '데이터를 편향되지 않도록 수집하고, 수집된 데이터의 특성을 분석한다.',
+  '12데과02-02':
+    '이상치와 결측치 탐색 및 정규화를 통해 전처리하여 오류 가능성을 최소화하고, 데이터 분석을 위해 시각화한다.',
+  '12데과02-03':
+    '데이터를 분석하기 위해 데이터 속성 간의 관계를 파악하고 통합한다.',
+  '12데과02-04':
+    '동일한 데이터를 서로 다른 분석 방법을 적용하여 분석 결과를 비교한다.',
+  '12데과03-01':
+    '데이터 모델 개념을 이해하고 데이터 분석에 활용할 수 있는 도구를 탐색한다.',
+  '12데과03-02':
+    '동일한 데이터를 통계적 회귀모델과 기계학습을 통한 회귀모델로 분석하여 결과 해석 내용을 비교한다.',
+  '12데과03-03':
+    '데이터의 속성에 대한 유사성을 측정하고 분석하여 군집을 형성하고, 군집 분석 결과의 의미를 해석한다.',
+  '12데과03-04':
+    '데이터 간의 관계를 분석하고 상호 연관성을 파악하여 결과의 의미를 해석한다.',
+  '12데과03-05':
+    '데이터 분석 방법에 따른 데이터 모델의 분석 결과를 비교하고 평가한다.',
+  '12데과03-06':
+    '다양한 분석 방법을 비교하고 평가하여 분석 목적에 가장 적합한 분석 방법을 적용한다.',
+  '12데과04-01':
+    '분야별 데이터 과학의 적용 사례를 조사하여 분석하고, 데이터로 해결 가능한 주제를 찾아 적합성을 판단한다.',
+  '12데과04-02':
+    '수집된 데이터를 탐색적으로 분석하여 데이터 속 의미를 파악하고, 문제 해결을 위한 창의적인 방법을 구상한다.',
+  '12데과04-03':
+    '데이터 분석을 진행할 때, 2개 이상의 방법을 사용하여 분석하고 결과를 비교한다.',
+  '12데과04-04':
+    '복잡하고 어려운 문제라도 끝까지 해결하기 위한 자세를 갖추고 분석하여, 분석 결과에 대한 의미를 해석한다.',
+  '12데과04-05':
+    '분석을 위한 목적부터 데이터 수집 및 분석에 이르는 전 과정을 성찰하고, 사회적 영향을 고려하여 분석 결과의 활용방안을 탐색한다.',
+
+  // 4. 소프트웨어와 생활 (19)
+  '12소생01-01':
+    '소프트웨어가 세상을 변화시킨 사례를 탐색하고 소프트웨어가 사회 변화에 미치는 영향을 분석한다.',
+  '12소생01-02':
+    '실세계의 문제와 현상을 소프트웨어의 관점으로 바라보고 소프트웨어 발전에 따른 미래 사회의 변화를 예측한다.',
+  '12소생01-03':
+    '소프트웨어 융합을 통한 문제 해결 사례를 바탕으로, 다양한 학문 분야에서 소프트웨어와의 융합을 통해 문제를 해결하는 방법을 비교⋅분석한다.',
+  '12소생02-01':
+    '피지컬 컴퓨팅 도구로 구현된 작품의 구성 및 작동 원리를 분석한다.',
+  '12소생02-02':
+    '소프트웨어를 통해 아이디어를 표현하는 데 필요한 센서와 액추에이터를 선택하여 피지컬 컴퓨팅 시스템을 구성한다.',
+  '12소생02-03':
+    '피지컬 컴퓨팅을 통해 미디어 아트 작품을 창작하고, 창작에 활용된 소프트웨어의 가치를 파악한다.',
+  '12소생02-04':
+    '웨어러블 장치 작품을 창작하고 공유하는 과정을 통해 소프트웨어의 가치를 확산한다.',
+  '12소생03-01':
+    '사회 현상을 분석할 수 있는 데이터의 중요성과 가치를 인식하고, 데이터를 탐색하여 활용 방안을 구상한다.',
+  '12소생03-02':
+    '데이터 유형에 따라 적합한 방법으로 데이터를 수집하고, 목적에 맞게 처리하고 관리한다.',
+  '12소생03-03':
+    '데이터를 분석하고 시각화하여 다양한 사회 현상의 의미를 해석한다.',
+  '12소생03-04':
+    '데이터의 사회적 가치에 대한 이해를 토대로 데이터를 분석하고 의미를 파악한 후, 결과를 윤리적으로 활용한다.',
+  '12소생04-01':
+    '시뮬레이션 프로그램의 개념과 구성요소를 이해하고 가치를 파악한다.',
+  '12소생04-02':
+    '다양한 시뮬레이션 프로그램의 활용 분야를 탐색하고 활용 방안을 구상한다.',
+  '12소생04-03':
+    '시뮬레이션 프로그램 구성 방법에 따라 복잡한 문제나 현상의 원리를 시뮬레이션 모델로 표현한다.',
+  '12소생04-04':
+    '소프트웨어를 적극적으로 활용하여 시뮬레이션 모델을 구현한다.',
+  '12소생05-01':
+    '소프트웨어 스타트업의 개념을 이해하고 새로운 가치를 창출하는 소프트웨어 스타트업 사례를 분석한다.',
+  '12소생05-02':
+    '소프트웨어 스타트업 프로젝트의 수행 과정을 이해하고, 사용자 요구를 분석하여 소프트웨어 스타트업 아이디어를 구안한다.',
+  '12소생05-03':
+    '스타트업 프로젝트에 적합한 소프트웨어를 협력적으로 설계하고 구현한다.',
+  '12소생05-04':
+    '개발한 소프트웨어의 가치를 사회적, 기능적, 윤리적 관점에서 평가한다.',
+};
+
+function normalizeStandardText(text: string): string {
+  return text.replace(/[·⋅]/g, '·').replace(/\s+/g, ' ').trim();
+}
+
+describe('curriculum parser, ID lock, official PDF metadata & 80-standard verification', () => {
+  it('enforces 5 subjects / 22 units / 98 standards invariants and dynamic curriculumStats (E3)', () => {
+    expect(curriculum.subjects).toHaveLength(5);
+
+    const units = curriculum.subjects.flatMap((s) => s.units);
+    const standards = units.flatMap((u) => u.standards);
+    const groups = units.flatMap((u) => u.groups);
+    const concepts = getAllConcepts();
+
+    expect(units).toHaveLength(22);
+    expect(standards).toHaveLength(98);
+    expect(concepts.length).toBeGreaterThan(0);
+
+    // Every concept has valid basis & level and non-empty fields
+    let explicitCount = 0;
+    let extendedCount = 0;
+    let basicCount = 0;
+    let advancedCount = 0;
+
+    for (const c of concepts) {
+      expect(['명시', '확장']).toContain(c.basis);
+      expect(['기본', '심화']).toContain(c.level);
+      expect(c.id.length).toBeGreaterThan(0);
+      expect(c.title.length).toBeGreaterThan(0);
+      expect(c.summary.length).toBeGreaterThan(0);
+      expect(c.standardRefs.length).toBeGreaterThan(0);
+      if (c.basis === '명시') explicitCount += 1;
+      if (c.basis === '확장') extendedCount += 1;
+      if (c.level === '기본') basicCount += 1;
+      if (c.level === '심화') advancedCount += 1;
+    }
+
+    expect(curriculumStats).toEqual({
+      subjectCount: 5,
+      unitCount: 22,
+      standardCount: 98,
+      conceptCount: concepts.length,
+      basisCounts: {
+        명시: explicitCount,
+        확장: extendedCount,
+      },
+      levelCounts: {
+        기본: basicCount,
+        심화: advancedCount,
+      },
+      groupCount: groups.length,
+    });
+
+    // Generated curriculum-stats.json matches runtime curriculumStats
+    expect(statsFromDisk).toEqual(curriculumStats);
+
+    // Subject and unit lookup helpers
+    expect(getSubjectById('info')?.code).toBe('INFO');
+    expect(getSubjectById('info-science')?.code).toBe('CS');
+    expect(getUnitById('1-1')?.title).toBe('컴퓨팅 시스템');
+    expect(getUnitById('unknown-unit')).toBeUndefined();
+  });
+
+  it('parses [12정02-01 연계] linked ref and [12정03-09, 12정03-10] multi-code groups (E7)', () => {
+    const unit12 = getUnitById('1-2');
+    expect(unit12).toBeDefined();
+    const group12A = unit12!.groups.find((g) => g.code === 'A');
+    expect(group12A).toBeDefined();
+    expect(group12A!.standardRefs).toEqual([
+      { code: '12정02-01', relation: 'linked' },
+    ]);
+    expect(group12A!.concepts.length).toBeGreaterThan(0);
+    for (const concept of group12A!.concepts) {
+      expect(concept.standardRefs).toEqual([
+        { code: '12정02-01', relation: 'linked' },
+      ]);
+    }
+
+    const unit13 = getUnitById('1-3');
+    expect(unit13).toBeDefined();
+    const group13I = unit13!.groups.find((g) => g.code === 'I');
+    expect(group13I).toBeDefined();
+    expect(group13I!.standardRefs).toEqual([
+      { code: '12정03-09', relation: 'direct' },
+      { code: '12정03-10', relation: 'direct' },
+    ]);
+    for (const concept of group13I!.concepts) {
+      expect(concept.standardRefs).toEqual([
+        { code: '12정03-09', relation: 'direct' },
+        { code: '12정03-10', relation: 'direct' },
+      ]);
+    }
+
+    // Verify additional multi-code groups across subjects
+    const unit21GroupD = getUnitById('2-1')!.groups.find((g) => g.code === 'D');
+    expect(unit21GroupD!.standardRefs).toEqual([
+      { code: '12인기01-03', relation: 'direct' },
+      { code: '12인기01-04', relation: 'direct' },
+    ]);
+  });
+
+  it('preserves all 14 public curriculum scope notes and strips private assessment text (S7)', () => {
+    const allNotes = curriculum.subjects.flatMap((s) =>
+      s.units.flatMap((u) => u.notes),
+    );
+    expect(allNotes).toHaveLength(14);
+    for (const note of allNotes) {
+      expect(note.length).toBeGreaterThan(10);
+      expect(note.startsWith('>')).toBe(false);
+    }
+
+    const serialized = JSON.stringify(curriculum);
+    expect(serialized).not.toContain('첨부하신');
+    expect(serialized).not.toContain('2026학년도 2학기');
+
+    // Parser rejects private assessment phrases if accidentally introduced
+    const leakedMd = sourceMd.replace(
+      '#### 세부 개념',
+      '> ※ 첨부하신 2026학년도 2학기 평가계획 기준\n\n#### 세부 개념',
+    );
+    expect(() => parseCurriculumMarkdown(leakedMd, lockData)).toThrow();
+  });
+
+  it('preserves locked conceptIds across row insertion/reordering/group move, resolves aliases, and rejects invalid input (S2)', () => {
+    const baseline = parseCurriculumMarkdown(sourceMd, lockData);
+    const baselineUnit13 = baseline.data.subjects[0].units.find(
+      (u) => u.id === '1-3',
+    )!;
+    const quickSortOriginal = baselineUnit13.groups
+      .flatMap((g) => g.concepts)
+      .find((c) => c.title === '퀵 정렬 (Quick Sort)')!;
+    const selectionSortOriginal = baselineUnit13.groups
+      .flatMap((g) => g.concepts)
+      .find((c) => c.title === '선택 정렬 (Selection Sort)')!;
+    const bubbleSortOriginal = baselineUnit13.groups
+      .flatMap((g) => g.concepts)
+      .find((c) => c.title === '버블 정렬 (Bubble Sort)')!;
+
+    expect(quickSortOriginal.id).toBe('info-1-3-quick-sort');
+
+    // 1) Row insertion (dynamic count allowed) + reordering + moving across groups in same unit
+    const selectionRow =
+      '| 선택 정렬 (Selection Sort) | 정렬되지 않은 부분에서 최솟값을 찾아 그 부분의 맨 앞 값과 교환. 시간 복잡도 O(n²) | 확장 | 기본 |';
+    const bubbleRow =
+      '| 버블 정렬 (Bubble Sort) | 인접한 두 값을 비교·교환. 한 회전마다 가장 큰 값이 뒤로 이동. O(n²) | 확장 | 기본 |';
+    const quickRow =
+      '| 퀵 정렬 (Quick Sort) | 피벗을 기준으로 작은 값과 큰 값으로 분할한 뒤 각 부분을 재귀적으로 정렬. 평균 O(n log n), 최악 O(n²) | 확장 | 심화 |';
+    const insertedRow =
+      '| 기수 정렬 (Radix Sort) | 자릿수별로 값을 분류해 정렬하는 비교 기반이 아닌 정렬 | 확장 | 심화 |';
+
+    // Swap selection & bubble, insert a new row before them, and move quickRow into Group C (탐색 알고리즘)
+    let mutatedMd = sourceMd.replace(
+      `${selectionRow}\r\n${bubbleRow}`,
+      `${insertedRow}\r\n${bubbleRow}\r\n${selectionRow}`,
+    );
+    if (mutatedMd === sourceMd) {
+      mutatedMd = sourceMd.replace(
+        `${selectionRow}\n${bubbleRow}`,
+        `${insertedRow}\n${bubbleRow}\n${selectionRow}`,
+      );
+    }
+    expect(mutatedMd).not.toBe(sourceMd);
+
+    mutatedMd = mutatedMd.replace(quickRow, '');
+    mutatedMd = mutatedMd.replace(
+      '| 선형 탐색 (Linear Search) |',
+      `${quickRow}\n| 선형 탐색 (Linear Search) |`,
+    );
+
+    const mutated = parseCurriculumMarkdown(mutatedMd, lockData);
+    expect(mutated.data.stats.conceptCount).toBe(
+      baseline.data.stats.conceptCount + 1,
+    );
+
+    const mutatedUnit13 = mutated.data.subjects[0].units.find(
+      (u) => u.id === '1-3',
+    )!;
+    const mutatedAll13 = mutatedUnit13.groups.flatMap((g) => g.concepts);
+
+    expect(
+      mutatedAll13.find((c) => c.title === '선택 정렬 (Selection Sort)')?.id,
+    ).toBe(selectionSortOriginal.id);
+    expect(
+      mutatedAll13.find((c) => c.title === '버블 정렬 (Bubble Sort)')?.id,
+    ).toBe(bubbleSortOriginal.id);
+    expect(
+      mutatedAll13.find((c) => c.title === '퀵 정렬 (Quick Sort)')?.id,
+    ).toBe(quickSortOriginal.id);
+    // Moved to group C, yet kept its locked conceptId!
+    expect(
+      mutatedAll13.find((c) => c.title === '퀵 정렬 (Quick Sort)')?.groupCode,
+    ).toBe('C');
+    // Newly inserted row gets a fresh unique ID
+    const insertedConcept = mutatedAll13.find(
+      (c) => c.title === '기수 정렬 (Radix Sort)',
+    );
+    expect(insertedConcept?.id).toBe('info-1-3-radix-sort');
+
+    // 2) Alias resolution in parser lockData and runtime helper
+    const lockWithAlias: ConceptIdLock = {
+      ...lockData,
+      aliases: {
+        ...lockData.aliases,
+        'legacy-quick-sort-id': quickSortOriginal.id,
+      },
+    };
+    const withAlias = parseCurriculumMarkdown(sourceMd, lockWithAlias);
+    expect(withAlias.data.aliases['legacy-quick-sort-id']).toBe(
+      quickSortOriginal.id,
+    );
+    expect(
+      resolveConceptId('legacy-quick-sort-id', withAlias.data.aliases),
+    ).toBe(quickSortOriginal.id);
+    expect(resolveConceptId(quickSortOriginal.id)).toBe(quickSortOriginal.id);
+    expect(getConceptById(quickSortOriginal.id)?.title).toBe(
+      '퀵 정렬 (Quick Sort)',
+    );
+
+    // 3) Invalid 근거 throws
+    const invalidBasisMd = sourceMd.replace(
+      '| 비트와 바이트 | 정보의 최소 단위 비트(0·1), 8비트 = 1바이트, 용량 단위 | 확장 | 기본 |',
+      '| 비트와 바이트 | 정보의 최소 단위 비트(0·1), 8비트 = 1바이트, 용량 단위 | 임의 | 기본 |',
+    );
+    expect(() => parseCurriculumMarkdown(invalidBasisMd, lockData)).toThrow();
+
+    // 4) Invalid 수준 throws
+    const invalidLevelMd = sourceMd.replace(
+      '| 비트와 바이트 | 정보의 최소 단위 비트(0·1), 8비트 = 1바이트, 용량 단위 | 확장 | 기본 |',
+      '| 비트와 바이트 | 정보의 최소 단위 비트(0·1), 8비트 = 1바이트, 용량 단위 | 확장 | 고급 |',
+    );
+    expect(() => parseCurriculumMarkdown(invalidLevelMd, lockData)).toThrow();
+
+    // 5) Duplicate concept title in same unit throws
+    const dupTitleMd = sourceMd.replace(
+      '| 비트와 바이트 | 정보의 최소 단위 비트(0·1), 8비트 = 1바이트, 용량 단위 | 확장 | 기본 |',
+      '| 비트와 바이트 | 정보의 최소 단위 비트(0·1), 8비트 = 1바이트, 용량 단위 | 확장 | 기본 |\n| 비트와 바이트 | 중복 테스트 행 | 확장 | 기본 |',
+    );
+    expect(() => parseCurriculumMarkdown(dupTitleMd, lockData)).toThrow();
+
+    // 6) Unknown standard reference in group header throws
+    const unknownStdMd = sourceMd.replace(
+      '##### A. 네트워크 [12정01-01]',
+      '##### A. 네트워크 [12정01-99]',
+    );
+    expect(() => parseCurriculumMarkdown(unknownStdMd, lockData)).toThrow();
+  });
+
+  it('verifies all 18 official PDF units metadata, commentary keys, 80 verbatim PDF standards, and info-science notice (S7)', async () => {
+    expect(Object.keys(OFFICIAL_PDF_STANDARDS)).toHaveLength(80);
+
+    // Verify SUBJECT_META for all 5 subjects
+    for (const subjectId of PDF_SUBJECT_IDS) {
+      const meta = SUBJECT_META[subjectId];
+      expect(meta.hasOfficialPdf).toBe(true);
+      expect(meta.sourceCitation).toBe(OFFICIAL_CITATION);
+      expect(meta.natureSummary.length).toBeGreaterThan(20);
+      expect(meta.goals.length).toBeGreaterThanOrEqual(4);
+    }
+    expect(SUBJECT_META['info-science'].hasOfficialPdf).toBe(false);
+
+    // Collect all 80 parsed standards for the 4 PDF subjects and compare against official PDF verbatim text
+    const parsedPdfStandards: Record<string, string> = {};
+    const validStandardCodes = new Set(
+      curriculum.subjects.flatMap((s) =>
+        s.units.flatMap((u) => u.standards.map((st) => st.code)),
+      ),
+    );
+
+    let verifiedPdfUnitCount = 0;
+    for (const subjectId of PDF_SUBJECT_IDS) {
+      const subject = getSubjectById(subjectId)!;
+      const commentaryMap = await loadSubjectCommentary(subjectId);
+
+      for (const unit of subject.units) {
+        verifiedPdfUnitCount += 1;
+
+        // UnitCurriculumMeta checks
+        const unitMeta = getUnitMeta(unit.id);
+        expect(unitMeta).toBeDefined();
+        expect(UNIT_META[unit.id]).toEqual(unitMeta);
+        expect(unitMeta!.hasOfficialPdf).toBe(true);
+        expect(unitMeta!.sourceCitation).toBe(OFFICIAL_CITATION);
+        expect(unitMeta!.coreIdeas.length).toBeGreaterThan(0);
+        expect(unitMeta!.contentElements.knowledge.length).toBeGreaterThan(0);
+        expect(unitMeta!.contentElements.process.length).toBeGreaterThan(0);
+        expect(unitMeta!.contentElements.attitude.length).toBeGreaterThan(0);
+
+        // UnitOfficialCommentary checks
+        const commentary = commentaryMap[unit.id];
+        expect(commentary).toBeDefined();
+        expect(commentary.unitId).toBe(unit.id);
+        expect(commentary.hasOfficialPdf).toBe(true);
+        expect(commentary.sourceCitation).toBe(OFFICIAL_CITATION);
+        expect(commentary.considerations.length).toBeGreaterThan(0);
+
+        const commentaryCodes = Object.keys(commentary.standards);
+        expect(commentaryCodes.length).toBeGreaterThan(0);
+        const unitStandardCodeSet = new Set(unit.standards.map((st) => st.code));
+        for (const code of commentaryCodes) {
+          expect(validStandardCodes.has(code)).toBe(true);
+          expect(unitStandardCodeSet.has(code)).toBe(true);
+          expect(commentary.standards[code].length).toBeGreaterThan(10);
+        }
+
+        // Record standards for 80-standard cross-check
+        for (const st of unit.standards) {
+          parsedPdfStandards[st.code] = st.text;
+        }
+      }
+    }
+
+    expect(verifiedPdfUnitCount).toBe(18);
+    expect(Object.keys(parsedPdfStandards)).toHaveLength(80);
+
+    for (const [code, officialText] of Object.entries(OFFICIAL_PDF_STANDARDS)) {
+      const parsedText = parsedPdfStandards[code];
+      expect(parsedText, `Missing parsed standard ${code}`).toBeDefined();
+      expect(
+        normalizeStandardText(parsedText),
+        `Mismatch on standard ${code}`,
+      ).toBe(normalizeStandardText(officialText));
+    }
+
+    // Verify 5th subject (info-science) has hasOfficialPdf: false and notice
+    const csSubject = getSubjectById('info-science')!;
+    const csCommentary = await loadSubjectCommentary('info-science');
+    expect(csSubject.units).toHaveLength(4);
+    for (const unit of csSubject.units) {
+      const unitMeta = getUnitMeta(unit.id);
+      expect(unitMeta).toBeDefined();
+      expect(unitMeta!.hasOfficialPdf).toBe(false);
+      expect(unitMeta!.pdfNotice).toBeTruthy();
+
+      const commentary = csCommentary[unit.id];
+      expect(commentary).toBeDefined();
+      expect(commentary.hasOfficialPdf).toBe(false);
+      expect(commentary.pdfNotice).toBeTruthy();
+      expect(Object.keys(commentary.standards)).toHaveLength(0);
+    }
+  });
+
+  it('links identical cross-unit concepts via getRelatedConcepts and excludes name-only collisions (E5)', () => {
+    expect(RELATED_CONCEPT_GROUPS).toHaveLength(13);
+
+    // Every conceptId inside RELATED_CONCEPT_GROUPS must exist in curriculum.json
+    for (const group of RELATED_CONCEPT_GROUPS) {
+      expect(group.length).toBeGreaterThanOrEqual(2);
+      for (const id of group) {
+        expect(getConceptById(id), `Unknown related conceptId: ${id}`).toBeDefined();
+      }
+    }
+
+    const all = getAllConcepts();
+    const kmeans22 = all.find(
+      (c) => c.unitId === '2-2' && c.title === 'k-평균 (k-Means)',
+    )!;
+    const kmeans33 = all.find(
+      (c) => c.unitId === '3-3' && c.title === 'k-평균 (k-Means)',
+    )!;
+    expect(kmeans22).toBeDefined();
+    expect(kmeans33).toBeDefined();
+
+    const relatedFrom22 = getRelatedConcepts(kmeans22.id);
+    expect(relatedFrom22.map((c) => c.id)).toEqual([kmeans33.id]);
+    const relatedFrom33 = getRelatedConcepts(kmeans33.id);
+    expect(relatedFrom33.map((c) => c.id)).toEqual([kmeans22.id]);
+
+    // Name-only collisions must NOT be linked
+    const comp11 = all.find(
+      (c) => c.unitId === '1-1' && c.title === '구성 요소',
+    )!;
+    const comp42 = all.find(
+      (c) => c.unitId === '4-2' && c.title === '구성 요소',
+    )!;
+    expect(comp11).toBeDefined();
+    expect(comp42).toBeDefined();
+    expect(getRelatedConcepts(comp11.id)).toEqual([]);
+    expect(getRelatedConcepts(comp42.id)).toEqual([]);
+
+    const ex51 = all.find(
+      (c) => c.unitId === '5-1' && c.title === '대표 예제',
+    )!;
+    const ex53 = all.find(
+      (c) => c.unitId === '5-3' && c.title === '대표 예제',
+    )!;
+    expect(ex51).toBeDefined();
+    expect(ex53).toBeDefined();
+    expect(getRelatedConcepts(ex51.id)).toEqual([]);
+    expect(getRelatedConcepts(ex53.id)).toEqual([]);
+
+    // Search concepts works with query and filters
+    const searchRes = searchConcepts('허프만', {
+      subjectId: 'info',
+      basis: '확장',
+      level: '기본',
+    });
+    expect(searchRes.some((c) => c.title.includes('허프만'))).toBe(true);
+    expect(searchRes.every((c) => c.subjectId === 'info')).toBe(true);
+  });
+});

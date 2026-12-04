@@ -4,9 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "data:build": "node scripts/parse-curriculum.mjs",
+    "predev": "npm run data:build",
     "dev": "vite",
+    "prebuild": "npm run data:build",
     "build": "vite build",
     "preview": "vite preview",
+    "pretest": "npm run data:build",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
