@@ -173,11 +173,11 @@ function buildSortingSummary(
     ],
     metrics: [
       {
-        label: `${metaA.name} (현재 / 최종)`,
+        label: `A · ${metaA.name} (현재 / 최종)`,
         value: `비교 ${currentStepA.comparisons}회 (최종 ${finalA.comparisons}회) · 교환 ${currentStepA.swaps}회 (최종 ${finalA.swaps}회)`,
       },
       {
-        label: `${metaB.name} (현재 / 최종)`,
+        label: `B · ${metaB.name} (현재 / 최종)`,
         value: `비교 ${currentStepB.comparisons}회 (최종 ${finalB.comparisons}회) · 교환 ${currentStepB.swaps}회 (최종 ${finalB.swaps}회)`,
       },
       {
@@ -474,7 +474,7 @@ export default function SortingLab({
                     );
                     updateParams((prev) => ({ ...prev, size: nextSize }));
                   }}
-                  className="w-full accent-[var(--p-accent)]"
+                  className="min-h-[44px] w-full cursor-pointer accent-[var(--p-accent)]"
                 />
               </span>
             </label>

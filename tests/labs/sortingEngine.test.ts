@@ -165,7 +165,7 @@ describe('SortingLab component (StrictMode, PlaybackBar sync, seeded reproducibi
       latestPlayback = pb;
     });
 
-    const { rerender } = render(
+    const { rerender, unmount } = render(
       createElement(
         StrictMode,
         null,
@@ -192,6 +192,28 @@ describe('SortingLab component (StrictMode, PlaybackBar sync, seeded reproducibi
     expect(summary.seed).toBe(2026);
     expect(summary.metrics.length).toBeGreaterThanOrEqual(2);
 
+    // (a) Modify algoA / algoB <select> (including algoA === algoB) and size slider
+    const selectA = screen.getByLabelText('알고리즘 A 선택') as HTMLSelectElement;
+    const selectB = screen.getByLabelText('알고리즘 B 선택') as HTMLSelectElement;
+    const sizeSlider = screen.getByLabelText('배열 크기') as HTMLInputElement;
+    expect(sizeSlider.className).toContain('min-h-[44px]');
+
+    fireEvent.change(selectA, { target: { value: 'bubble' } });
+    fireEvent.change(selectB, { target: { value: 'bubble' } });
+    fireEvent.change(sizeSlider, { target: { value: '10' } });
+
+    expect(selectA.value).toBe('bubble');
+    expect(selectB.value).toBe('bubble');
+    expect(sizeSlider.value).toBe('10');
+
+    const sameAlgoSummary = onSummaryChange.mock.calls.slice(-1)[0][0];
+    const metricLabels = sameAlgoSummary.metrics.map(
+      (m: { label: string }) => m.label,
+    );
+    expect(new Set(metricLabels).size).toBe(metricLabels.length);
+    expect(metricLabels[0]).toMatch(/^A · /);
+    expect(metricLabels[1]).toMatch(/^B · /);
+
     // Advance playback step via PlaybackBar callback
     act(() => {
       latestPlayback!.onStepDelta(1);
@@ -209,6 +231,34 @@ describe('SortingLab component (StrictMode, PlaybackBar sync, seeded reproducibi
     const lastParamsCall = onParamsChange.mock.calls.slice(-1)[0];
     expect(lastParamsCall[1]).not.toBe(2026);
 
+    // (b) Increment resetSignal within the SAME presetId ('basic-compare') resets modified params to preset defaults
+    act(() => {
+      latestPlayback!.onStepDelta(1);
+    });
+    expect(latestPlayback!.currentStep).toBe(1);
+
+    rerender(
+      createElement(
+        StrictMode,
+        null,
+        createElement(SortingLab, {
+          presetId: 'basic-compare',
+          presentationMode: false,
+          resetSignal: 1,
+          seed: 42,
+          onParamsChange,
+          onPlaybackChange,
+          onSummaryChange,
+        }),
+      ),
+    );
+
+    expect(latestPlayback!.currentStep).toBe(0);
+    expect((screen.getByLabelText('알고리즘 A 선택') as HTMLSelectElement).value).toBe('selection');
+    expect((screen.getByLabelText('알고리즘 B 선택') as HTMLSelectElement).value).toBe('insertion');
+    expect((screen.getByLabelText('배열 크기') as HTMLInputElement).value).toBe('16');
+    expect(screen.getByRole('button', { name: '거의 정렬' })).toHaveAttribute('aria-pressed', 'true');
+
     // Switching to divide-conquer preset and resetting via resetSignal works cleanly
     rerender(
       createElement(
@@ -217,7 +267,7 @@ describe('SortingLab component (StrictMode, PlaybackBar sync, seeded reproducibi
         createElement(SortingLab, {
           presetId: 'divide-conquer',
           presentationMode: true,
-          resetSignal: 1,
+          resetSignal: 2,
           seed: 42,
           onParamsChange,
           onPlaybackChange,
@@ -229,5 +279,53 @@ describe('SortingLab component (StrictMode, PlaybackBar sync, seeded reproducibi
     expect(latestPlayback!.currentStep).toBe(0);
     expect(screen.getAllByText(/퀵 정렬/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/병합 정렬/).length).toBeGreaterThanOrEqual(1);
+
+    // (d) Unmounting emits onPlaybackChange(null)
+    unmount();
+    expect(onPlaybackChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('falls back cleanly when initialParams contains malformed or out-of-range values', () => {
+    const onParamsChange = vi.fn();
+    const onSummaryChange = vi.fn();
+    const onPlaybackChange = vi.fn();
+
+    const { unmount } = render(
+      createElement(
+        StrictMode,
+        null,
+        createElement(SortingLab, {
+          presetId: 'basic-compare',
+          presentationMode: false,
+          resetSignal: 0,
+          seed: 7,
+          initialParams: {
+            algoA: 'invalid-algo',
+            algoB: 123,
+            size: Number.NaN,
+            distribution: 'unknown-dist',
+          },
+          onParamsChange,
+          onPlaybackChange,
+          onSummaryChange,
+        }),
+      ),
+    );
+
+    expect((screen.getByLabelText('알고리즘 A 선택') as HTMLSelectElement).value).toBe('selection');
+    expect((screen.getByLabelText('알고리즘 B 선택') as HTMLSelectElement).value).toBe('insertion');
+    expect((screen.getByLabelText('배열 크기') as HTMLInputElement).value).toBe('16');
+    expect(screen.getByRole('button', { name: '거의 정렬' })).toHaveAttribute('aria-pressed', 'true');
+
+    const emittedParams = onParamsChange.mock.calls.slice(-1)[0][0];
+    expect(emittedParams).toEqual({
+      algoA: 'selection',
+      algoB: 'insertion',
+      size: 16,
+      distribution: 'nearly-sorted',
+    });
+
+    unmount();
+    expect(onPlaybackChange).toHaveBeenLastCalledWith(null);
   });
 });
