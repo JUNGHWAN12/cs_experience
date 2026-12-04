@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { StrictMode, createElement } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import IotPhysicalLab from '../../src/labs/iot-physical-lab';
@@ -6,6 +6,7 @@ import {
   DEFAULT_IOT_RULES,
   clamp,
   evaluateIoTPipeline,
+  evaluateRuleCondition,
   mapAnalogToPwm,
   type IoTRule,
   type NetworkConfig,
@@ -182,25 +183,33 @@ describe('iot-physical-lab pure engine', () => {
     expect(
       evaluateIoTPipeline(belowBoundary, ONLINE_MQTT, makeRule('>=', 28)).actuatorOutput.coolingFanOn,
     ).toBe(false);
+
+    // evaluateRuleCondition distinguishes matched vs unmet conditions directly
+    expect(evaluateRuleCondition(DEFAULT_IOT_RULES[0], { ...BASE_READINGS, soilMoisture: 32 })).toBe(true);
+    expect(evaluateRuleCondition(DEFAULT_IOT_RULES[0], { ...BASE_READINGS, soilMoisture: 55 })).toBe(false);
   });
 });
 
-describe('IotPhysicalLab component presets & LabRuntimeProps contract', () => {
-  it('renders iot-4stage preset, toggles network offline (C4), and emits null playback + 3-part summary', () => {
+describe('IotPhysicalLab component presets & LabRuntimeProps contract (StrictMode)', () => {
+  it('renders iot-4stage preset under StrictMode, records exact cloudHistory without duplicates, and distinguishes offline local-rule badges', () => {
     const onParamsChange = vi.fn();
     const onPlaybackChange = vi.fn();
     const onSummaryChange = vi.fn();
 
     render(
-      createElement(IotPhysicalLab, {
-        presetId: 'iot-4stage',
-        presentationMode: false,
-        resetSignal: 0,
-        seed: 42,
-        onParamsChange,
-        onPlaybackChange,
-        onSummaryChange,
-      }),
+      createElement(
+        StrictMode,
+        null,
+        createElement(IotPhysicalLab, {
+          presetId: 'iot-4stage',
+          presentationMode: false,
+          resetSignal: 0,
+          seed: 42,
+          onParamsChange,
+          onPlaybackChange,
+          onSummaryChange,
+        }),
+      ),
     );
 
     expect(onPlaybackChange).toHaveBeenCalledWith(null);
@@ -213,36 +222,65 @@ describe('IotPhysicalLab component presets & LabRuntimeProps contract', () => {
     expect(firstSummary.observationNote).toContain('③ 제어 규칙 및 실행 결과');
 
     expect(screen.getByText(/설계·연습용 가상 시뮬레이터/)).toBeInTheDocument();
+    expect(screen.getByText('기록 1/1')).toBeInTheDocument();
 
+    // Toggle offline: StrictMode must add exactly 1 cloudHistory entry (1/2, not 1/3)
     const toggleBtn = screen.getByRole('button', {
       name: /네트워크 연결됨/,
     });
     fireEvent.click(toggleBtn);
 
+    expect(screen.getByText('기록 1/2')).toBeInTheDocument();
     expect(
       screen.getByText(/네트워크 단절 상태 — 단순 피지컬 컴퓨팅 vs IoT 차이 확인/),
     ).toBeInTheDocument();
+
+    // Offline local rules clearly distinguish active fallback vs unmet standby vs cloud-blocked
+    expect(screen.getByText('로컬 폴백 실행')).toBeInTheDocument();
+    expect(screen.getByText('단절(불가)')).toBeInTheDocument();
+    expect(screen.getAllByText('미충족 (대기)').length).toBe(2);
+
+    // Adjust soilMoisture above threshold (40%) -> local rule becomes unmet standby, exact 1/3 count
+    const soilSlider = screen.getByLabelText('토양 수분');
+    fireEvent.change(soilSlider, { target: { value: '65' } });
+    expect(screen.getByText('기록 1/3')).toBeInTheDocument();
+    expect(screen.queryByText('로컬 폴백 실행')).not.toBeInTheDocument();
+    expect(screen.getAllByText('미충족 (대기)').length).toBe(3);
+
+    // Re-check summary update after toggling back online
+    fireEvent.click(
+      screen.getByRole('button', { name: /네트워크 단절됨/ }),
+    );
+    expect(screen.getByText('기록 2/4')).toBeInTheDocument();
     const latestSummary =
       onSummaryChange.mock.calls[onSummaryChange.mock.calls.length - 1][0];
-    expect(latestSummary.metrics.some((m: { value: string }) => m.value.includes('로컬 제어기 비상 폴백'))).toBe(true);
+    expect(
+      latestSummary.metrics.some((m: { value: string }) =>
+        m.value.includes('IoT 4단계 정상 연동'),
+      ),
+    ).toBe(true);
   });
 
-  it('renders physical-pwm preset with ADC/PWM readouts and reacts to digital/analog toggles and resetSignal', () => {
+  it('renders physical-pwm preset under StrictMode with ADC/PWM readouts and reacts to digital/analog toggles and resetSignal', () => {
     const onParamsChange = vi.fn();
     const onPlaybackChange = vi.fn();
     const onSummaryChange = vi.fn();
 
     const { rerender } = render(
-      createElement(IotPhysicalLab, {
-        presetId: 'physical-pwm',
-        presentationMode: false,
-        resetSignal: 0,
-        seed: 7,
-        initialParams: { sensorPercent: 75, pwmFrequencyHz: 980 },
-        onParamsChange,
-        onPlaybackChange,
-        onSummaryChange,
-      }),
+      createElement(
+        StrictMode,
+        null,
+        createElement(IotPhysicalLab, {
+          presetId: 'physical-pwm',
+          presentationMode: false,
+          resetSignal: 0,
+          seed: 7,
+          initialParams: { sensorPercent: 75, pwmFrequencyHz: 980 },
+          onParamsChange,
+          onPlaybackChange,
+          onSummaryChange,
+        }),
+      ),
     );
 
     expect(onPlaybackChange).toHaveBeenCalledWith(null);
@@ -257,16 +295,20 @@ describe('IotPhysicalLab component presets & LabRuntimeProps contract', () => {
 
     // Reset signal re-hydrates from initialParams cleanly
     rerender(
-      createElement(IotPhysicalLab, {
-        presetId: 'physical-pwm',
-        presentationMode: false,
-        resetSignal: 1,
-        seed: 7,
-        initialParams: undefined,
-        onParamsChange,
-        onPlaybackChange,
-        onSummaryChange,
-      }),
+      createElement(
+        StrictMode,
+        null,
+        createElement(IotPhysicalLab, {
+          presetId: 'physical-pwm',
+          presentationMode: false,
+          resetSignal: 1,
+          seed: 7,
+          initialParams: undefined,
+          onParamsChange,
+          onPlaybackChange,
+          onSummaryChange,
+        }),
+      ),
     );
     expect(screen.getByText('실시간 PWM 사각파 파형 (Duty Cycle 50%)')).toBeInTheDocument();
   });

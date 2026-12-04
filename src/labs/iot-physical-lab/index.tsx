@@ -14,6 +14,7 @@ import type { LabExperimentSummary, LabRuntimeProps } from '../types';
 import {
   clamp,
   evaluateIoTPipeline,
+  evaluateRuleCondition,
   mapAnalogToPwm,
   type CompareOp,
   type IoTProtocol,
@@ -53,6 +54,17 @@ interface CloudLogPoint {
   logged: boolean;
   triggeredCount: number;
 }
+
+type Iot4RuntimeState = {
+  scopeKey: string;
+  params: Iot4StageParams;
+  cloudHistory: CloudLogPoint[];
+};
+
+type PwmRuntimeState = {
+  scopeKey: string;
+  params: PhysicalPwmParams;
+};
 
 const DEFAULT_IOT4_PARAMS: Iot4StageParams = {
   scenario: 'smart-farm',
@@ -324,6 +336,49 @@ function buildPwmSummary(
   };
 }
 
+function createInitialIotState(
+  scopeKey: string,
+  initialParams: Record<string, unknown> | undefined,
+): Iot4RuntimeState {
+  const initial = parseIot4StageParams(initialParams);
+  const pipeline = evaluateIoTPipeline(
+    {
+      temperature: initial.temperature,
+      light: initial.light,
+      distanceCm: initial.distanceCm,
+      soilMoisture: initial.soilMoisture,
+    },
+    {
+      protocol: initial.protocol,
+      online: initial.networkOnline,
+      latencyMs: initial.latencyMs,
+    },
+    buildRulesFromParams(initial),
+  );
+  return {
+    scopeKey,
+    params: initial,
+    cloudHistory: [
+      {
+        step: 1,
+        soilMoisture: initial.soilMoisture,
+        logged: pipeline.cloudAnalysis.logged,
+        triggeredCount: pipeline.cloudAnalysis.triggeredRuleIds.length,
+      },
+    ],
+  };
+}
+
+function createInitialPwmState(
+  scopeKey: string,
+  initialParams: Record<string, unknown> | undefined,
+): PwmRuntimeState {
+  return {
+    scopeKey,
+    params: parsePhysicalPwmParams(initialParams),
+  };
+}
+
 export default function IotPhysicalLab({
   presetId,
   presentationMode,
@@ -335,39 +390,14 @@ export default function IotPhysicalLab({
   onSummaryChange,
 }: LabRuntimeProps) {
   const isPwmPreset = presetId === 'physical-pwm';
+  const currentScopeKey = `${presetId}:${resetSignal}`;
 
-  const [iotParams, setIotParams] = useState<Iot4StageParams>(() =>
-    parseIot4StageParams(initialParams),
+  const [iotState, setIotState] = useState<Iot4RuntimeState>(() =>
+    createInitialIotState(currentScopeKey, initialParams),
   );
-  const [pwmParams, setPwmParams] = useState<PhysicalPwmParams>(() =>
-    parsePhysicalPwmParams(initialParams),
+  const [pwmState, setPwmState] = useState<PwmRuntimeState>(() =>
+    createInitialPwmState(currentScopeKey, initialParams),
   );
-
-  const [cloudHistory, setCloudHistory] = useState<CloudLogPoint[]>(() => {
-    const initial = parseIot4StageParams(initialParams);
-    const pipeline = evaluateIoTPipeline(
-      {
-        temperature: initial.temperature,
-        light: initial.light,
-        distanceCm: initial.distanceCm,
-        soilMoisture: initial.soilMoisture,
-      },
-      {
-        protocol: initial.protocol,
-        online: initial.networkOnline,
-        latencyMs: initial.latencyMs,
-      },
-      buildRulesFromParams(initial),
-    );
-    return [
-      {
-        step: 1,
-        soilMoisture: initial.soilMoisture,
-        logged: pipeline.cloudAnalysis.logged,
-        triggeredCount: pipeline.cloudAnalysis.triggeredRuleIds.length,
-      },
-    ];
-  });
 
   const latestPropsRef = useRef({
     seed,
@@ -386,90 +416,80 @@ export default function IotPhysicalLab({
 
   useEffect(() => {
     const {
-      seed: currentSeed,
       initialParams: currentInitial,
-      onParamsChange: emitParams,
       onPlaybackChange: emitPlayback,
-      onSummaryChange: emitSummary,
     } = latestPropsRef.current;
 
     emitPlayback?.(null);
 
     if (presetId === 'physical-pwm') {
-      const next = parsePhysicalPwmParams(currentInitial);
-      setPwmParams(next);
-      emitParams(toRecord(next), currentSeed);
-      emitSummary(buildPwmSummary(next, currentSeed));
-    } else {
-      const next = parseIot4StageParams(currentInitial);
-      setIotParams(next);
-      const pipe = evaluateIoTPipeline(
-        {
-          temperature: next.temperature,
-          light: next.light,
-          distanceCm: next.distanceCm,
-          soilMoisture: next.soilMoisture,
-        },
-        {
-          protocol: next.protocol,
-          online: next.networkOnline,
-          latencyMs: next.latencyMs,
-        },
-        buildRulesFromParams(next),
+      setPwmState((prev) =>
+        prev.scopeKey === currentScopeKey
+          ? prev
+          : createInitialPwmState(currentScopeKey, currentInitial),
       );
-      setCloudHistory([
-        {
-          step: 1,
-          soilMoisture: next.soilMoisture,
-          logged: pipe.cloudAnalysis.logged,
-          triggeredCount: pipe.cloudAnalysis.triggeredRuleIds.length,
-        },
-      ]);
-      emitParams(toRecord(next), currentSeed);
-      emitSummary(buildIot4Summary(next, currentSeed));
+    } else {
+      setIotState((prev) =>
+        prev.scopeKey === currentScopeKey
+          ? prev
+          : createInitialIotState(currentScopeKey, currentInitial),
+      );
     }
-  }, [presetId, resetSignal]);
+  }, [currentScopeKey, presetId]);
+
+  useEffect(() => {
+    const {
+      onParamsChange: emitParams,
+      onSummaryChange: emitSummary,
+    } = latestPropsRef.current;
+
+    if (isPwmPreset) {
+      if (pwmState.scopeKey !== currentScopeKey) {
+        return;
+      }
+      emitParams(toRecord(pwmState.params), seed);
+      emitSummary(buildPwmSummary(pwmState.params, seed));
+    } else {
+      if (iotState.scopeKey !== currentScopeKey) {
+        return;
+      }
+      emitParams(toRecord(iotState.params), seed);
+      emitSummary(buildIot4Summary(iotState.params, seed));
+    }
+  }, [currentScopeKey, isPwmPreset, iotState, pwmState, seed]);
 
   const updateIotParams = useCallback(
     (updater: (prev: Iot4StageParams) => Iot4StageParams) => {
-      setIotParams((prev) => {
-        const next = updater(prev);
-        const rules = buildRulesFromParams(next);
+      setIotState((prev) => {
+        const nextParams = updater(prev.params);
+        const rules = buildRulesFromParams(nextParams);
         const pipe = evaluateIoTPipeline(
           {
-            temperature: next.temperature,
-            light: next.light,
-            distanceCm: next.distanceCm,
-            soilMoisture: next.soilMoisture,
+            temperature: nextParams.temperature,
+            light: nextParams.light,
+            distanceCm: nextParams.distanceCm,
+            soilMoisture: nextParams.soilMoisture,
           },
           {
-            protocol: next.protocol,
-            online: next.networkOnline,
-            latencyMs: next.latencyMs,
+            protocol: nextParams.protocol,
+            online: nextParams.networkOnline,
+            latencyMs: nextParams.latencyMs,
           },
           rules,
         );
-        setCloudHistory((hist) => {
-          const nextStep = (hist[hist.length - 1]?.step ?? 0) + 1;
-          const appended = [
-            ...hist,
-            {
-              step: nextStep,
-              soilMoisture: next.soilMoisture,
-              logged: pipe.cloudAnalysis.logged,
-              triggeredCount: pipe.cloudAnalysis.triggeredRuleIds.length,
-            },
-          ];
-          return appended.slice(-12);
-        });
-        latestPropsRef.current.onParamsChange(
-          toRecord(next),
-          latestPropsRef.current.seed,
-        );
-        latestPropsRef.current.onSummaryChange(
-          buildIot4Summary(next, latestPropsRef.current.seed),
-        );
-        return next;
+        const nextStep =
+          (prev.cloudHistory[prev.cloudHistory.length - 1]?.step ?? 0) + 1;
+        const nextPoint: CloudLogPoint = {
+          step: nextStep,
+          soilMoisture: nextParams.soilMoisture,
+          logged: pipe.cloudAnalysis.logged,
+          triggeredCount: pipe.cloudAnalysis.triggeredRuleIds.length,
+        };
+        return {
+          scopeKey: prev.scopeKey,
+          params: nextParams,
+          cloudHistory: [...prev.cloudHistory, nextPoint].slice(-12),
+        };
       });
     },
     [],
@@ -477,20 +497,17 @@ export default function IotPhysicalLab({
 
   const updatePwmParams = useCallback(
     (updater: (prev: PhysicalPwmParams) => PhysicalPwmParams) => {
-      setPwmParams((prev) => {
-        const next = updater(prev);
-        latestPropsRef.current.onParamsChange(
-          toRecord(next),
-          latestPropsRef.current.seed,
-        );
-        latestPropsRef.current.onSummaryChange(
-          buildPwmSummary(next, latestPropsRef.current.seed),
-        );
-        return next;
-      });
+      setPwmState((prev) => ({
+        scopeKey: prev.scopeKey,
+        params: updater(prev.params),
+      }));
     },
     [],
   );
+
+  const iotParams = iotState.params;
+  const pwmParams = pwmState.params;
+  const cloudHistory = iotState.cloudHistory;
 
   const iotRules = useMemo(
     () => buildRulesFromParams(iotParams),
@@ -1229,8 +1246,18 @@ function Iot4StageView({
             </p>
             <ul className="m-0 list-none space-y-1.5 p-0 text-[13px]">
               {rules.map((rule) => {
-                const triggeredInCloud =
-                  pipeline.cloudAnalysis.triggeredRuleIds.includes(rule.id);
+                const conditionMet = evaluateRuleCondition(
+                  rule,
+                  pipeline.sensing,
+                );
+                let badgeText: string;
+                if (isOnline) {
+                  badgeText = conditionMet ? '클라우드 실행' : '미충족';
+                } else if (rule.cloudDependent) {
+                  badgeText = '단절(불가)';
+                } else {
+                  badgeText = conditionMet ? '로컬 폴백 실행' : '미충족 (대기)';
+                }
                 return (
                   <li
                     key={rule.id}
@@ -1238,13 +1265,7 @@ function Iot4StageView({
                   >
                     <span className="text-[var(--p-ink)]">{rule.label}</span>
                     <span className="shrink-0 font-mono text-[12px] text-[var(--p-muted)]">
-                      {isOnline
-                        ? triggeredInCloud
-                          ? '클라우드 실행'
-                          : '미충족'
-                        : rule.cloudDependent
-                          ? '단절(불가)'
-                          : '로컬 대기/폴백'}
+                      {badgeText}
                     </span>
                   </li>
                 );

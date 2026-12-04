@@ -155,6 +155,17 @@ function utf8ByteLength(text: string): number {
 }
 
 /**
+ * Evaluates whether a single rule's threshold condition is satisfied by the given sensor readings.
+ */
+export function evaluateRuleCondition(
+  rule: IoTRule,
+  readings: SensorReadings,
+): boolean {
+  const sensing = sanitizeReadings(readings);
+  return matchesRule(sensing[rule.sensor], rule.op, rule.threshold);
+}
+
+/**
  * Evaluates the 4-stage IoT architecture pipeline:
  * Sensing -> Network Transmission -> Cloud Storage/Analysis -> Actuator Control.
  * Preserves live local sensing and distinguishes local fallback from cloud alerts when offline.
