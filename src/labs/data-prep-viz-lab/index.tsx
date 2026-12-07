@@ -226,7 +226,7 @@ function buildPresetLabel(presetId: ActivePresetId): string {
 
 function SourceBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--p-line)] bg-[#f4f4f4] px-3 py-1 text-xs font-medium text-[#111111]">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--p-line)] bg-[#f4f4f4] px-3 py-1 text-[13px] font-medium text-[#111111]">
       <span
         aria-hidden="true"
         className="inline-block h-2 w-2 rounded-full bg-[#1a4be0]"
@@ -997,14 +997,14 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
         {/* Live Stats Cards */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           <div className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[#f4f4f4] p-3.5">
-            <div className="text-xs text-[#595959]">평균 (Mean)</div>
+            <div className="text-[13px] text-[#595959]">평균 (Mean)</div>
             <div
               data-testid="stat-mean-value"
               className="mt-1 text-xl font-medium text-[#111111] tabular-nums"
             >
               {formatMetric(activeStats.mean)}
               {prepColMeta?.unit ? (
-                <span className="ml-1 text-xs text-[#595959]">
+                <span className="ml-1 text-[13px] text-[#595959]">
                   {prepColMeta.unit}
                 </span>
               ) : null}
@@ -1012,14 +1012,14 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
           </div>
 
           <div className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[#f4f4f4] p-3.5">
-            <div className="text-xs text-[#595959]">중앙값 (Median)</div>
+            <div className="text-[13px] text-[#595959]">중앙값 (Median)</div>
             <div
               data-testid="stat-median-value"
               className="mt-1 text-xl font-medium text-[#1a4be0] tabular-nums"
             >
               {formatMetric(activeStats.median)}
               {prepColMeta?.unit ? (
-                <span className="ml-1 text-xs text-[#595959]">
+                <span className="ml-1 text-[13px] text-[#595959]">
                   {prepColMeta.unit}
                 </span>
               ) : null}
@@ -1027,7 +1027,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
           </div>
 
           <div className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[#f4f4f4] p-3.5">
-            <div className="text-xs text-[#595959]">표준편차 (StdDev)</div>
+            <div className="text-[13px] text-[#595959]">표준편차 (StdDev)</div>
             <div
               data-testid="stat-stddev-value"
               className="mt-1 text-xl font-medium text-[#111111] tabular-nums"
@@ -1037,7 +1037,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
           </div>
 
           <div className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[#f4f4f4] p-3.5">
-            <div className="text-xs text-[#595959]">IQR (Q3 − Q1)</div>
+            <div className="text-[13px] text-[#595959]">IQR (Q3 − Q1)</div>
             <div
               data-testid="stat-iqr-value"
               className="mt-1 text-xl font-medium text-[#111111] tabular-nums"
@@ -1047,7 +1047,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
           </div>
 
           <div className="col-span-2 sm:col-span-1 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[#f4f4f4] p-3.5">
-            <div className="text-xs text-[#595959]">탐지 이상치 / 유효행</div>
+            <div className="text-[13px] text-[#595959]">탐지 이상치 / 유효행</div>
             <div
               data-testid="stat-outliers-value"
               className="mt-1 text-xl font-medium text-[#111111] tabular-nums"
@@ -1066,7 +1066,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
               <h3 className="text-sm font-medium text-[#111111]">
                 IQR 상자 그림 (Box Plot · 원본 분포 기준)
               </h3>
-              <span className="text-xs text-[#595959] tabular-nums">
+              <span className="text-[13px] text-[#595959] tabular-nums">
                 상한 울타리: {formatMetric(boxStats.upperFence)}
               </span>
             </div>
@@ -1260,7 +1260,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                     : 'Z-score 표준화'}
                 )
               </h3>
-              <span className="text-xs text-[#595959] tabular-nums">
+              <span className="text-[13px] text-[#595959] tabular-nums">
                 범위: {formatMetric(prepPipeline.normalizedStats.min)} ~{' '}
                 {formatMetric(prepPipeline.normalizedStats.max)}
               </span>
@@ -1310,7 +1310,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                         x={x + barWidth / 2}
                         y={142}
                         textAnchor="middle"
-                        fontSize={10}
+                        fontSize={11}
                         fill="#595959"
                       >
                         {bin.start.toFixed(1)}
@@ -1343,7 +1343,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
               aria-label="전처리 데이터 미리보기 테이블"
               className="w-full border-collapse text-sm"
             >
-              <thead className="sticky top-0 bg-[#f4f4f4] text-left text-xs text-[#595959]">
+              <thead className="sticky top-0 bg-[#f4f4f4] text-left text-[13px] text-[#595959]">
                 <tr>
                   <th className="border-b border-[var(--p-line)] px-3 py-2.5">
                     {prepLabelCol.label}
@@ -1383,7 +1383,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                         {item.numericVal !== null ? (
                           formatMetric(item.numericVal)
                         ) : (
-                          <span className="inline-block rounded px-2 py-0.5 text-xs font-medium bg-[#f4f4f4] border border-[var(--p-line)] text-[#595959]">
+                          <span className="inline-block rounded px-2 py-0.5 text-[13px] font-medium bg-[#f4f4f4] border border-[var(--p-line)] text-[#595959]">
                             NULL
                           </span>
                         )}
@@ -1393,19 +1393,19 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                       </td>
                       <td className="px-3 py-2">
                         {item.numericVal === null ? (
-                          <span className="inline-block rounded-full border border-[var(--p-line)] bg-[#f4f4f4] px-2.5 py-0.5 text-xs text-[#595959]">
+                          <span className="inline-block rounded-full border border-[var(--p-line)] bg-[#f4f4f4] px-2.5 py-0.5 text-[13px] text-[#595959]">
                             결측치
                           </span>
                         ) : isOutlier ? (
-                          <span className="inline-block rounded-full bg-[#1a4be0] px-2.5 py-0.5 text-xs font-medium text-white">
+                          <span className="inline-block rounded-full bg-[#1a4be0] px-2.5 py-0.5 text-[13px] font-medium text-white">
                             IQR 이상치
                           </span>
                         ) : item.wasImputed ? (
-                          <span className="inline-block rounded-full border border-[#1a4be0] px-2.5 py-0.5 text-xs font-medium text-[#1a4be0]">
+                          <span className="inline-block rounded-full border border-[#1a4be0] px-2.5 py-0.5 text-[13px] font-medium text-[#1a4be0]">
                             대체됨
                           </span>
                         ) : (
-                          <span className="text-xs text-[#595959]">정상</span>
+                          <span className="text-[13px] text-[#595959]">정상</span>
                         )}
                       </td>
                     </tr>
@@ -1600,7 +1600,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
           <div className="grid gap-4 md:grid-cols-2">
             {/* Honest Chart (0 baseline) */}
             <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] p-3">
-              <div className="mb-2 flex items-center justify-between text-xs">
+              <div className="mb-2 flex items-center justify-between text-[13px]">
                 <span className="font-medium text-[#111111]">
                   정직한 막대그래프 (Y축 시작 = 0)
                 </span>
@@ -1622,10 +1622,10 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                   stroke="rgba(17,17,17,0.22)"
                   strokeWidth={1}
                 />
-                <text x={32} y={148} textAnchor="end" fontSize={10} fill="#595959">
+                <text x={32} y={148} textAnchor="end" fontSize={11} fill="#595959">
                   0
                 </text>
-                <text x={32} y={24} textAnchor="end" fontSize={10} fill="#595959">
+                <text x={32} y={24} textAnchor="end" fontSize={11} fill="#595959">
                   {vizBarData.maxVal}
                 </text>
                 {vizBarData.items.map((item, idx) => {
@@ -1663,7 +1663,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
 
             {/* Truncated Chart */}
             <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] p-3">
-              <div className="mb-2 flex items-center justify-between text-xs">
+              <div className="mb-2 flex items-center justify-between text-[13px]">
                 <span className="font-medium text-[#1a4be0]">
                   절단된 막대그래프 (Y축 시작 = {vizBarData.safeTruncatedStart})
                 </span>
@@ -1685,10 +1685,10 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                   stroke="#1a4be0"
                   strokeWidth={1.5}
                 />
-                <text x={32} y={148} textAnchor="end" fontSize={10} fill="#1a4be0">
+                <text x={32} y={148} textAnchor="end" fontSize={11} fill="#1a4be0">
                   {vizBarData.safeTruncatedStart}
                 </text>
-                <text x={32} y={24} textAnchor="end" fontSize={10} fill="#595959">
+                <text x={32} y={24} textAnchor="end" fontSize={11} fill="#595959">
                   {vizBarData.maxVal}
                 </text>
                 {vizBarData.items.map((item, idx) => {
@@ -1901,7 +1901,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
             <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[#f4f4f4] p-4 space-y-3 text-sm">
               <div className="font-medium text-[#111111]">축 변수 변경</div>
               <div className="space-y-2">
-                <label className="block text-xs text-[#595959]">
+                <label className="block text-[13px] text-[#595959]">
                   X축 변수
                   <select
                     aria-label="산점도 X축 선택"
@@ -1922,7 +1922,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                   </select>
                 </label>
 
-                <label className="block text-xs text-[#595959]">
+                <label className="block text-[13px] text-[#595959]">
                   Y축 변수
                   <select
                     aria-label="산점도 Y축 선택"
@@ -1944,7 +1944,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                 </label>
               </div>
 
-              <div className="border-t border-[var(--p-line)] pt-2 text-xs text-[#595959] tabular-nums">
+              <div className="border-t border-[var(--p-line)] pt-2 text-[13px] text-[#595959] tabular-nums">
                 {selectedPoint ? (
                   <p className="text-[#111111]">
                     선택 지점: <strong>{selectedPoint.label}</strong> (X=
@@ -2002,7 +2002,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                 : '세부 학과별 분해 보기'}
             </button>
 
-            <span className="rounded-full border border-[var(--p-line)] bg-[#f4f4f4] px-3 py-1 text-xs font-medium text-[#111111]">
+            <span className="rounded-full border border-[var(--p-line)] bg-[#f4f4f4] px-3 py-1 text-[13px] font-medium text-[#111111]">
               {simpsonEvaluation.paradoxDetected
                 ? '심슨의 역설 탐지: 전체 승자와 학과별 승자가 정반대'
                 : '역전 없음'}
@@ -2162,7 +2162,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
               aria-label="왼쪽 학생 기본 정보 테이블"
               className="w-full border-collapse text-sm"
             >
-              <thead className="bg-[#f4f4f4] text-left text-xs text-[#595959]">
+              <thead className="bg-[#f4f4f4] text-left text-[13px] text-[#595959]">
                 <tr>
                   {leftTable.columns.map((col) => (
                     <th
@@ -2217,7 +2217,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
               aria-label="오른쪽 동아리 활동 테이블"
               className="w-full border-collapse text-sm"
             >
-              <thead className="bg-[#f4f4f4] text-left text-xs text-[#595959]">
+              <thead className="bg-[#f4f4f4] text-left text-[13px] text-[#595959]">
                 <tr>
                   {rightTable.columns.map((col) => (
                     <th
@@ -2271,7 +2271,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
             조인 결과 ({joinState.joinType.toUpperCase()} JOIN ·{' '}
             {joinResult.rows.length}행)
           </h3>
-          <span className="text-xs text-[#595959]">
+          <span className="text-[13px] text-[#595959]">
             {joinState.joinType === 'inner'
               ? '양쪽 모두 키가 일치하는 행만 포함 (S103, S106, S109 제외)'
               : '왼쪽 학생 테이블을 모두 보존하며 미가입 학생은 NULL로 표시'}
@@ -2282,7 +2282,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
             aria-label="조인 결과 테이블"
             className="w-full border-collapse text-sm"
           >
-            <thead className="bg-[#f4f4f4] text-left text-xs text-[#595959]">
+            <thead className="bg-[#f4f4f4] text-left text-[13px] text-[#595959]">
               <tr>
                 <th className="border-b border-[var(--p-line)] px-3 py-2.5">
                   학번
@@ -2324,7 +2324,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                           {String(row.clubName)}
                         </span>
                       ) : (
-                        <span className="inline-block rounded border border-[var(--p-line)] bg-white px-2 py-0.5 text-xs font-medium text-[#595959]">
+                        <span className="inline-block rounded border border-[var(--p-line)] bg-white px-2 py-0.5 text-[13px] font-medium text-[#595959]">
                           NULL
                         </span>
                       )}
@@ -2335,7 +2335,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                           {String(row.hours)}시간
                         </span>
                       ) : (
-                        <span className="inline-block rounded border border-[var(--p-line)] bg-white px-2 py-0.5 text-xs font-medium text-[#595959]">
+                        <span className="inline-block rounded border border-[var(--p-line)] bg-white px-2 py-0.5 text-[13px] font-medium text-[#595959]">
                           NULL
                         </span>
                       )}

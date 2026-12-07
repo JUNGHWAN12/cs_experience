@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import type { LabExperimentSummary, LabRuntimeProps } from '../types';
@@ -894,7 +895,8 @@ function LosslessRleHuffmanStage({
         <div className="overflow-x-auto">
           <svg
             viewBox={`0 0 ${treeLayout.width} ${treeLayout.height}`}
-            className="h-auto w-full min-w-[360px]"
+            className="h-auto w-full"
+            style={{ minWidth: `${Math.max(360, treeLayout.width)}px` }}
             role="img"
             aria-label="허프만 이진 트리 시각화"
           >
@@ -1061,6 +1063,11 @@ function LosslessVsLossyStage({
   onPaintCell,
 }: LossyStageProps) {
   const isPaintingRef = useRef(false);
+  const [focusedCell, setFocusedCell] = useState<{ row: number; col: number }>({
+    row: 0,
+    col: 0,
+  });
+  const [gridFocused, setGridFocused] = useState(false);
 
   const paintFromPointer = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -1072,10 +1079,56 @@ function LosslessVsLossyStage({
       const relY = (event.clientY - rect.top) / rect.height;
       const col = Math.min(7, Math.max(0, Math.floor(relX * 8)));
       const row = Math.min(7, Math.max(0, Math.floor(relY * 8)));
+      setFocusedCell((prev) =>
+        prev.row === row && prev.col === col ? prev : { row, col },
+      );
       onPaintCell(row, col, brushShade);
     },
     [brushShade, onPaintCell],
   );
+
+  const handleGridKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setFocusedCell((prev) => ({
+          row: Math.max(0, prev.row - 1),
+          col: prev.col,
+        }));
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setFocusedCell((prev) => ({
+          row: Math.min(7, prev.row + 1),
+          col: prev.col,
+        }));
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setFocusedCell((prev) => ({
+          row: prev.row,
+          col: Math.max(0, prev.col - 1),
+        }));
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setFocusedCell((prev) => ({
+          row: prev.row,
+          col: Math.min(7, prev.col + 1),
+        }));
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        setFocusedCell((prev) => ({ row: prev.row, col: 0 }));
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        setFocusedCell((prev) => ({ row: prev.row, col: 7 }));
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        onPaintCell(focusedCell.row, focusedCell.col, brushShade);
+      }
+    },
+    [brushShade, focusedCell.col, focusedCell.row, onPaintCell],
+  );
+
+  const focusedCellValue =
+    pixelGrid[focusedCell.row]?.[focusedCell.col] ?? 0;
 
   // Audio SVG coordinate mapping
   const svgW = 640;
@@ -1235,7 +1288,7 @@ function LosslessVsLossyStage({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[14px]">
               <span className="font-medium text-[var(--p-ink)]">
-                원본 8×8 이미지 (드래그해 직접 그리기)
+                원본 8×8 이미지 (드래그 또는 방향키 + Space)
               </span>
               <span className="tabular-nums font-mono text-[var(--p-muted)]">
                 8-bit · {quantResult.originalBits} bits
@@ -1243,7 +1296,13 @@ function LosslessVsLossyStage({
             </div>
             <div
               data-testid="quantize-pixel-grid"
+              tabIndex={0}
+              role="group"
+              aria-label={`원본 8×8 픽셀 격자, 현재 칸 (${focusedCell.row}, ${focusedCell.col}) 명암 ${focusedCellValue}. 방향키로 이동하고 Enter 또는 Space로 브러시(${brushShade})를 칠합니다.`}
               className="touch-canvas grid aspect-square max-w-[300px] grid-cols-8 overflow-hidden rounded-[var(--r-sm)] border border-[var(--p-line)] select-none"
+              onFocus={() => setGridFocused(true)}
+              onBlur={() => setGridFocused(false)}
+              onKeyDown={handleGridKeyDown}
               onPointerDown={(event) => {
                 isPaintingRef.current = true;
                 event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -1262,14 +1321,24 @@ function LosslessVsLossyStage({
               }}
             >
               {pixelGrid.map((row, rIdx) =>
-                row.map((val, cIdx) => (
-                  <div
-                    key={`orig-${rIdx}-${cIdx}`}
-                    className="border border-[var(--p-line)]"
-                    style={{ backgroundColor: toDisplayShadeRgb(val) }}
-                    title={`(${rIdx},${cIdx}) = ${val}`}
-                  />
-                )),
+                row.map((val, cIdx) => {
+                  const isFocused =
+                    gridFocused &&
+                    focusedCell.row === rIdx &&
+                    focusedCell.col === cIdx;
+                  return (
+                    <div
+                      key={`orig-${rIdx}-${cIdx}`}
+                      className={
+                        isFocused
+                          ? 'border border-[#1a4be0] ring-2 ring-inset ring-[#1a4be0]'
+                          : 'border border-[var(--p-line)]'
+                      }
+                      style={{ backgroundColor: toDisplayShadeRgb(val) }}
+                      title={`(${rIdx},${cIdx}) = ${val}`}
+                    />
+                  );
+                }),
               )}
             </div>
           </div>
@@ -1775,7 +1844,7 @@ function DigitalBitsStage({
             <p className="tabular-nums mt-0.5 font-mono text-[18px] font-medium text-[var(--p-accent)]">
               {imageBytesResult.kilobytes.toLocaleString('ko-KR')} KB
             </p>
-            <p className="tabular-nums text-[12px] text-[var(--p-muted)]">
+            <p className="tabular-nums text-[13px] text-[var(--p-muted)]">
               ({imageBytesResult.bytes.toLocaleString('ko-KR')} Bytes)
             </p>
           </div>

@@ -484,6 +484,50 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(screen.queryByText(/k-평균 \(k-Means\)/)).not.toBeInTheDocument();
   });
 
+  it('supports cascading unit filter (단원) and resets unitId on incompatible subject change or filter reset on /curriculum', async () => {
+    renderApp(['/curriculum']);
+
+    const subjectSelect = (await screen.findByLabelText(
+      /^과목/,
+      {},
+      { timeout: 5000 },
+    )) as HTMLSelectElement;
+    const unitSelect = screen.getByLabelText(/^단원/) as HTMLSelectElement;
+
+    // All 22 units + "전체 단원" when subjectId is 'all'
+    expect(unitSelect.options).toHaveLength(23);
+    expect(unitSelect.value).toBe('all');
+
+    // Selecting 'info' restricts unit options to 1-1..1-5
+    fireEvent.change(subjectSelect, { target: { value: 'info' } });
+    const infoUnitValues = Array.from(unitSelect.options).map((opt) => opt.value);
+    expect(infoUnitValues).toEqual(['all', '1-1', '1-2', '1-3', '1-4', '1-5']);
+
+    // Selecting '1-2' narrows results to exact searchConcepts count
+    const expectedUnit12 = searchConcepts('', {
+      subjectId: 'info',
+      unitId: '1-2',
+    });
+    expect(expectedUnit12.length).toBeGreaterThan(0);
+    fireEvent.change(unitSelect, { target: { value: '1-2' } });
+    expect(unitSelect.value).toBe('1-2');
+    expect(screen.getByTestId('curriculum-result-count')).toHaveTextContent(
+      `${expectedUnit12.length}개 표시`,
+    );
+
+    // Switching subject to 'ai-basics' resets incompatible unitId '1-2' back to 'all'
+    fireEvent.change(subjectSelect, { target: { value: 'ai-basics' } });
+    expect(unitSelect.value).toBe('all');
+
+    // Selecting '2-1' then clicking '필터 초기화' resets unitId and subjectId
+    fireEvent.change(unitSelect, { target: { value: '2-1' } });
+    expect(unitSelect.value).toBe('2-1');
+    fireEvent.click(screen.getByRole('button', { name: '필터 초기화' }));
+    expect(subjectSelect.value).toBe('all');
+    expect(unitSelect.value).toBe('all');
+    expect(unitSelect.options).toHaveLength(23);
+  });
+
   it('renders /unit/1-1 with official PDF coreIdeas, contentElements, async commentary accordion ([12정01-01]), and clean /unit/5-1 notice', async () => {
     const unit11Meta = getUnitMeta('1-1')!;
     const { unmount } = renderApp(['/unit/1-1']);
@@ -527,6 +571,45 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     await screen.findByRole('heading', { name: /5-1\. 프로그래밍/ });
     expect(screen.getAllByText(/별책 20/).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/공식 성취기준 해설 보기/)).not.toBeInTheDocument();
+  });
+
+  it('clears previous unit official commentary immediately when navigating from /unit/1-1 to /unit/5-1 without stale content', async () => {
+    let routerNavigate: ReturnType<typeof useNavigate> | null = null;
+
+    function NavProbe() {
+      routerNavigate = useNavigate();
+      return null;
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/unit/1-1']}>
+        <NavProbe />
+        <App />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: /1-1\. 컴퓨팅 시스템/ });
+    await screen.findByText(/\[12정01-01\].*해설/);
+    expect(
+      screen.getByText(/성취기준 적용 시 고려 사항 보기/),
+    ).toBeInTheDocument();
+
+    // Navigate directly inside the same mounted UnitPage from /unit/1-1 to /unit/5-1
+    act(() => {
+      routerNavigate!('/unit/5-1');
+    });
+
+    await screen.findByRole('heading', { name: /5-1\. 프로그래밍/ });
+    expect(screen.queryByText(/\[12정01-01\].*해설/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/공식 성취기준 해설 보기/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/성취기준 적용 시 고려 사항 보기/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        /네트워크의 개념과 구성요소, 유·무선 통신의 특성 등을 구체적인 예를 들어 설명/,
+      ),
+    ).not.toBeInTheDocument();
   });
 
   it('renders /labs with 5 ready labs upfront and 18 planned labs inside a collapsed <details> without M1~M4 codes', async () => {
@@ -666,7 +749,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
       reproduceUrl: shareUrl,
     };
 
-    const { unmount } = render(
+    const { rerender, unmount } = render(
       <MemoryRouter>
         <LabShell
           lab={lab}
@@ -690,7 +773,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(within(conceptBanner).getByText(concept.title)).toBeInTheDocument();
 
     // WAI-ARIA Tabs linkage and keyboard navigation (ArrowRight, ArrowLeft, Home, End)
-    const controlsTab = screen.getByRole('tab', { name: '조작' });
+    const controlsTab = screen.getByRole('tab', { name: '안내 · 요약' });
     const missionsTab = screen.getByRole('tab', { name: '탐구 미션' });
     const conceptsTab = screen.getByRole('tab', { name: '관련 개념' });
 
@@ -724,6 +807,8 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(onTogglePresentation).toHaveBeenCalledTimes(1);
 
     // Playback bar controls
+    const seekSlider = screen.getByRole('slider', { name: '단계 이동' });
+    expect(seekSlider).not.toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: /재생/ }));
     expect(onPlayPause).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: /다음 단계/ }));
@@ -765,6 +850,27 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(printSheet.textContent).toContain(shareUrl);
     expect(printSheet.textContent).toContain('배열 크기');
     expect(printSheet.textContent).toContain(firstMission.question);
+
+    // Seek slider disables when totalSteps <= 1
+    rerender(
+      <MemoryRouter>
+        <LabShell
+          lab={lab}
+          preset={preset}
+          concept={concept}
+          presentationMode={false}
+          onTogglePresentation={onTogglePresentation}
+          onSelectPreset={onSelectPreset}
+          onReset={onReset}
+          playback={{ ...playback, currentStep: 0, totalSteps: 1 }}
+          summary={summary}
+          shareUrl={shareUrl}
+        >
+          <div data-testid="mock-canvas">Canvas Stage</div>
+        </LabShell>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('slider', { name: '단계 이동' })).toBeDisabled();
 
     // Remount preserves mission checked state from studyStorage
     unmount();

@@ -26,7 +26,7 @@ export function normalizeSeed(
     return fallback;
   }
   const parsed = Number(trimmed);
-  if (!Number.isInteger(parsed)) {
+  if (!Number.isSafeInteger(parsed)) {
     return fallback;
   }
   return parsed >>> 0;

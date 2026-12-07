@@ -1060,7 +1060,7 @@ function Iot4StageView({
                 {pipeline.networkPacket.bytes} Bytes
               </span>
             </div>
-            <pre className="m-0 overflow-x-auto font-mono text-[12px] leading-snug text-[var(--p-ink)]">
+            <pre className="m-0 overflow-x-auto font-mono text-[13px] leading-snug text-[var(--p-ink)]">
               {pipeline.networkPacket.payloadJson}
             </pre>
           </div>
@@ -1264,7 +1264,7 @@ function Iot4StageView({
                     className="flex items-center justify-between gap-2 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] px-2.5 py-1.5"
                   >
                     <span className="text-[var(--p-ink)]">{rule.label}</span>
-                    <span className="shrink-0 font-mono text-[12px] text-[var(--p-muted)]">
+                    <span className="shrink-0 font-mono text-[13px] text-[var(--p-muted)]">
                       {badgeText}
                     </span>
                   </li>
@@ -1323,7 +1323,7 @@ function CloudTimeSeriesChart({
 
   return (
     <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] p-2">
-      <div className="mb-1 flex items-center justify-between text-[12px] text-[var(--p-muted)]">
+      <div className="mb-1 flex items-center justify-between text-[13px] text-[var(--p-muted)]">
         <span>클라우드 시계열 로그 (토양 수분 %)</span>
         <span className="tabular-nums font-mono">임계선 {threshold}%</span>
       </div>
@@ -1897,7 +1897,7 @@ function ActuatorCard({ title, value, active, detail }: ActuatorCardProps) {
       >
         {value}
       </p>
-      <p className="m-0 mt-0.5 text-[12px] text-[var(--p-muted)]">{detail}</p>
+      <p className="m-0 mt-0.5 text-[13px] text-[var(--p-muted)]">{detail}</p>
     </div>
   );
 }
@@ -1915,7 +1915,7 @@ function MetricBox({ label, value, sub }: MetricBoxProps) {
       <p className="tabular-nums m-0 mt-1 font-mono text-[18px] font-medium text-[var(--p-ink)]">
         {value}
       </p>
-      <p className="m-0 mt-0.5 text-[12px] text-[var(--p-muted)]">{sub}</p>
+      <p className="m-0 mt-0.5 text-[13px] text-[var(--p-muted)]">{sub}</p>
     </div>
   );
 }

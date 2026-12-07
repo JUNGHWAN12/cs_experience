@@ -787,7 +787,7 @@ export default function PathfindingLab({
               3×3 퍼즐판 (빈칸 옆 타일을 눌러 이동)
             </p>
             <div
-              role="grid"
+              role="group"
               aria-label="8-퍼즐 보드"
               className="touch-canvas grid aspect-square w-full max-w-[280px] grid-cols-3 gap-2 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-3"
             >
@@ -1340,7 +1340,7 @@ function InteractiveSearchGrid({
     <div className="overflow-x-auto rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-2">
       <div
         data-testid="pathfinding-grid"
-        role="grid"
+        role="group"
         aria-label="15x11 길찾기 격자"
         className="touch-canvas grid min-w-[630px] select-none gap-[2px]"
         style={{

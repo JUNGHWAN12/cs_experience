@@ -45,6 +45,8 @@ describe('foundation smoke checks', () => {
 
     expect(normalizeSeed('abc', 100)).toBe(100);
     expect(normalizeSeed('1234', 100)).toBe(1234);
+    expect(normalizeSeed('9007199254740993', 100)).toBe(100);
+    expect(normalizeSeed('-9007199254740993', 100)).toBe(100);
 
     const payload = { seed: 42, mode: '탐구', items: [1, 2, 3] };
     const encoded = encodeUrlParams(payload);
@@ -63,8 +65,13 @@ describe('foundation smoke checks', () => {
   it('manages step playback controls cleanly in useStepPlayer', () => {
     vi.useFakeTimers();
     try {
+      const renderSnapshots: { total: number; isPlaying: boolean }[] = [];
       const { result, rerender } = renderHook(
-        ({ total }) => useStepPlayer(total, 100),
+        ({ total }) => {
+          const state = useStepPlayer(total, 100);
+          renderSnapshots.push({ total, isPlaying: state.isPlaying });
+          return state;
+        },
         { initialProps: { total: 3 } },
       );
 
@@ -97,8 +104,11 @@ describe('foundation smoke checks', () => {
       expect(result.current.currentStep).toBe(0);
       expect(result.current.isPlaying).toBe(true);
 
-      // Shrinking totalSteps to <= 1 stops playback cleanly
+      // Shrinking totalSteps to <= 1 stops playback immediately on that exact render
+      renderSnapshots.length = 0;
       rerender({ total: 1 });
+      expect(renderSnapshots.length).toBeGreaterThan(0);
+      expect(renderSnapshots[0]).toEqual({ total: 1, isPlaying: false });
       expect(result.current.currentStep).toBe(0);
       expect(result.current.isPlaying).toBe(false);
 

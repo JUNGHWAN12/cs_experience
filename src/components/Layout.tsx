@@ -44,11 +44,17 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
   }, [resetMessage]);
 
   const handleHeaderReset = async () => {
-    const { clearStudyData } = await import('../lib/studyStorage');
-    clearStudyData();
-    notifyStudyDataChanged();
-    if (mountedRef.current) {
-      setResetMessage('이 기기의 북마크·탐구 기록을 초기화했습니다.');
+    try {
+      const { clearStudyData } = await import('../lib/studyStorage');
+      clearStudyData();
+      notifyStudyDataChanged();
+      if (mountedRef.current) {
+        setResetMessage('이 기기의 북마크·탐구 기록을 초기화했습니다.');
+      }
+    } catch {
+      if (mountedRef.current) {
+        setResetMessage('기록을 초기화하지 못했습니다. 다시 시도해 주세요.');
+      }
     }
   };
 

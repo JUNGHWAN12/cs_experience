@@ -284,6 +284,42 @@ describe('CompressionLab component (StrictMode, 3 presets, malformed initialPara
     unmount();
   });
 
+  it('supports keyboard painting on the 8x8 quantize-pixel-grid without turning cells into buttons', () => {
+    const onParamsChange = vi.fn();
+    const onSummaryChange = vi.fn();
+    const onPlaybackChange = vi.fn();
+
+    render(
+      createElement(
+        StrictMode,
+        null,
+        createElement(CompressionLab, {
+          presetId: 'lossless-vs-lossy',
+          presentationMode: false,
+          resetSignal: 0,
+          seed: 42,
+          onParamsChange,
+          onPlaybackChange,
+          onSummaryChange,
+        }),
+      ),
+    );
+
+    const pixelGrid = screen.getByTestId('quantize-pixel-grid');
+    expect(pixelGrid).toHaveAttribute('tabindex', '0');
+    expect(pixelGrid).toHaveAttribute('role', 'group');
+    expect(pixelGrid.querySelectorAll('button, [role="button"]')).toHaveLength(0);
+
+    // Select white (255) brush and verify cell (0,1) initially differs from 255
+    fireEvent.click(screen.getByRole('button', { name: /흰색 \(255\)/ }));
+    expect(screen.queryByTitle('(0,1) = 255')).not.toBeInTheDocument();
+
+    fireEvent.focus(pixelGrid);
+    fireEvent.keyDown(pixelGrid, { key: 'ArrowRight' });
+    fireEvent.keyDown(pixelGrid, { key: ' ' });
+    expect(screen.getByTitle('(0,1) = 255')).toBeInTheDocument();
+  });
+
   it('renders digital-bits preset and falls back cleanly on malformed initialParams', () => {
     const onParamsChange = vi.fn();
     const onSummaryChange = vi.fn();

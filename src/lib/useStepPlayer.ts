@@ -36,6 +36,8 @@ export function useStepPlayer(
   );
 
   const clampedStep = Math.min(currentStep, maxStep);
+  const effectiveIsPlaying =
+    isPlaying && safeTotalSteps > 1 && clampedStep < maxStep;
 
   useEffect(() => {
     if (currentStep > maxStep) {
@@ -68,7 +70,7 @@ export function useStepPlayer(
     if (safeTotalSteps <= 1) {
       return;
     }
-    if (isPlaying) {
+    if (effectiveIsPlaying) {
       setIsPlaying(false);
       return;
     }
@@ -76,7 +78,7 @@ export function useStepPlayer(
       setCurrentStep(0);
     }
     setIsPlaying(true);
-  }, [isPlaying, safeTotalSteps, clampedStep, maxStep]);
+  }, [effectiveIsPlaying, safeTotalSteps, clampedStep, maxStep]);
 
   const onStepDelta = useCallback(
     (delta: number) => {
@@ -120,7 +122,7 @@ export function useStepPlayer(
   return {
     currentStep: clampedStep,
     totalSteps: safeTotalSteps,
-    isPlaying,
+    isPlaying: effectiveIsPlaying,
     speedMs,
     onPlayPause,
     onStepDelta,

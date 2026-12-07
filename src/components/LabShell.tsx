@@ -50,7 +50,7 @@ export interface LabShellProps {
 type SidePanelTab = 'controls' | 'missions' | 'concepts';
 
 const SIDE_TABS: readonly { id: SidePanelTab; label: string }[] = [
-  { id: 'controls', label: '조작' },
+  { id: 'controls', label: '안내 · 요약' },
   { id: 'missions', label: '탐구 미션' },
   { id: 'concepts', label: '관련 개념' },
 ];
@@ -292,15 +292,15 @@ export function LabShell({
   }, [playback]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Narrow mobile advisory banner (< 768px) */}
       <div className="no-print rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] px-3.5 py-2.5 text-[13px] text-[var(--p-muted)] md:hidden">
         태블릿·크롬북 가로 화면 권장 — 넓은 화면에서 캔버스와 탐구 미션을 나란히 보며 실험할 수 있습니다.
       </div>
 
       {/* Compact Top Workspace Toolbar (min-h 56px, safe for 1366x768) */}
-      <div className="no-print border-b border-[var(--p-line)] pb-3">
-        <div className="flex min-h-[56px] flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div className="no-print border-b border-[var(--p-line)] pb-2.5">
+        <div className="flex min-h-[56px] flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0 space-y-1">
             <nav
               aria-label="체험 랩 경로"
@@ -411,7 +411,7 @@ export function LabShell({
         <div
           role="group"
           aria-label="체험 프리셋 선택"
-          className="mt-3 flex flex-wrap items-center gap-2"
+          className="mt-2 flex flex-wrap items-center gap-2"
         >
           {corePresets.map((item) => {
             const active = item.id === preset.id;
@@ -597,8 +597,9 @@ export function LabShell({
                     min={0}
                     max={Math.max(0, playback.totalSteps - 1)}
                     value={playback.currentStep}
+                    disabled={playback.totalSteps <= 1}
                     onChange={(e) => playback.onSeek(Number(e.target.value))}
-                    className="min-h-[44px] w-full cursor-pointer accent-[var(--p-accent)]"
+                    className="min-h-[44px] w-full cursor-pointer accent-[var(--p-accent)] disabled:cursor-not-allowed disabled:opacity-40"
                   />
                   <span className="tabular-nums shrink-0 font-mono text-[13px] font-medium text-[var(--p-ink)]">
                     {playback.totalSteps > 0 ? playback.currentStep + 1 : 0} /{' '}
@@ -634,7 +635,7 @@ export function LabShell({
           )}
         </div>
 
-        {/* Right/Bottom Side Panel (Tablet portrait tabbed: 조작 / 탐구 미션 / 관련 개념; Desktop stacked) */}
+        {/* Right/Bottom Side Panel (Tablet portrait tabbed: 안내 · 요약 / 탐구 미션 / 관련 개념; Desktop stacked) */}
         <aside className="min-w-0 space-y-4">
           <div
             role="tablist"
@@ -670,7 +671,7 @@ export function LabShell({
             })}
           </div>
 
-          {/* Panel 1: 조작 · 실험 요약 */}
+          {/* Panel 1: 안내 · 실험 요약 */}
           <section
             role="tabpanel"
             id={`${tabBaseId}-panel-controls`}
@@ -699,9 +700,9 @@ export function LabShell({
                 )}
                 {summary.metrics.length > 0 && (
                   <dl className="space-y-1.5 pt-1">
-                    {summary.metrics.map((metric) => (
+                    {summary.metrics.map((metric, idx) => (
                       <div
-                        key={metric.label}
+                        key={`${metric.label}-${idx}`}
                         className="flex items-center justify-between gap-2"
                       >
                         <dt className="text-[var(--p-muted)]">{metric.label}</dt>
@@ -864,9 +865,9 @@ export function LabShell({
                     <dd className="tabular-nums font-mono">{summary.seed}</dd>
                   </div>
                 )}
-                {(summary?.params ?? []).map((p) => (
+                {(summary?.params ?? []).map((p, idx) => (
                   <div
-                    key={p.label}
+                    key={`${p.label}-${idx}`}
                     className="flex justify-between border-b border-[var(--p-line)] py-1"
                   >
                     <dt>{p.label}</dt>
@@ -880,13 +881,13 @@ export function LabShell({
               <h3 className="font-medium text-[var(--p-ink)]">관찰 수치</h3>
               {(summary?.metrics ?? []).length > 0 ? (
                 <dl className="mt-2 space-y-1">
-                  {(summary?.metrics ?? []).map((m) => (
+                  {(summary?.metrics ?? []).map((metric, idx) => (
                     <div
-                      key={m.label}
+                      key={`${metric.label}-${idx}`}
                       className="flex justify-between border-b border-[var(--p-line)] py-1"
                     >
-                      <dt>{m.label}</dt>
-                      <dd className="tabular-nums font-mono">{m.value}</dd>
+                      <dt>{metric.label}</dt>
+                      <dd className="tabular-nums font-mono">{metric.value}</dd>
                     </div>
                   ))}
                 </dl>

@@ -73,12 +73,14 @@
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 
-.touch-canvas {
-  touch-action: none;
+  .touch-canvas {
+    touch-action: none;
+  }
 }
 
 @layer components {

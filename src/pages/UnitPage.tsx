@@ -26,10 +26,15 @@ export function UnitPage() {
   const focusedConceptId = rawFocus ? resolveConceptId(rawFocus) : null;
 
   const [bookmarks, setBookmarks] = useState<string[]>(() => getBookmarks());
-  const [commentary, setCommentary] = useState<UnitOfficialCommentary | null>(
-    null,
-  );
+  const [commentary, setCommentary] = useState<{
+    unitId: string;
+    data: UnitOfficialCommentary;
+  } | null>(null);
   const [loadingCommentary, setLoadingCommentary] = useState(false);
+  const activeCommentary =
+    commentary && unit && commentary.unitId === unit.id
+      ? commentary.data
+      : null;
 
   useEffect(() => {
     const sync = () => {
@@ -56,7 +61,9 @@ export function UnitPage() {
           return;
         }
         setCommentary(
-          Object.hasOwn(commentaryMap, unit.id) ? commentaryMap[unit.id] : null,
+          Object.hasOwn(commentaryMap, unit.id)
+            ? { unitId: unit.id, data: commentaryMap[unit.id] }
+            : null,
         );
         setLoadingCommentary(false);
       })
@@ -299,9 +306,9 @@ export function UnitPage() {
         <ol className="space-y-3">
           {unit.standards.map((standard) => {
             const officialExplanation =
-              commentary?.hasOfficialPdf &&
-              Object.hasOwn(commentary.standards, standard.code)
-                ? commentary.standards[standard.code]
+              activeCommentary?.hasOfficialPdf &&
+              Object.hasOwn(activeCommentary.standards, standard.code)
+                ? activeCommentary.standards[standard.code]
                 : null;
 
             return (
@@ -329,9 +336,9 @@ export function UnitPage() {
                     </summary>
                     <div className="mt-2 rounded-[var(--r-sm)] bg-[var(--p-surface)] p-4 text-base leading-relaxed text-[var(--p-ink)]">
                       <p>{officialExplanation}</p>
-                      {commentary?.sourceCitation && (
+                      {activeCommentary?.sourceCitation && (
                         <p className="mt-2 text-[13px] text-[var(--p-muted)]">
-                          출처: {commentary.sourceCitation}
+                          출처: {activeCommentary.sourceCitation}
                         </p>
                       )}
                     </div>
@@ -342,14 +349,15 @@ export function UnitPage() {
           })}
         </ol>
 
-        {commentary?.hasOfficialPdf && commentary.considerations.length > 0 && (
+        {activeCommentary?.hasOfficialPdf &&
+          activeCommentary.considerations.length > 0 && (
           <details
             key={unit.id}
             className="group rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4 sm:p-5"
           >
             <summary className="flex min-h-[44px] list-none cursor-pointer items-center justify-between gap-2 text-base font-medium text-[var(--p-ink)] [&::-webkit-details-marker]:hidden">
               <span className="tabular-nums">
-                성취기준 적용 시 고려 사항 보기 ({commentary.considerations.length}항목)
+                성취기준 적용 시 고려 사항 보기 ({activeCommentary.considerations.length}항목)
               </span>
               <ChevronDown
                 className="h-4 w-4 shrink-0 text-[var(--p-muted)] transition-transform group-open:rotate-180"
@@ -357,12 +365,12 @@ export function UnitPage() {
               />
             </summary>
             <ul className="mt-3 list-disc space-y-2.5 border-t border-[var(--p-line)] pl-5 pt-3 text-base leading-relaxed text-[var(--p-ink)]">
-              {commentary.considerations.map((note, idx) => (
+              {activeCommentary.considerations.map((note, idx) => (
                 <li key={idx}>{note}</li>
               ))}
             </ul>
             <p className="mt-3 text-[13px] text-[var(--p-muted)]">
-              출처: {commentary.sourceCitation}
+              출처: {activeCommentary.sourceCitation}
             </p>
           </details>
         )}

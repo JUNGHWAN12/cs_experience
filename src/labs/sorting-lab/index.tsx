@@ -648,19 +648,19 @@ function AlgorithmPanel({
         {/* Tabular Counters */}
         <div className="grid grid-cols-2 gap-2 pt-1">
           <div className="rounded-[var(--r-sm)] bg-[var(--p-surface)] px-3 py-2">
-            <div className="text-[12px] text-[var(--p-muted)]">비교 횟수</div>
+            <div className="text-[13px] text-[var(--p-muted)]">비교 횟수</div>
             <div className="tabular-nums font-mono text-[16px] font-medium text-[var(--p-ink)]">
               {step.comparisons}
-              <span className="ml-1.5 text-[12px] font-normal text-[var(--p-muted)]">
+              <span className="ml-1.5 text-[13px] font-normal text-[var(--p-muted)]">
                 / 최종 {finalStep.comparisons}
               </span>
             </div>
           </div>
           <div className="rounded-[var(--r-sm)] bg-[var(--p-surface)] px-3 py-2">
-            <div className="text-[12px] text-[var(--p-muted)]">교환 · 이동</div>
+            <div className="text-[13px] text-[var(--p-muted)]">교환 · 이동</div>
             <div className="tabular-nums font-mono text-[16px] font-medium text-[var(--p-ink)]">
               {step.swaps}
-              <span className="ml-1.5 text-[12px] font-normal text-[var(--p-muted)]">
+              <span className="ml-1.5 text-[13px] font-normal text-[var(--p-muted)]">
                 / 최종 {finalStep.swaps}
               </span>
             </div>

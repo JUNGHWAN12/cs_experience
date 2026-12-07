@@ -22,6 +22,7 @@ const INITIAL_VISIBLE_COUNT = 50;
 export function CurriculumPage() {
   const [query, setQuery] = useState('');
   const [subjectId, setSubjectId] = useState<SubjectId | 'all'>('all');
+  const [unitId, setUnitId] = useState<string | 'all'>('all');
   const [basis, setBasis] = useState<ConceptBasis | 'all'>('all');
   const [level, setLevel] = useState<ConceptLevel | 'all'>('all');
   const [experience, setExperience] = useState<ExperienceFilter>('all');
@@ -39,9 +40,41 @@ export function CurriculumPage() {
 
   const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
 
+  const availableUnits = useMemo(() => {
+    if (subjectId === 'all') {
+      return curriculum.subjects.flatMap((subject) =>
+        subject.units.map((unit) => ({
+          id: unit.id,
+          label: `${subject.code} ${unit.number} ${unit.title}`,
+        })),
+      );
+    }
+    const selectedSubject = curriculum.subjects.find(
+      (subject) => subject.id === subjectId,
+    );
+    return (selectedSubject?.units ?? []).map((unit) => ({
+      id: unit.id,
+      label: `${unit.number} ${unit.title}`,
+    }));
+  }, [subjectId]);
+
+  const handleSubjectChange = (nextSubjectId: SubjectId | 'all') => {
+    setSubjectId(nextSubjectId);
+    if (nextSubjectId !== 'all' && unitId !== 'all') {
+      const nextSubject = curriculum.subjects.find(
+        (subject) => subject.id === nextSubjectId,
+      );
+      const belongs = nextSubject?.units.some((unit) => unit.id === unitId);
+      if (!belongs) {
+        setUnitId('all');
+      }
+    }
+  };
+
   const filteredConcepts = useMemo(() => {
     const baseResults = searchConcepts(query, {
       subjectId,
+      unitId,
       basis,
       level,
     });
@@ -66,7 +99,7 @@ export function CurriculumPage() {
 
       return true;
     });
-  }, [query, subjectId, basis, level, experience, bookmarkedOnly, bookmarkSet]);
+  }, [query, subjectId, unitId, basis, level, experience, bookmarkedOnly, bookmarkSet]);
 
   const visibleConcepts = useMemo(
     () => filteredConcepts.slice(0, visibleCount),
@@ -76,11 +109,12 @@ export function CurriculumPage() {
 
   useEffect(() => {
     setVisibleCount(INITIAL_VISIBLE_COUNT);
-  }, [query, subjectId, basis, level, experience, bookmarkedOnly]);
+  }, [query, subjectId, unitId, basis, level, experience, bookmarkedOnly]);
 
   const hasActiveFilter =
     query.trim().length > 0 ||
     subjectId !== 'all' ||
+    unitId !== 'all' ||
     basis !== 'all' ||
     level !== 'all' ||
     experience !== 'all' ||
@@ -95,6 +129,7 @@ export function CurriculumPage() {
   const handleResetFilters = () => {
     setQuery('');
     setSubjectId('all');
+    setUnitId('all');
     setBasis('all');
     setLevel('all');
     setExperience('all');
@@ -114,7 +149,7 @@ export function CurriculumPage() {
           <span className="tabular-nums font-medium text-[var(--p-ink)]">
             {curriculumStats.subjectCount}개 과목 {curriculumStats.conceptCount}개
           </span>{' '}
-          세부 개념을 키워드, 과목, 근거(명시/확장), 수준(기본/심화), 체험 상태별로 검색하고 북마크할 수 있습니다.
+          세부 개념을 키워드, 과목, 단원, 근거(명시/확장), 수준(기본/심화), 체험 상태별로 검색하고 북마크할 수 있습니다.
         </p>
       </header>
 
@@ -148,7 +183,7 @@ export function CurriculumPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label
               htmlFor="filter-subject"
@@ -160,7 +195,7 @@ export function CurriculumPage() {
               id="filter-subject"
               value={subjectId}
               onChange={(e) =>
-                setSubjectId(e.target.value as SubjectId | 'all')
+                handleSubjectChange(e.target.value as SubjectId | 'all')
               }
               className="min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] px-3 text-[14px] text-[var(--p-ink)]"
             >
@@ -168,6 +203,28 @@ export function CurriculumPage() {
               {curriculum.subjects.map((subject) => (
                 <option key={subject.id} value={subject.id}>
                   {subject.number} {subject.name} ({subject.code})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-unit"
+              className="mb-1 block text-[13px] font-medium text-[var(--p-muted)]"
+            >
+              단원
+            </label>
+            <select
+              id="filter-unit"
+              value={unitId}
+              onChange={(e) => setUnitId(e.target.value)}
+              className="min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] px-3 text-[14px] text-[var(--p-ink)]"
+            >
+              <option value="all">전체 단원</option>
+              {availableUnits.map((unit) => (
+                <option key={unit.id} value={unit.id}>
+                  {unit.label}
                 </option>
               ))}
             </select>
