@@ -1,6 +1,17 @@
 import { curriculum, resolveConceptId } from '../data/curriculum';
 
 export const STUDY_STORAGE_KEY = 'cs_exp_study_v1';
+export const PROJECT_DRAFT_STORAGE_KEY = 'cs_exp_project_drafts_v1';
+
+const MAX_PROJECT_DRAFT_KEYS = 12;
+const MAX_PROJECT_DRAFT_FIELDS = 48;
+const MAX_PROJECT_DRAFT_FIELD_LENGTH = 2000;
+const SAFE_DRAFT_KEY_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+
+interface ProjectDraftStorageState {
+  version: 1;
+  drafts: Record<string, Record<string, string>>;
+}
 
 interface StudyStorageState {
   version: 1;
@@ -324,6 +335,236 @@ export function toggleMission(
   return [...nextList];
 }
 
+function normalizeDraftKey(raw: string): string | null {
+  if (typeof raw !== 'string') {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (
+    trimmed.length === 0 ||
+    FORBIDDEN_KEYS.has(trimmed) ||
+    !SAFE_DRAFT_KEY_PATTERN.test(trimmed)
+  ) {
+    return null;
+  }
+  return trimmed;
+}
+
+function sanitizeDraftFields(
+  raw: unknown,
+): { fields: Record<string, string>; modified: boolean } | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return null;
+  }
+  const source = raw as Record<string, unknown>;
+  const fields: Record<string, string> = {};
+  let modified = false;
+  let count = 0;
+
+  for (const key of Object.keys(source)) {
+    const cleanKey = normalizeDraftKey(key);
+    if (!cleanKey) {
+      modified = true;
+      continue;
+    }
+    if (cleanKey !== key) {
+      modified = true;
+    }
+    const value = source[key];
+    if (typeof value !== 'string') {
+      modified = true;
+      continue;
+    }
+    if (count >= MAX_PROJECT_DRAFT_FIELDS && !Object.hasOwn(fields, cleanKey)) {
+      modified = true;
+      continue;
+    }
+    const clamped =
+      value.length > MAX_PROJECT_DRAFT_FIELD_LENGTH
+        ? value.slice(0, MAX_PROJECT_DRAFT_FIELD_LENGTH)
+        : value;
+    if (clamped !== value) {
+      modified = true;
+    }
+    if (!Object.hasOwn(fields, cleanKey)) {
+      count += 1;
+    } else {
+      modified = true;
+    }
+    fields[cleanKey] = clamped;
+  }
+
+  return { fields, modified };
+}
+
+function writeProjectDraftState(state: ProjectDraftStorageState): boolean {
+  const storage = getStorage();
+  if (!storage) {
+    return false;
+  }
+  try {
+    if (Object.keys(state.drafts).length === 0) {
+      storage.removeItem(PROJECT_DRAFT_STORAGE_KEY);
+    } else {
+      storage.setItem(PROJECT_DRAFT_STORAGE_KEY, JSON.stringify(state));
+    }
+    return true;
+  } catch {
+    // Ignore SecurityError / QuotaExceededError on restricted school devices
+    return false;
+  }
+}
+
+function readProjectDraftState(): ProjectDraftStorageState {
+  const empty: ProjectDraftStorageState = { version: 1, drafts: {} };
+  const storage = getStorage();
+  if (!storage) {
+    return empty;
+  }
+
+  let raw: string | null = null;
+  try {
+    raw = storage.getItem(PROJECT_DRAFT_STORAGE_KEY);
+  } catch {
+    return empty;
+  }
+
+  if (!raw) {
+    return empty;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return empty;
+  }
+
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    Array.isArray(parsed)
+  ) {
+    return empty;
+  }
+
+  const record = parsed as Record<string, unknown>;
+  if (record.version !== 1) {
+    return empty;
+  }
+
+  let needsPersist = false;
+  const drafts: Record<string, Record<string, string>> = {};
+  if (
+    typeof record.drafts === 'object' &&
+    record.drafts !== null &&
+    !Array.isArray(record.drafts)
+  ) {
+    const rawDrafts = record.drafts as Record<string, unknown>;
+    let count = 0;
+    for (const key of Object.keys(rawDrafts)) {
+      const cleanKey = normalizeDraftKey(key);
+      if (!cleanKey) {
+        needsPersist = true;
+        continue;
+      }
+      if (cleanKey !== key) {
+        needsPersist = true;
+      }
+      if (count >= MAX_PROJECT_DRAFT_KEYS && !Object.hasOwn(drafts, cleanKey)) {
+        needsPersist = true;
+        continue;
+      }
+      const sanitized = sanitizeDraftFields(rawDrafts[key]);
+      if (!sanitized) {
+        needsPersist = true;
+        continue;
+      }
+      if (sanitized.modified) {
+        needsPersist = true;
+      }
+      if (Object.keys(sanitized.fields).length === 0) {
+        needsPersist = true;
+        continue;
+      }
+      if (!Object.hasOwn(drafts, cleanKey)) {
+        count += 1;
+      } else {
+        needsPersist = true;
+      }
+      drafts[cleanKey] = sanitized.fields;
+    }
+  } else {
+    needsPersist = true;
+  }
+
+  const nextState: ProjectDraftStorageState = { version: 1, drafts };
+  if (needsPersist) {
+    writeProjectDraftState(nextState);
+  }
+  return nextState;
+}
+
+export function getProjectDraft(
+  draftKey: string,
+): Record<string, string> | null {
+  const cleanKey = normalizeDraftKey(draftKey);
+  if (!cleanKey) {
+    return null;
+  }
+  const state = readProjectDraftState();
+  if (!Object.hasOwn(state.drafts, cleanKey)) {
+    return null;
+  }
+  return { ...state.drafts[cleanKey] };
+}
+
+export function saveProjectDraft(
+  draftKey: string,
+  fields: Record<string, string>,
+): boolean {
+  const cleanKey = normalizeDraftKey(draftKey);
+  if (!cleanKey) {
+    return false;
+  }
+  const sanitized = sanitizeDraftFields(fields);
+  if (!sanitized) {
+    return false;
+  }
+  const state = readProjectDraftState();
+  const nextDrafts: Record<string, Record<string, string>> = {
+    ...state.drafts,
+  };
+  if (Object.keys(sanitized.fields).length === 0) {
+    delete nextDrafts[cleanKey];
+  } else {
+    if (
+      !Object.hasOwn(nextDrafts, cleanKey) &&
+      Object.keys(nextDrafts).length >= MAX_PROJECT_DRAFT_KEYS
+    ) {
+      return false;
+    }
+    nextDrafts[cleanKey] = sanitized.fields;
+  }
+  return writeProjectDraftState({ version: 1, drafts: nextDrafts });
+}
+
+export function clearProjectDraft(draftKey: string): void {
+  const cleanKey = normalizeDraftKey(draftKey);
+  if (!cleanKey) {
+    return;
+  }
+  const state = readProjectDraftState();
+  if (!Object.hasOwn(state.drafts, cleanKey)) {
+    return;
+  }
+  const nextDrafts: Record<string, Record<string, string>> = {
+    ...state.drafts,
+  };
+  delete nextDrafts[cleanKey];
+  writeProjectDraftState({ version: 1, drafts: nextDrafts });
+}
+
 export function clearStudyData(): void {
   const storage = getStorage();
   if (!storage) {
@@ -331,6 +572,11 @@ export function clearStudyData(): void {
   }
   try {
     storage.removeItem(STUDY_STORAGE_KEY);
+  } catch {
+    // Ignore SecurityError
+  }
+  try {
+    storage.removeItem(PROJECT_DRAFT_STORAGE_KEY);
   } catch {
     // Ignore SecurityError
   }

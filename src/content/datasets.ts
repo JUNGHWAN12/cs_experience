@@ -872,3 +872,172 @@ export const BASKET_DATASETS: readonly BasketDataset[] = deepFreeze([
     ],
   },
 ]);
+
+export interface EthicsDeidRecord {
+  id: string;
+  name: string;
+  memberCode: string;
+  age: number;
+  regionDistrict: '북부' | '남부';
+  regionNeighborhood: string;
+  gender: '여' | '남';
+  bookCategory: string;
+  visitsPerMonth: number;
+}
+
+export interface EthicsDeidDataset {
+  id: string;
+  title: string;
+  description: string;
+  sourceType: 'synthetic';
+  sourceLabel: string;
+  records: readonly EthicsDeidRecord[];
+}
+
+/**
+ * M4 ethics-security-lab 개인정보 비식별 처리 실습용 100% 가상 도서관 이용 표본.
+ * 실존 인물의 이름·연락처·식별번호를 전혀 포함하지 않으며,
+ * 가명처리·마스킹·범주화 단계에 따라 k-익명성(1 → 2 → 6)이 명확히 변화하도록 설계했다.
+ */
+export const ETHICS_DEID_DATASET: EthicsDeidDataset = deepFreeze({
+  id: 'virtual-library-deid',
+  title: '가상 학교 도서관 이용 기록 (12건)',
+  description:
+    '직접 식별자(가상 이름·회원번호)와 준식별자(나이·거주지·성별)를 조합할 때 발생하는 재식별 위험과 비식별 처리 단계별 k-익명성 변화를 체험하기 위한 100% 가상 데이터입니다.',
+  sourceType: 'synthetic',
+  sourceLabel: '가상 교육용 데이터 (실존 개인정보 아님 · 수업 체험용)',
+  records: [
+    {
+      id: 'R01',
+      name: '김가상',
+      memberCode: 'LIB-2026-0101',
+      age: 16,
+      regionDistrict: '북부',
+      regionNeighborhood: '북부-청솔동',
+      gender: '여',
+      bookCategory: '과학·기술',
+      visitsPerMonth: 9,
+    },
+    {
+      id: 'R02',
+      name: '이예시',
+      memberCode: 'LIB-2026-0102',
+      age: 17,
+      regionDistrict: '북부',
+      regionNeighborhood: '북부-청솔동',
+      gender: '여',
+      bookCategory: '문학',
+      visitsPerMonth: 6,
+    },
+    {
+      id: 'R03',
+      name: '박표본',
+      memberCode: 'LIB-2026-0103',
+      age: 16,
+      regionDistrict: '북부',
+      regionNeighborhood: '북부-한빛동',
+      gender: '여',
+      bookCategory: '인공지능',
+      visitsPerMonth: 12,
+    },
+    {
+      id: 'R04',
+      name: '최모의',
+      memberCode: 'LIB-2026-0104',
+      age: 16,
+      regionDistrict: '북부',
+      regionNeighborhood: '북부-한빛동',
+      gender: '여',
+      bookCategory: '사회·윤리',
+      visitsPerMonth: 5,
+    },
+    {
+      id: 'R05',
+      name: '정체험',
+      memberCode: 'LIB-2026-0105',
+      age: 17,
+      regionDistrict: '북부',
+      regionNeighborhood: '북부-한빛동',
+      gender: '남',
+      bookCategory: '과학·기술',
+      visitsPerMonth: 8,
+    },
+    {
+      id: 'R06',
+      name: '강연습',
+      memberCode: 'LIB-2026-0106',
+      age: 18,
+      regionDistrict: '북부',
+      regionNeighborhood: '북부-청솔동',
+      gender: '남',
+      bookCategory: '역사',
+      visitsPerMonth: 4,
+    },
+    {
+      id: 'R07',
+      name: '조실습',
+      memberCode: 'LIB-2026-0107',
+      age: 16,
+      regionDistrict: '남부',
+      regionNeighborhood: '남부-푸른동',
+      gender: '남',
+      bookCategory: '인공지능',
+      visitsPerMonth: 11,
+    },
+    {
+      id: 'R08',
+      name: '윤가명',
+      memberCode: 'LIB-2026-0108',
+      age: 17,
+      regionDistrict: '남부',
+      regionNeighborhood: '남부-푸른동',
+      gender: '남',
+      bookCategory: '예술·디자인',
+      visitsPerMonth: 7,
+    },
+    {
+      id: 'R09',
+      name: '장임시',
+      memberCode: 'LIB-2026-0109',
+      age: 18,
+      regionDistrict: '남부',
+      regionNeighborhood: '남부-푸른동',
+      gender: '여',
+      bookCategory: '사회·윤리',
+      visitsPerMonth: 10,
+    },
+    {
+      id: 'R10',
+      name: '한샘플',
+      memberCode: 'LIB-2026-0110',
+      age: 18,
+      regionDistrict: '남부',
+      regionNeighborhood: '남부-푸른동',
+      gender: '여',
+      bookCategory: '문학',
+      visitsPerMonth: 6,
+    },
+    {
+      id: 'R11',
+      name: '오자료',
+      memberCode: 'LIB-2026-0111',
+      age: 16,
+      regionDistrict: '남부',
+      regionNeighborhood: '남부-햇살동',
+      gender: '여',
+      bookCategory: '예술·디자인',
+      visitsPerMonth: 8,
+    },
+    {
+      id: 'R12',
+      name: '서탐구',
+      memberCode: 'LIB-2026-0112',
+      age: 18,
+      regionDistrict: '남부',
+      regionNeighborhood: '남부-햇살동',
+      gender: '남',
+      bookCategory: '과학·기술',
+      visitsPerMonth: 9,
+    },
+  ],
+});
