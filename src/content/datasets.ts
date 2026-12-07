@@ -213,3 +213,662 @@ export const SIMPSON_DATASET: SimpsonDataset = deepFreeze({
     { subgroup: '인문부', group: '지원군 B', applicants: 20, admitted: 4 },
   ],
 });
+
+// =========================================================================
+// M3 기계학습 · 데이터 모델링 체험용 가상 교육 데이터셋 (S5 출처 표기 필수)
+// =========================================================================
+
+export interface MlRegressionPoint {
+  id: string;
+  x: number;
+  y: number;
+}
+
+export interface MlRegressionDataset {
+  id: string;
+  title: string;
+  description: string;
+  xLabel: string;
+  yLabel: string;
+  xUnit: string;
+  yUnit: string;
+  sourceType: 'public' | 'synthetic';
+  sourceLabel: string;
+  points: MlRegressionPoint[];
+}
+
+export interface MlClassPoint {
+  x: number;
+  y: number;
+  label: 0 | 1;
+}
+
+export interface MlClassificationDataset {
+  id: string;
+  title: string;
+  description: string;
+  xLabel: string;
+  yLabel: string;
+  class0Label: string;
+  class1Label: string;
+  sourceType: 'public' | 'synthetic';
+  sourceLabel: string;
+  points: MlClassPoint[];
+}
+
+export interface ClassificationScoreSample {
+  id: string;
+  prob: number;
+  actual: 0 | 1;
+}
+
+export interface ClassificationScoreDataset {
+  id: string;
+  title: string;
+  description: string;
+  positiveLabel: string;
+  negativeLabel: string;
+  sourceType: 'public' | 'synthetic';
+  sourceLabel: string;
+  samples: ClassificationScoreSample[];
+}
+
+export interface MlClusterPoint {
+  id: string;
+  x: number;
+  y: number;
+}
+
+export interface MlClusteringDataset {
+  id: string;
+  title: string;
+  description: string;
+  xLabel: string;
+  yLabel: string;
+  sourceType: 'public' | 'synthetic';
+  sourceLabel: string;
+  points: MlClusterPoint[];
+}
+
+export interface BasketTransaction {
+  id: string;
+  items: string[];
+}
+
+export interface BasketDataset {
+  id: string;
+  title: string;
+  description: string;
+  catalog: string[];
+  sourceType: 'public' | 'synthetic';
+  sourceLabel: string;
+  transactions: BasketTransaction[];
+}
+
+export const ML_REGRESSION_DATASETS: readonly MlRegressionDataset[] = deepFreeze([
+  {
+    id: 'study-score',
+    title: '주간 학습 시간과 정보 시험 점수',
+    description:
+      '학습 시간과 시험 점수 사이에 뚜렷한 양의 선형 관계가 있는 가상 데이터입니다. 통계적 계수·R² 해석과 훈련/테스트 예측 오차 비교에 적합합니다.',
+    xLabel: '주간 학습 시간',
+    yLabel: '시험 점수',
+    xUnit: '시간',
+    yUnit: '점',
+    sourceType: 'synthetic',
+    sourceLabel: SYNTHETIC_SOURCE_LABEL,
+    points: [
+      { id: 'S01', x: 1.0, y: 48 },
+      { id: 'S02', x: 1.3, y: 53 },
+      { id: 'S03', x: 1.6, y: 51 },
+      { id: 'S04', x: 2.0, y: 58 },
+      { id: 'S05', x: 2.3, y: 56 },
+      { id: 'S06', x: 2.6, y: 63 },
+      { id: 'S07', x: 3.0, y: 61 },
+      { id: 'S08', x: 3.3, y: 68 },
+      { id: 'S09', x: 3.6, y: 66 },
+      { id: 'S10', x: 4.0, y: 73 },
+      { id: 'S11', x: 4.2, y: 70 },
+      { id: 'S12', x: 4.5, y: 76 },
+      { id: 'S13', x: 4.8, y: 74 },
+      { id: 'S14', x: 5.1, y: 81 },
+      { id: 'S15', x: 5.4, y: 79 },
+      { id: 'S16', x: 5.7, y: 85 },
+      { id: 'S17', x: 6.0, y: 83 },
+      { id: 'S18', x: 6.2, y: 89 },
+      { id: 'S19', x: 6.5, y: 87 },
+      { id: 'S20', x: 6.8, y: 92 },
+      { id: 'S21', x: 7.0, y: 90 },
+      { id: 'S22', x: 7.3, y: 95 },
+      { id: 'S23', x: 7.5, y: 94 },
+      { id: 'S24', x: 7.8, y: 98 },
+    ],
+  },
+  {
+    id: 'temp-power',
+    title: '일평균 기온과 학교 냉난방 전력 수요',
+    description:
+      '18°C 부근에서 전력 사용이 가장 낮고, 춥거나 더울수록 급증하는 U자형 비선형 가상 데이터입니다. 잔차 곡률 확인과 다항 회귀 과소·과적합 비교에 적합합니다.',
+    xLabel: '일평균 기온',
+    yLabel: '전력 수요',
+    xUnit: '°C',
+    yUnit: 'kWh',
+    sourceType: 'synthetic',
+    sourceLabel: SYNTHETIC_SOURCE_LABEL,
+    points: [
+      { id: 'T01', x: 2, y: 545 },
+      { id: 'T02', x: 4, y: 505 },
+      { id: 'T03', x: 5, y: 518 },
+      { id: 'T04', x: 7, y: 468 },
+      { id: 'T05', x: 8, y: 482 },
+      { id: 'T06', x: 10, y: 432 },
+      { id: 'T07', x: 11, y: 446 },
+      { id: 'T08', x: 13, y: 405 },
+      { id: 'T09', x: 14, y: 418 },
+      { id: 'T10', x: 16, y: 386 },
+      { id: 'T11', x: 17, y: 398 },
+      { id: 'T12', x: 19, y: 382 },
+      { id: 'T13', x: 20, y: 395 },
+      { id: 'T14', x: 22, y: 402 },
+      { id: 'T15', x: 23, y: 416 },
+      { id: 'T16', x: 25, y: 428 },
+      { id: 'T17', x: 26, y: 448 },
+      { id: 'T18', x: 28, y: 472 },
+      { id: 'T19', x: 29, y: 462 },
+      { id: 'T20', x: 31, y: 512 },
+      { id: 'T21', x: 32, y: 536 },
+      { id: 'T22', x: 34, y: 560 },
+      { id: 'T23', x: 35, y: 592 },
+      { id: 'T24', x: 36, y: 615 },
+    ],
+  },
+  {
+    id: 'ad-visits',
+    title: '동아리 홍보 예산과 체험 부스 방문객',
+    description:
+      '잡음(변동성)이 비교적 큰 선형 추세 가상 데이터입니다. 분할 시드와 테스트 비율에 따른 예측 오차 변동을 관찰할 수 있습니다.',
+    xLabel: '홍보 예산',
+    yLabel: '방문객 수',
+    xUnit: '만원',
+    yUnit: '명',
+    sourceType: 'synthetic',
+    sourceLabel: SYNTHETIC_SOURCE_LABEL,
+    points: [
+      { id: 'A01', x: 6, y: 58 },
+      { id: 'A02', x: 9, y: 84 },
+      { id: 'A03', x: 12, y: 67 },
+      { id: 'A04', x: 15, y: 102 },
+      { id: 'A05', x: 18, y: 88 },
+      { id: 'A06', x: 21, y: 124 },
+      { id: 'A07', x: 24, y: 108 },
+      { id: 'A08', x: 27, y: 138 },
+      { id: 'A09', x: 30, y: 118 },
+      { id: 'A10', x: 33, y: 156 },
+      { id: 'A11', x: 36, y: 141 },
+      { id: 'A12', x: 39, y: 175 },
+      { id: 'A13', x: 42, y: 152 },
+      { id: 'A14', x: 45, y: 192 },
+      { id: 'A15', x: 48, y: 171 },
+      { id: 'A16', x: 51, y: 212 },
+      { id: 'A17', x: 54, y: 188 },
+      { id: 'A18', x: 57, y: 224 },
+      { id: 'A19', x: 60, y: 204 },
+      { id: 'A20', x: 63, y: 242 },
+      { id: 'A21', x: 66, y: 228 },
+      { id: 'A22', x: 69, y: 256 },
+    ],
+  },
+]);
+
+export const ML_CLASSIFICATION_DATASETS: readonly MlClassificationDataset[] =
+  deepFreeze([
+    {
+      id: 'linear-sep',
+      title: '선형 분리 가능 데이터 (두 과목 점수)',
+      description:
+        '직선 하나로 두 집단이 비교적 깔끔하게 나뉘는 가상 2차원 분류 데이터입니다.',
+      xLabel: '특성 x₁ (과제 성실도)',
+      yLabel: '특성 x₂ (실습 점수)',
+      class0Label: '보충 대상 (0)',
+      class1Label: '이수 우수 (1)',
+      sourceType: 'synthetic',
+      sourceLabel: SYNTHETIC_SOURCE_LABEL,
+      points: [
+        { x: 0.12, y: 0.18, label: 0 },
+        { x: 0.18, y: 0.32, label: 0 },
+        { x: 0.22, y: 0.15, label: 0 },
+        { x: 0.25, y: 0.42, label: 0 },
+        { x: 0.14, y: 0.54, label: 0 },
+        { x: 0.28, y: 0.28, label: 0 },
+        { x: 0.34, y: 0.19, label: 0 },
+        { x: 0.32, y: 0.48, label: 0 },
+        { x: 0.2, y: 0.64, label: 0 },
+        { x: 0.38, y: 0.34, label: 0 },
+        { x: 0.44, y: 0.22, label: 0 },
+        { x: 0.41, y: 0.44, label: 0 },
+        { x: 0.16, y: 0.72, label: 0 },
+        { x: 0.5, y: 0.18, label: 0 },
+        { x: 0.48, y: 0.3, label: 0 },
+        { x: 0.29, y: 0.58, label: 0 },
+        { x: 0.54, y: 0.84, label: 1 },
+        { x: 0.62, y: 0.76, label: 1 },
+        { x: 0.68, y: 0.88, label: 1 },
+        { x: 0.74, y: 0.68, label: 1 },
+        { x: 0.82, y: 0.82, label: 1 },
+        { x: 0.86, y: 0.64, label: 1 },
+        { x: 0.78, y: 0.54, label: 1 },
+        { x: 0.66, y: 0.62, label: 1 },
+        { x: 0.58, y: 0.69, label: 1 },
+        { x: 0.72, y: 0.46, label: 1 },
+        { x: 0.84, y: 0.42, label: 1 },
+        { x: 0.89, y: 0.52, label: 1 },
+        { x: 0.6, y: 0.56, label: 1 },
+        { x: 0.48, y: 0.78, label: 1 },
+        { x: 0.42, y: 0.86, label: 1 },
+        { x: 0.76, y: 0.34, label: 1 },
+      ],
+    },
+    {
+      id: 'moons-nonlinear',
+      title: '비선형 초승달 데이터 (곡선 경계)',
+      description:
+        '직선(로지스틱 회귀)으로는 완벽히 나누기 어렵고 k-NN·결정 트리처럼 비선형 경계가 유리한 가상 데이터입니다.',
+      xLabel: '특성 x₁',
+      yLabel: '특성 x₂',
+      class0Label: '집단 A (0)',
+      class1Label: '집단 B (1)',
+      sourceType: 'synthetic',
+      sourceLabel: SYNTHETIC_SOURCE_LABEL,
+      points: [
+        { x: 0.14, y: 0.52, label: 0 },
+        { x: 0.17, y: 0.63, label: 0 },
+        { x: 0.22, y: 0.72, label: 0 },
+        { x: 0.28, y: 0.78, label: 0 },
+        { x: 0.35, y: 0.81, label: 0 },
+        { x: 0.42, y: 0.82, label: 0 },
+        { x: 0.49, y: 0.79, label: 0 },
+        { x: 0.55, y: 0.73, label: 0 },
+        { x: 0.6, y: 0.64, label: 0 },
+        { x: 0.63, y: 0.55, label: 0 },
+        { x: 0.2, y: 0.58, label: 0 },
+        { x: 0.26, y: 0.68, label: 0 },
+        { x: 0.33, y: 0.74, label: 0 },
+        { x: 0.41, y: 0.75, label: 0 },
+        { x: 0.48, y: 0.72, label: 0 },
+        { x: 0.54, y: 0.65, label: 0 },
+        { x: 0.37, y: 0.47, label: 1 },
+        { x: 0.4, y: 0.37, label: 1 },
+        { x: 0.45, y: 0.28, label: 1 },
+        { x: 0.52, y: 0.22, label: 1 },
+        { x: 0.59, y: 0.19, label: 1 },
+        { x: 0.66, y: 0.19, label: 1 },
+        { x: 0.73, y: 0.23, label: 1 },
+        { x: 0.79, y: 0.3, label: 1 },
+        { x: 0.84, y: 0.39, label: 1 },
+        { x: 0.87, y: 0.48, label: 1 },
+        { x: 0.44, y: 0.42, label: 1 },
+        { x: 0.5, y: 0.33, label: 1 },
+        { x: 0.57, y: 0.27, label: 1 },
+        { x: 0.65, y: 0.26, label: 1 },
+        { x: 0.72, y: 0.31, label: 1 },
+        { x: 0.78, y: 0.38, label: 1 },
+      ],
+    },
+    {
+      id: 'overlap-noise',
+      title: '경계 겹침 · 잡음 데이터 (과적합 관찰)',
+      description:
+        '두 집단이 경계 부근에서 섞여 있고 반대 라벨 잡음이 포함된 가상 데이터입니다. k=1이나 깊은 트리에서 경계가 과도하게 구불거리는 과적합을 관찰할 수 있습니다.',
+      xLabel: '특성 x₁',
+      yLabel: '특성 x₂',
+      class0Label: '음성 (0)',
+      class1Label: '양성 (1)',
+      sourceType: 'synthetic',
+      sourceLabel: SYNTHETIC_SOURCE_LABEL,
+      points: [
+        { x: 0.16, y: 0.28, label: 0 },
+        { x: 0.21, y: 0.44, label: 0 },
+        { x: 0.24, y: 0.62, label: 0 },
+        { x: 0.28, y: 0.35, label: 0 },
+        { x: 0.31, y: 0.51, label: 0 },
+        { x: 0.34, y: 0.22, label: 0 },
+        { x: 0.36, y: 0.68, label: 0 },
+        { x: 0.39, y: 0.42, label: 0 },
+        { x: 0.42, y: 0.57, label: 0 },
+        { x: 0.45, y: 0.33, label: 0 },
+        { x: 0.48, y: 0.49, label: 0 },
+        { x: 0.51, y: 0.64, label: 0 },
+        { x: 0.55, y: 0.38, label: 0 },
+        { x: 0.72, y: 0.72, label: 0 }, // 잡음 점
+        { x: 0.26, y: 0.76, label: 0 },
+        { x: 0.19, y: 0.18, label: 0 },
+        { x: 0.46, y: 0.6, label: 1 },
+        { x: 0.49, y: 0.31, label: 1 },
+        { x: 0.54, y: 0.53, label: 1 },
+        { x: 0.57, y: 0.69, label: 1 },
+        { x: 0.6, y: 0.44, label: 1 },
+        { x: 0.63, y: 0.28, label: 1 },
+        { x: 0.65, y: 0.62, label: 1 },
+        { x: 0.68, y: 0.49, label: 1 },
+        { x: 0.71, y: 0.35, label: 1 },
+        { x: 0.75, y: 0.58, label: 1 },
+        { x: 0.79, y: 0.42, label: 1 },
+        { x: 0.82, y: 0.67, label: 1 },
+        { x: 0.85, y: 0.52, label: 1 },
+        { x: 0.78, y: 0.25, label: 1 },
+        { x: 0.61, y: 0.79, label: 1 },
+        { x: 0.27, y: 0.41, label: 1 }, // 잡음 점
+      ],
+    },
+  ]);
+
+export const CLASSIFICATION_SCORE_DATASETS: readonly ClassificationScoreDataset[] =
+  deepFreeze([
+    {
+      id: 'imbalanced-screening',
+      title: '희귀 결함·선별 검사 (불균형: 양성 10%)',
+      description:
+        '전체 50건 중 실제 양성이 5건(10%)뿐인 불균형 가상 확률 점수입니다. 모두 음성으로 예측해도 정확도가 90%가 되는 함정을 체험할 수 있습니다.',
+      positiveLabel: '양성 (정밀검사 필요)',
+      negativeLabel: '음성 (정상)',
+      sourceType: 'synthetic',
+      sourceLabel: SYNTHETIC_SOURCE_LABEL,
+      samples: [
+        { id: 'P01', prob: 0.94, actual: 1 },
+        { id: 'P02', prob: 0.82, actual: 1 },
+        { id: 'P03', prob: 0.68, actual: 1 },
+        { id: 'P04', prob: 0.47, actual: 1 },
+        { id: 'P05', prob: 0.31, actual: 1 },
+        { id: 'N01', prob: 0.78, actual: 0 },
+        { id: 'N02', prob: 0.64, actual: 0 },
+        { id: 'N03', prob: 0.57, actual: 0 },
+        { id: 'N04', prob: 0.52, actual: 0 },
+        { id: 'N05', prob: 0.45, actual: 0 },
+        { id: 'N06', prob: 0.42, actual: 0 },
+        { id: 'N07', prob: 0.39, actual: 0 },
+        { id: 'N08', prob: 0.36, actual: 0 },
+        { id: 'N09', prob: 0.34, actual: 0 },
+        { id: 'N10', prob: 0.29, actual: 0 },
+        { id: 'N11', prob: 0.27, actual: 0 },
+        { id: 'N12', prob: 0.25, actual: 0 },
+        { id: 'N13', prob: 0.24, actual: 0 },
+        { id: 'N14', prob: 0.22, actual: 0 },
+        { id: 'N15', prob: 0.21, actual: 0 },
+        { id: 'N16', prob: 0.2, actual: 0 },
+        { id: 'N17', prob: 0.19, actual: 0 },
+        { id: 'N18', prob: 0.18, actual: 0 },
+        { id: 'N19', prob: 0.17, actual: 0 },
+        { id: 'N20', prob: 0.16, actual: 0 },
+        { id: 'N21', prob: 0.15, actual: 0 },
+        { id: 'N22', prob: 0.15, actual: 0 },
+        { id: 'N23', prob: 0.14, actual: 0 },
+        { id: 'N24', prob: 0.13, actual: 0 },
+        { id: 'N25', prob: 0.13, actual: 0 },
+        { id: 'N26', prob: 0.12, actual: 0 },
+        { id: 'N27', prob: 0.12, actual: 0 },
+        { id: 'N28', prob: 0.11, actual: 0 },
+        { id: 'N29', prob: 0.11, actual: 0 },
+        { id: 'N30', prob: 0.1, actual: 0 },
+        { id: 'N31', prob: 0.1, actual: 0 },
+        { id: 'N32', prob: 0.09, actual: 0 },
+        { id: 'N33', prob: 0.09, actual: 0 },
+        { id: 'N34', prob: 0.08, actual: 0 },
+        { id: 'N35', prob: 0.08, actual: 0 },
+        { id: 'N36', prob: 0.07, actual: 0 },
+        { id: 'N37', prob: 0.07, actual: 0 },
+        { id: 'N38', prob: 0.06, actual: 0 },
+        { id: 'N39', prob: 0.06, actual: 0 },
+        { id: 'N40', prob: 0.05, actual: 0 },
+        { id: 'N41', prob: 0.05, actual: 0 },
+        { id: 'N42', prob: 0.04, actual: 0 },
+        { id: 'N43', prob: 0.04, actual: 0 },
+        { id: 'N44', prob: 0.03, actual: 0 },
+        { id: 'N45', prob: 0.02, actual: 0 },
+      ],
+    },
+    {
+      id: 'balanced-spam',
+      title: '스팸 메일 필터 (균형: 스팸 50%)',
+      description:
+        '스팸 20건과 정상 메일 20건으로 구성된 균형 가상 확률 점수입니다. 임계값에 따른 정밀도·재현율 트레이드오프가 뚜렷하게 드러납니다.',
+      positiveLabel: '스팸 메일',
+      negativeLabel: '정상 메일',
+      sourceType: 'synthetic',
+      sourceLabel: SYNTHETIC_SOURCE_LABEL,
+      samples: [
+        { id: 'M01', prob: 0.96, actual: 1 },
+        { id: 'M02', prob: 0.93, actual: 1 },
+        { id: 'M03', prob: 0.9, actual: 1 },
+        { id: 'M04', prob: 0.87, actual: 1 },
+        { id: 'M05', prob: 0.84, actual: 1 },
+        { id: 'M06', prob: 0.81, actual: 1 },
+        { id: 'M07', prob: 0.78, actual: 1 },
+        { id: 'M08', prob: 0.74, actual: 1 },
+        { id: 'M09', prob: 0.71, actual: 1 },
+        { id: 'M10', prob: 0.67, actual: 1 },
+        { id: 'M11', prob: 0.63, actual: 1 },
+        { id: 'M12', prob: 0.59, actual: 1 },
+        { id: 'M13', prob: 0.56, actual: 1 },
+        { id: 'M14', prob: 0.52, actual: 1 },
+        { id: 'M15', prob: 0.48, actual: 1 },
+        { id: 'M16', prob: 0.44, actual: 1 },
+        { id: 'M17', prob: 0.39, actual: 1 },
+        { id: 'M18', prob: 0.35, actual: 1 },
+        { id: 'M19', prob: 0.28, actual: 1 },
+        { id: 'M20', prob: 0.21, actual: 1 },
+        { id: 'H01', prob: 0.79, actual: 0 },
+        { id: 'H02', prob: 0.68, actual: 0 },
+        { id: 'H03', prob: 0.61, actual: 0 },
+        { id: 'H04', prob: 0.54, actual: 0 },
+        { id: 'H05', prob: 0.49, actual: 0 },
+        { id: 'H06', prob: 0.45, actual: 0 },
+        { id: 'H07', prob: 0.41, actual: 0 },
+        { id: 'H08', prob: 0.37, actual: 0 },
+        { id: 'H09', prob: 0.33, actual: 0 },
+        { id: 'H10', prob: 0.3, actual: 0 },
+        { id: 'H11', prob: 0.26, actual: 0 },
+        { id: 'H12', prob: 0.23, actual: 0 },
+        { id: 'H13', prob: 0.2, actual: 0 },
+        { id: 'H14', prob: 0.17, actual: 0 },
+        { id: 'H15', prob: 0.14, actual: 0 },
+        { id: 'H16', prob: 0.12, actual: 0 },
+        { id: 'H17', prob: 0.1, actual: 0 },
+        { id: 'H18', prob: 0.08, actual: 0 },
+        { id: 'H19', prob: 0.05, actual: 0 },
+        { id: 'H20', prob: 0.03, actual: 0 },
+      ],
+    },
+  ]);
+
+export const ML_CLUSTERING_DATASETS: readonly MlClusteringDataset[] = deepFreeze([
+  {
+    id: 'three-blobs',
+    title: '3개 구형 군집 (방문 빈도 · 구매액)',
+    description:
+      '뚜렷하게 떨어진 3개 덩어리로 구성된 가상 데이터입니다. k-평균 수렴, 엘보 기법, 실루엣 계수에서 k=3이 두드러집니다.',
+    xLabel: '표준화 방문 빈도 (x₁)',
+    yLabel: '표준화 구매 금액 (x₂)',
+    sourceType: 'synthetic',
+    sourceLabel: SYNTHETIC_SOURCE_LABEL,
+    points: [
+      { id: 'B01', x: 0.16, y: 0.22 },
+      { id: 'B02', x: 0.2, y: 0.16 },
+      { id: 'B03', x: 0.24, y: 0.24 },
+      { id: 'B04', x: 0.18, y: 0.3 },
+      { id: 'B05', x: 0.26, y: 0.18 },
+      { id: 'B06', x: 0.22, y: 0.29 },
+      { id: 'B07', x: 0.14, y: 0.25 },
+      { id: 'B08', x: 0.28, y: 0.26 },
+      { id: 'B09', x: 0.19, y: 0.21 },
+      { id: 'B10', x: 0.25, y: 0.31 },
+      { id: 'B11', x: 0.47, y: 0.74 },
+      { id: 'B12', x: 0.52, y: 0.8 },
+      { id: 'B13', x: 0.56, y: 0.72 },
+      { id: 'B14', x: 0.44, y: 0.79 },
+      { id: 'B15', x: 0.5, y: 0.69 },
+      { id: 'B16', x: 0.54, y: 0.77 },
+      { id: 'B17', x: 0.48, y: 0.83 },
+      { id: 'B18', x: 0.58, y: 0.76 },
+      { id: 'B19', x: 0.45, y: 0.71 },
+      { id: 'B20', x: 0.52, y: 0.73 },
+      { id: 'B21', x: 0.76, y: 0.28 },
+      { id: 'B22', x: 0.82, y: 0.34 },
+      { id: 'B23', x: 0.86, y: 0.24 },
+      { id: 'B24', x: 0.78, y: 0.2 },
+      { id: 'B25', x: 0.84, y: 0.29 },
+      { id: 'B26', x: 0.8, y: 0.25 },
+      { id: 'B27', x: 0.74, y: 0.32 },
+      { id: 'B28', x: 0.88, y: 0.31 },
+      { id: 'B29', x: 0.83, y: 0.21 },
+      { id: 'B30', x: 0.77, y: 0.36 },
+    ],
+  },
+  {
+    id: 'two-moons',
+    title: '비선형 초승달 + 잡음점 (DBSCAN 비교)',
+    description:
+      '휘어진 두 개의 밀집 띠와 동떨어진 잡음점 2개로 이루어진 가상 데이터입니다. 거리 중심 k-평균과 밀도 기반 DBSCAN의 차이를 비교할 수 있습니다.',
+    xLabel: 'x₁',
+    yLabel: 'x₂',
+    sourceType: 'synthetic',
+    sourceLabel: SYNTHETIC_SOURCE_LABEL,
+    points: [
+      { id: 'C01', x: 0.12, y: 0.54 },
+      { id: 'C02', x: 0.15, y: 0.64 },
+      { id: 'C03', x: 0.2, y: 0.73 },
+      { id: 'C04', x: 0.26, y: 0.79 },
+      { id: 'C05', x: 0.34, y: 0.82 },
+      { id: 'C06', x: 0.42, y: 0.82 },
+      { id: 'C07', x: 0.5, y: 0.78 },
+      { id: 'C08', x: 0.56, y: 0.71 },
+      { id: 'C09', x: 0.61, y: 0.62 },
+      { id: 'C10', x: 0.18, y: 0.59 },
+      { id: 'C11', x: 0.24, y: 0.69 },
+      { id: 'C12', x: 0.32, y: 0.76 },
+      { id: 'C13', x: 0.4, y: 0.76 },
+      { id: 'C14', x: 0.48, y: 0.72 },
+      { id: 'C15', x: 0.54, y: 0.64 },
+      { id: 'C16', x: 0.39, y: 0.43 },
+      { id: 'C17', x: 0.43, y: 0.34 },
+      { id: 'C18', x: 0.49, y: 0.26 },
+      { id: 'C19', x: 0.56, y: 0.2 },
+      { id: 'C20', x: 0.64, y: 0.18 },
+      { id: 'C21', x: 0.72, y: 0.2 },
+      { id: 'C22', x: 0.79, y: 0.26 },
+      { id: 'C23', x: 0.84, y: 0.34 },
+      { id: 'C24', x: 0.88, y: 0.44 },
+      { id: 'C25', x: 0.46, y: 0.38 },
+      { id: 'C26', x: 0.52, y: 0.29 },
+      { id: 'C27', x: 0.6, y: 0.24 },
+      { id: 'C28', x: 0.68, y: 0.25 },
+      { id: 'C29', x: 0.75, y: 0.3 },
+      { id: 'C30', x: 0.81, y: 0.38 },
+      { id: 'Z01', x: 0.14, y: 0.16 }, // 잡음점
+      { id: 'Z02', x: 0.88, y: 0.86 }, // 잡음점
+    ],
+  },
+  {
+    id: 'correlated-ellipse',
+    title: '상관 타원형 분포 (2D→1D PCA용)',
+    description:
+      '두 변수가 대각선 방향으로 강하게 상관되어 제1주성분(PC1) 하나가 전체 분산의 약 93%를 설명하는 가상 데이터입니다.',
+    xLabel: '국어·독서 지표 (x₁)',
+    yLabel: '어휘·요약 지표 (x₂)',
+    sourceType: 'synthetic',
+    sourceLabel: SYNTHETIC_SOURCE_LABEL,
+    points: [
+      { id: 'E01', x: 0.14, y: 0.2 },
+      { id: 'E02', x: 0.18, y: 0.29 },
+      { id: 'E03', x: 0.21, y: 0.23 },
+      { id: 'E04', x: 0.25, y: 0.34 },
+      { id: 'E05', x: 0.28, y: 0.28 },
+      { id: 'E06', x: 0.31, y: 0.39 },
+      { id: 'E07', x: 0.34, y: 0.33 },
+      { id: 'E08', x: 0.37, y: 0.44 },
+      { id: 'E09', x: 0.4, y: 0.38 },
+      { id: 'E10', x: 0.43, y: 0.49 },
+      { id: 'E11', x: 0.46, y: 0.43 },
+      { id: 'E12', x: 0.49, y: 0.54 },
+      { id: 'E13', x: 0.52, y: 0.48 },
+      { id: 'E14', x: 0.55, y: 0.59 },
+      { id: 'E15', x: 0.58, y: 0.53 },
+      { id: 'E16', x: 0.61, y: 0.64 },
+      { id: 'E17', x: 0.64, y: 0.58 },
+      { id: 'E18', x: 0.67, y: 0.69 },
+      { id: 'E19', x: 0.7, y: 0.63 },
+      { id: 'E20', x: 0.73, y: 0.74 },
+      { id: 'E21', x: 0.76, y: 0.68 },
+      { id: 'E22', x: 0.79, y: 0.79 },
+      { id: 'E23', x: 0.82, y: 0.73 },
+      { id: 'E24', x: 0.86, y: 0.82 },
+    ],
+  },
+]);
+
+export const HIERARCHICAL_SAMPLE_DATASET: MlClusteringDataset = deepFreeze({
+  id: 'hierarchical-8pts',
+  title: '8개 지점 계층적 군집 덴드로그램 표본',
+  description:
+    'A~H 8개 지점의 2차원 좌표로, 덴드로그램 병합 순서와 컷 높이에 따른 군집 분할을 한눈에 관찰하기 좋은 가상 데이터입니다.',
+  xLabel: 'x₁',
+  yLabel: 'x₂',
+  sourceType: 'synthetic',
+  sourceLabel: SYNTHETIC_SOURCE_LABEL,
+  points: [
+    { id: 'A', x: 0.14, y: 0.22 },
+    { id: 'B', x: 0.2, y: 0.18 },
+    { id: 'C', x: 0.27, y: 0.3 },
+    { id: 'D', x: 0.48, y: 0.78 },
+    { id: 'E', x: 0.55, y: 0.84 },
+    { id: 'F', x: 0.78, y: 0.26 },
+    { id: 'G', x: 0.84, y: 0.22 },
+    { id: 'H', x: 0.82, y: 0.39 },
+  ],
+});
+
+export const BASKET_DATASETS: readonly BasketDataset[] = deepFreeze([
+  {
+    id: 'school-canteen',
+    title: '학교 매점 간식 장바구니 (12거래)',
+    description:
+      '삼각김밥·컵라면, 초코빵·바나나우유 같은 양의 연관 규칙(Lift > 1)과 함께 사지 않는 음의 연관 규칙(Lift < 1)이 함께 나타나는 가상 거래 데이터입니다.',
+    catalog: ['삼각김밥', '컵라면', '바나나우유', '초코빵', '생수', '과자'],
+    sourceType: 'synthetic',
+    sourceLabel: SYNTHETIC_SOURCE_LABEL,
+    transactions: [
+      { id: 'T01', items: ['삼각김밥', '컵라면', '생수'] },
+      { id: 'T02', items: ['삼각김밥', '컵라면'] },
+      { id: 'T03', items: ['삼각김밥', '컵라면', '과자'] },
+      { id: 'T04', items: ['삼각김밥', '컵라면', '생수'] },
+      { id: 'T05', items: ['삼각김밥', '생수'] },
+      { id: 'T06', items: ['초코빵', '바나나우유'] },
+      { id: 'T07', items: ['초코빵', '바나나우유', '과자'] },
+      { id: 'T08', items: ['초코빵', '바나나우유'] },
+      { id: 'T09', items: ['초코빵', '바나나우유', '생수'] },
+      { id: 'T10', items: ['바나나우유', '과자'] },
+      { id: 'T11', items: ['삼각김밥', '컵라면', '초코빵'] },
+      { id: 'T12', items: ['생수', '과자'] },
+    ],
+  },
+  {
+    id: 'convenience-store',
+    title: '편의점 출퇴근 · 날씨 장바구니 (10거래)',
+    description:
+      '아침 식사 조합(아메리카노·샌드위치·샐러드)과 날씨 조합(우산·핫팩)을 비교하는 가상 거래 데이터입니다.',
+    catalog: ['아메리카노', '샌드위치', '샐러드', '우산', '핫팩', '생수'],
+    sourceType: 'synthetic',
+    sourceLabel: SYNTHETIC_SOURCE_LABEL,
+    transactions: [
+      { id: 'C01', items: ['아메리카노', '샌드위치'] },
+      { id: 'C02', items: ['아메리카노', '샌드위치', '샐러드'] },
+      { id: 'C03', items: ['아메리카노', '샌드위치'] },
+      { id: 'C04', items: ['아메리카노', '샐러드', '생수'] },
+      { id: 'C05', items: ['샌드위치', '샐러드'] },
+      { id: 'C06', items: ['우산', '핫팩'] },
+      { id: 'C07', items: ['우산', '핫팩', '아메리카노'] },
+      { id: 'C08', items: ['우산', '핫팩'] },
+      { id: 'C09', items: ['아메리카노', '샌드위치', '생수'] },
+      { id: 'C10', items: ['샐러드', '생수'] },
+    ],
+  },
+]);
