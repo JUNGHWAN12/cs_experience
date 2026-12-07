@@ -15,7 +15,7 @@
 | 마일스톤 | 상태 | 포함 랩 (총 23개) | 핵심 영역 |
 | :--- | :--- | :--- | :--- |
 | **M1** | **구현 완료 (`ready`, 5개)** | `iot-physical-lab`, `sorting-lab`, `compression-lab`, `pathfinding-lab`, `data-prep-viz-lab` | 5개 과목 전 영역 균형 커버 (IoT·피지컬, 정렬 비교, 디지털 표현·압축, 지능적 탐색, 전처리·시각화·통계) |
-| **M2** | 예정 (`planned`, 6개) | `search-bigo-lab`, `crypto-lab`, `network-lab`, `programming-basics-lab`, `recursion-stack-lab`, `data-structures-lab` | 탐색·Big-O, 암호·해독, 네트워크·패킷 라우팅, 제어·자료형·객체, 호출 스택·재귀, 자료구조 |
+| **M2** | **구현 완료 (`ready`, 6개)** | `search-bigo-lab`, `crypto-lab`, `network-lab`, `programming-basics-lab`, `recursion-stack-lab`, `data-structures-lab` | 탐색·Big-O, 암호·해독, 네트워크·패킷 라우팅, 제어·자료형·객체, 호출 스택·재귀, 자료구조 |
 | **M3** | 예정 (`planned`, 6개) | `paradigm-algo-lab`, `regression-lab`, `classification-lab`, `clustering-lab`, `association-lab`, `reinforcement-lab` | 알고리즘 설계 패러다임, 회귀·경사하강법, 분류·혼동행렬, 군집·PCA, 연관 분석, 강화학습(Q-러닝) |
 | **M4** | 예정 (`planned`, 6개) | `neural-net-lab`, `knowledge-logic-lab`, `creative-art-lab`, `simulation-lab`, `ethics-security-lab`, `project-canvas-lab` | 퍼셉트론·CNN, 지식·추론·논리, 미디어 아트, 모의 실험, 데이터 편향·윤리·보안, 프로젝트 설계 캔버스 |
 
@@ -70,7 +70,7 @@ GitHub Pages 배포 워크플로(`.github/workflows/deploy.yml`)는 `main`/`mast
 
 ## 새 체험 랩 추가 가이드 (3단계 플러그인 구조)
 
-새로운 M2–M4 체험 랩을 추가할 때는 공통 셸(`LabShell`)이나 라우터를 수정하지 않고 아래 3단계를 따릅니다.
+새로운 M3–M4 체험 랩을 추가할 때는 공통 셸(`LabShell`)이나 라우터를 수정하지 않고 아래 3단계를 따릅니다.
 
 1. **랩 모듈 작성 (`src/labs/<id>/`)**
    - `engine.ts`: DOM/React에 의존하지 않는 순수 시뮬레이션·계산 로직을 작성합니다.

@@ -265,7 +265,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
   },
 
   // =========================================================================
-  // M2: 탐색·암호·네트워크·프로그래밍·재귀·자료구조 (status: 'planned')
+  // M2: 탐색·암호·네트워크·프로그래밍·재귀·자료구조 (status: 'ready')
   // =========================================================================
   {
     id: 'search-bigo-lab',
@@ -274,7 +274,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '선형·이진·해시 탐색(충돌 처리)의 단계별 비교와 O(1)부터 O(2ⁿ)까지 시간 복잡도 성장 곡선을 함께 체험합니다.',
     category: 'algorithm',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M2',
     subjectIds: ['info', 'info-science'],
     unitIds: ['1-3', '5-3'],
@@ -298,6 +298,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         missions: getMissionsForPreset('search-bigo-lab', 'bigo-growth'),
       },
     ],
+    load: () => import('./search-bigo-lab'),
   },
   {
     id: 'crypto-lab',
@@ -306,7 +307,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '시저·비즈네르·레일펜스·열전치 고전 암호와 빈도 분석 해독, 공개키(RSA) 소수 원리 및 SHA-256 눈사태 효과를 체험합니다.',
     category: 'data',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M2',
     subjectIds: ['info'],
     unitIds: ['1-2'],
@@ -330,6 +331,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         missions: getMissionsForPreset('crypto-lab', 'modern-crypto-hash'),
       },
     ],
+    load: () => import('./crypto-lab'),
   },
   {
     id: 'network-lab',
@@ -338,7 +340,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '거리·장애물·대역폭 조건에 따른 유무선 통신 지연/손실, DNS·IP/MAC 주소 체계, 패킷 분할·라우팅 및 TCP/UDP 재전송을 체험합니다.',
     category: 'system',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M2',
     subjectIds: ['info'],
     unitIds: ['1-1'],
@@ -362,6 +364,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         missions: getMissionsForPreset('network-lab', 'packet-routing'),
       },
     ],
+    load: () => import('./network-lab'),
   },
   {
     id: 'programming-basics-lab',
@@ -370,7 +373,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '순차·선택·중첩반복 실행 흐름 트레이서, IEEE-754 부동소수점 오차, 2차원 배열 순회, 클래스와 인스턴스 생성을 시각화합니다.',
     category: 'algorithm',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M2',
     subjectIds: ['info'],
     unitIds: ['1-3'],
@@ -412,6 +415,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         ),
       },
     ],
+    load: () => import('./programming-basics-lab'),
   },
   {
     id: 'recursion-stack-lab',
@@ -420,7 +424,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '함수 호출 스택 프레임의 생성·반환과 반복 대 재귀(팩토리얼·피보나치 중복 호출/메모이제이션·하노이 탑)의 실행 과정을 비교합니다.',
     category: 'algorithm',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M2',
     subjectIds: ['info-science'],
     unitIds: ['5-1'],
@@ -450,6 +454,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         ),
       },
     ],
+    load: () => import('./recursion-stack-lab'),
   },
   {
     id: 'data-structures-lab',
@@ -458,7 +463,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '스택(괄호 검사·후위표기), 큐·원형 큐의 포인터 이동, 인접 행렬과 인접 리스트 연동, 트리 순회와 최소 신장 트리를 시각화합니다.',
     category: 'algorithm',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M2',
     subjectIds: ['info-science'],
     unitIds: ['5-2'],
@@ -482,6 +487,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         missions: getMissionsForPreset('data-structures-lab', 'tree-graph'),
       },
     ],
+    load: () => import('./data-structures-lab'),
   },
 
   // =========================================================================

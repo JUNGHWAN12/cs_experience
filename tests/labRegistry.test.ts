@@ -33,12 +33,18 @@ import {
 import { deepFreeze } from '../src/lib/deepFreeze';
 import type { Concept, SubjectId } from '../src/types/curriculum';
 
-const EXPECTED_M1_READY_IDS = [
+const EXPECTED_READY_IDS = [
   'iot-physical-lab',
   'sorting-lab',
   'compression-lab',
   'pathfinding-lab',
   'data-prep-viz-lab',
+  'search-bigo-lab',
+  'crypto-lab',
+  'network-lab',
+  'programming-basics-lab',
+  'recursion-stack-lab',
+  'data-structures-lab',
 ] as const;
 
 const ALL_SUBJECT_IDS: readonly SubjectId[] = [
@@ -59,7 +65,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     window.localStorage.clear();
   });
 
-  it('registers exactly 23 unique labs: 5 M1 ready labs with lazy loaders & core missions, plus 18 planned labs', async () => {
+  it('registers exactly 23 unique labs: 11 M1+M2 ready labs with lazy loaders & core missions, plus 12 planned labs', async () => {
     expect(LAB_REGISTRY).toHaveLength(23);
 
     const uniqueIds = new Set(LAB_REGISTRY.map((lab) => lab.id));
@@ -73,9 +79,9 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     const readyLabs = getReadyLabs();
     const plannedLabs = getPlannedLabs();
 
-    expect(readyLabs).toHaveLength(5);
-    expect(plannedLabs).toHaveLength(18);
-    expect(readyLabs.map((l) => l.id)).toEqual([...EXPECTED_M1_READY_IDS]);
+    expect(readyLabs).toHaveLength(11);
+    expect(plannedLabs).toHaveLength(12);
+    expect(readyLabs.map((l) => l.id)).toEqual([...EXPECTED_READY_IDS]);
 
     for (const lab of LAB_REGISTRY) {
       expect(lab.title.length).toBeGreaterThan(0);
@@ -108,7 +114,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     }
 
     for (const readyLab of readyLabs) {
-      expect(readyLab.milestone).toBe('M1');
+      expect(['M1', 'M2']).toContain(readyLab.milestone);
       expect(typeof readyLab.load).toBe('function');
 
       const loadedModule = await readyLab.load!();
@@ -131,14 +137,15 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     }
 
     for (const plannedLab of plannedLabs) {
-      expect(['M2', 'M3', 'M4']).toContain(plannedLab.milestone);
+      expect(['M3', 'M4']).toContain(plannedLab.milestone);
       expect(plannedLab.load).toBeUndefined();
       expect(plannedLab.presets.length).toBeGreaterThanOrEqual(1);
     }
 
     // Lookup helpers & prototype safety
     expect(getLabById('sorting-lab')?.status).toBe('ready');
-    expect(getLabById('network-lab')?.status).toBe('planned');
+    expect(getLabById('network-lab')?.status).toBe('ready');
+    expect(getLabById('regression-lab')?.status).toBe('planned');
     expect(getLabById('nonexistent')).toBeUndefined();
     for (const protoKey of ['toString', 'constructor', '__proto__']) {
       expect(getLabById(protoKey)).toBeUndefined();
@@ -149,7 +156,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     // Defensive copies: mutating returned arrays must not affect registry queries
     const readyCopy = getReadyLabs();
     readyCopy.pop();
-    expect(getReadyLabs()).toHaveLength(5);
+    expect(getReadyLabs()).toHaveLength(11);
     const subjectCopy = getLabsBySubject('info');
     const originalInfoCount = subjectCopy.length;
     subjectCopy.length = 0;
@@ -216,7 +223,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     expect(frozenCyclic.fn()).toBe(42);
   });
 
-  it('covers all 5 subjects with at least 1 M1 ready lab (S3)', () => {
+  it('covers all 5 subjects with at least 1 ready lab (S3)', () => {
     for (const subjectId of ALL_SUBJECT_IDS) {
       const subjectLabs = getLabsBySubject(subjectId);
       const readyInSubject = subjectLabs.filter((lab) => lab.status === 'ready');
@@ -228,7 +235,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
   });
 
   it('separates teacher-editable missions and labeled synthetic/public datasets without prototype or mutation leaks (S5)', () => {
-    expect(Object.keys(LAB_MISSIONS).length).toBeGreaterThanOrEqual(5);
+    expect(Object.keys(LAB_MISSIONS).length).toBeGreaterThanOrEqual(11);
 
     const sortMissions = getMissionsForPreset('sorting-lab', 'basic-compare');
     expect(sortMissions.length).toBeGreaterThanOrEqual(1);
@@ -398,6 +405,9 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     expect(stats.readyDirectOrGroup + stats.plannedDirectOrGroup).toBe(
       stats.direct + stats.group,
     );
+    expect(stats.readyDirectOrGroup).toBe(161);
+    expect(stats.plannedDirectOrGroup).toBe(111);
+    expect(stats.none).toBe(115);
 
     // Prototype safety in resolveConceptLab
     const protoConcept: Concept = {
@@ -446,11 +456,11 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
 
     const directPlanned = getConceptBadgeMeta({
       matchLevel: 'direct',
-      labId: 'network-lab',
-      presetId: 'packet-routing',
+      labId: 'regression-lab',
+      presetId: 'stat-vs-ml-regression',
       labStatus: 'planned',
-      labTitle: '네트워크 & 패킷 라우팅 랩',
-      presetLabel: '패킷 분할·라우팅',
+      labTitle: '회귀 & 경사 하강법 랩',
+      presetLabel: '통계적 회귀 대 기계학습 회귀 비교',
     });
     expect(directPlanned).toEqual({
       label: '체험 추가 예정',
@@ -460,11 +470,11 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
 
     const groupPlanned = getConceptBadgeMeta({
       matchLevel: 'group',
-      labId: 'network-lab',
-      presetId: 'packet-routing',
+      labId: 'regression-lab',
+      presetId: 'stat-vs-ml-regression',
       labStatus: 'planned',
-      labTitle: '네트워크 & 패킷 라우팅 랩',
-      presetLabel: '패킷 분할·라우팅',
+      labTitle: '회귀 & 경사 하강법 랩',
+      presetLabel: '통계적 회귀 대 기계학습 회귀 비교',
     });
     expect(groupPlanned).toEqual({
       label: '체험 추가 예정',
