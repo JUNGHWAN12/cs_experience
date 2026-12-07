@@ -491,7 +491,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
   },
 
   // =========================================================================
-  // M3: 알고리즘 패러다임·회귀·분류·군집·연관·강화학습 (status: 'planned')
+  // M3: 알고리즘 패러다임·회귀·분류·군집·연관·강화학습 (status: 'ready')
   // =========================================================================
   {
     id: 'paradigm-algo-lab',
@@ -500,7 +500,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       'N-퀸 백트래킹, 거스름돈 탐욕 반례 대 동적계획법, 0/1 배낭 문제의 DP 테이블과 분기한정법 상한 가지치기를 비교합니다.',
     category: 'algorithm',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M3',
     subjectIds: ['info-science'],
     unitIds: ['5-3'],
@@ -527,6 +527,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         missions: getMissionsForPreset('paradigm-algo-lab', 'greedy-vs-dp'),
       },
     ],
+    load: () => import('./paradigm-algo-lab'),
   },
   {
     id: 'regression-lab',
@@ -535,7 +536,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '통계적 회귀(전체 데이터·R² 해석) 대 기계학습 회귀(훈련/테스트 분할·예측 오차), 다항 회귀 과적합, 경사 하강법 학습률을 실험합니다.',
     category: 'ai',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M3',
     subjectIds: ['info', 'ai-basics', 'data-science'],
     unitIds: ['1-4', '2-2', '3-3'],
@@ -565,6 +566,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         ),
       },
     ],
+    load: () => import('./regression-lab'),
   },
   {
     id: 'classification-lab',
@@ -573,7 +575,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       'k-NN·결정 트리(불순도 분할)·로지스틱 회귀의 결정 경계와 혼동 행렬(정확도·정밀도·재현율·F1) 변화를 체험합니다.',
     category: 'ai',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M3',
     subjectIds: ['info', 'ai-basics', 'data-science'],
     unitIds: ['1-4', '2-2', '3-3'],
@@ -603,6 +605,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         ),
       },
     ],
+    load: () => import('./classification-lab'),
   },
   {
     id: 'clustering-lab',
@@ -611,7 +614,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       'k-Means 단계별 중심 이동, 계층적 군집 덴드로그램, DBSCAN 밀도 기반 군집, 엘보·실루엣 계수와 2D→1D PCA를 체험합니다.',
     category: 'ai',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M3',
     subjectIds: ['info', 'ai-basics', 'data-science'],
     unitIds: ['1-4', '2-2', '3-3'],
@@ -635,6 +638,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         missions: getMissionsForPreset('clustering-lab', 'dbscan-pca'),
       },
     ],
+    load: () => import('./clustering-lab'),
   },
   {
     id: 'association-lab',
@@ -643,7 +647,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '거래 데이터를 편집하며 지지도(Support)·신뢰도(Confidence)·향상도(Lift) 계산과 Apriori 빈발 항목 집합 가지치기를 체험합니다.',
     category: 'data',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M3',
     subjectIds: ['data-science'],
     unitIds: ['3-3'],
@@ -658,6 +662,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         missions: getMissionsForPreset('association-lab', 'apriori-basket'),
       },
     ],
+    load: () => import('./association-lab'),
   },
   {
     id: 'reinforcement-lab',
@@ -666,7 +671,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '상태·행동·보상 환경에서 탐험(ε) 대 활용 비율을 조절하며 에피소드별 Q-테이블 갱신과 최적 정책 형성을 관찰합니다.',
     category: 'ai',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M3',
     subjectIds: ['ai-basics'],
     unitIds: ['2-2'],
@@ -684,6 +689,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         ),
       },
     ],
+    load: () => import('./reinforcement-lab'),
   },
 
   // =========================================================================

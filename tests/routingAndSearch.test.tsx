@@ -257,7 +257,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     window.location.hash = '';
   });
 
-  it('renders HomePage (/) with all 5 subjects, dynamic conceptCount, 11 ready labs, and zero internal milestone codes', async () => {
+  it('renders HomePage (/) with all 5 subjects, dynamic conceptCount, 17 ready labs, and zero internal milestone codes', async () => {
     renderApp(['/']);
 
     expect(document.querySelector('main#top')).toBeInTheDocument();
@@ -286,8 +286,8 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
         .length,
     ).toBeGreaterThanOrEqual(1);
 
-    // All 11 ready labs rendered
-    expect(getReadyLabs()).toHaveLength(11);
+    // All 17 ready labs rendered
+    expect(getReadyLabs()).toHaveLength(17);
     for (const lab of getReadyLabs()) {
       expect(screen.getByText(lab.title)).toBeInTheDocument();
     }
@@ -613,23 +613,23 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     ).not.toBeInTheDocument();
   });
 
-  it('renders /labs with 11 ready labs upfront and 12 planned labs inside a collapsed <details> without M1~M4 codes', async () => {
+  it('renders /labs with 17 ready labs upfront and 6 planned labs inside a collapsed <details> without M1~M4 codes', async () => {
     renderApp(['/labs']);
 
     await screen.findByRole('heading', { name: '인터랙티브 체험 랩' });
 
     const readyLabs = getReadyLabs();
     const plannedLabs = getPlannedLabs();
-    expect(readyLabs).toHaveLength(11);
-    expect(plannedLabs).toHaveLength(12);
+    expect(readyLabs).toHaveLength(17);
+    expect(plannedLabs).toHaveLength(6);
 
-    // 11 ready labs shown upfront (not inside details)
+    // 17 ready labs shown upfront (not inside details)
     for (const lab of readyLabs) {
       const heading = screen.getByText(lab.title);
       expect(heading.closest('details')).toBeNull();
     }
 
-    // 12 planned labs inside a collapsed <details>
+    // 6 planned labs inside a collapsed <details>
     const plannedSummary = screen.getByText(/앞으로 추가될 체험 랩 보기/);
     const details = plannedSummary.closest('details') as HTMLDetailsElement;
     expect(details).toBeTruthy();
@@ -674,10 +674,10 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     unmount();
 
-    // Planned lab renders PlannedLabView without M3~M4 codes
-    const plannedRender = renderApp(['/lab/regression-lab']);
+    // Planned lab renders PlannedLabView without M4 codes
+    const plannedRender = renderApp(['/lab/neural-net-lab']);
     expect(
-      await screen.findByRole('heading', { name: '회귀 & 경사 하강법 랩' }),
+      await screen.findByRole('heading', { name: '퍼셉트론·인공신경망 & 딥러닝 랩' }),
     ).toBeInTheDocument();
     expect(screen.getAllByText(/체험 추가 예정/).length).toBeGreaterThanOrEqual(
       1,

@@ -9,8 +9,14 @@ import {
   resolvePresetForLab,
 } from '../src/data/conceptLabMap';
 import {
+  BASKET_DATASETS,
+  CLASSIFICATION_SCORE_DATASETS,
   DATASETS,
+  HIERARCHICAL_SAMPLE_DATASET,
   JOIN_DATASET_PAIR,
+  ML_CLASSIFICATION_DATASETS,
+  ML_CLUSTERING_DATASETS,
+  ML_REGRESSION_DATASETS,
   SIMPSON_DATASET,
 } from '../src/content/datasets';
 import { LAB_MISSIONS, getMissionsForPreset } from '../src/content/labMissions';
@@ -45,6 +51,12 @@ const EXPECTED_READY_IDS = [
   'programming-basics-lab',
   'recursion-stack-lab',
   'data-structures-lab',
+  'paradigm-algo-lab',
+  'regression-lab',
+  'classification-lab',
+  'clustering-lab',
+  'association-lab',
+  'reinforcement-lab',
 ] as const;
 
 const ALL_SUBJECT_IDS: readonly SubjectId[] = [
@@ -65,7 +77,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     window.localStorage.clear();
   });
 
-  it('registers exactly 23 unique labs: 11 M1+M2 ready labs with lazy loaders & core missions, plus 12 planned labs', async () => {
+  it('registers exactly 23 unique labs: 17 M1+M2+M3 ready labs with lazy loaders & core missions, plus 6 planned labs', async () => {
     expect(LAB_REGISTRY).toHaveLength(23);
 
     const uniqueIds = new Set(LAB_REGISTRY.map((lab) => lab.id));
@@ -79,8 +91,8 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     const readyLabs = getReadyLabs();
     const plannedLabs = getPlannedLabs();
 
-    expect(readyLabs).toHaveLength(11);
-    expect(plannedLabs).toHaveLength(12);
+    expect(readyLabs).toHaveLength(17);
+    expect(plannedLabs).toHaveLength(6);
     expect(readyLabs.map((l) => l.id)).toEqual([...EXPECTED_READY_IDS]);
 
     for (const lab of LAB_REGISTRY) {
@@ -114,7 +126,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     }
 
     for (const readyLab of readyLabs) {
-      expect(['M1', 'M2']).toContain(readyLab.milestone);
+      expect(['M1', 'M2', 'M3']).toContain(readyLab.milestone);
       expect(typeof readyLab.load).toBe('function');
 
       const loadedModule = await readyLab.load!();
@@ -137,7 +149,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     }
 
     for (const plannedLab of plannedLabs) {
-      expect(['M3', 'M4']).toContain(plannedLab.milestone);
+      expect(['M4']).toContain(plannedLab.milestone);
       expect(plannedLab.load).toBeUndefined();
       expect(plannedLab.presets.length).toBeGreaterThanOrEqual(1);
     }
@@ -145,7 +157,8 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     // Lookup helpers & prototype safety
     expect(getLabById('sorting-lab')?.status).toBe('ready');
     expect(getLabById('network-lab')?.status).toBe('ready');
-    expect(getLabById('regression-lab')?.status).toBe('planned');
+    expect(getLabById('regression-lab')?.status).toBe('ready');
+    expect(getLabById('neural-net-lab')?.status).toBe('planned');
     expect(getLabById('nonexistent')).toBeUndefined();
     for (const protoKey of ['toString', 'constructor', '__proto__']) {
       expect(getLabById(protoKey)).toBeUndefined();
@@ -156,7 +169,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     // Defensive copies: mutating returned arrays must not affect registry queries
     const readyCopy = getReadyLabs();
     readyCopy.pop();
-    expect(getReadyLabs()).toHaveLength(11);
+    expect(getReadyLabs()).toHaveLength(17);
     const subjectCopy = getLabsBySubject('info');
     const originalInfoCount = subjectCopy.length;
     subjectCopy.length = 0;
@@ -202,6 +215,42 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     expect(Object.isFrozen(SIMPSON_DATASET.records)).toBe(true);
     expect(Object.isFrozen(SIMPSON_DATASET.records[0])).toBe(true);
 
+    // M3 ML / modeling datasets nested immutability & source metadata (S5)
+    for (const ds of ML_REGRESSION_DATASETS) {
+      expect(Object.isFrozen(ds)).toBe(true);
+      expect(Object.isFrozen(ds.points)).toBe(true);
+      expect(Object.isFrozen(ds.points[0])).toBe(true);
+      expect(['public', 'synthetic']).toContain(ds.sourceType);
+      expect(ds.sourceLabel.trim().length).toBeGreaterThan(0);
+    }
+    for (const ds of ML_CLASSIFICATION_DATASETS) {
+      expect(Object.isFrozen(ds)).toBe(true);
+      expect(Object.isFrozen(ds.points[0])).toBe(true);
+      expect(['public', 'synthetic']).toContain(ds.sourceType);
+      expect(ds.sourceLabel.trim().length).toBeGreaterThan(0);
+    }
+    for (const ds of CLASSIFICATION_SCORE_DATASETS) {
+      expect(Object.isFrozen(ds)).toBe(true);
+      expect(Object.isFrozen(ds.samples[0])).toBe(true);
+      expect(['public', 'synthetic']).toContain(ds.sourceType);
+      expect(ds.sourceLabel.trim().length).toBeGreaterThan(0);
+    }
+    for (const ds of ML_CLUSTERING_DATASETS) {
+      expect(Object.isFrozen(ds)).toBe(true);
+      expect(Object.isFrozen(ds.points[0])).toBe(true);
+      expect(['public', 'synthetic']).toContain(ds.sourceType);
+      expect(ds.sourceLabel.trim().length).toBeGreaterThan(0);
+    }
+    expect(Object.isFrozen(HIERARCHICAL_SAMPLE_DATASET)).toBe(true);
+    expect(Object.isFrozen(HIERARCHICAL_SAMPLE_DATASET.points[0])).toBe(true);
+    expect(HIERARCHICAL_SAMPLE_DATASET.sourceLabel.trim().length).toBeGreaterThan(0);
+    for (const ds of BASKET_DATASETS) {
+      expect(Object.isFrozen(ds)).toBe(true);
+      expect(Object.isFrozen(ds.transactions[0].items)).toBe(true);
+      expect(['public', 'synthetic']).toContain(ds.sourceType);
+      expect(ds.sourceLabel.trim().length).toBeGreaterThan(0);
+    }
+
     // Missions & concept mapping tables nested immutability
     expect(Object.isFrozen(LAB_MISSIONS)).toBe(true);
     expect(Object.isFrozen(LAB_MISSIONS['sorting-lab'])).toBe(true);
@@ -235,7 +284,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
   });
 
   it('separates teacher-editable missions and labeled synthetic/public datasets without prototype or mutation leaks (S5)', () => {
-    expect(Object.keys(LAB_MISSIONS).length).toBeGreaterThanOrEqual(11);
+    expect(Object.keys(LAB_MISSIONS).length).toBeGreaterThanOrEqual(17);
 
     const sortMissions = getMissionsForPreset('sorting-lab', 'basic-compare');
     expect(sortMissions.length).toBeGreaterThanOrEqual(1);
@@ -405,8 +454,8 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     expect(stats.readyDirectOrGroup + stats.plannedDirectOrGroup).toBe(
       stats.direct + stats.group,
     );
-    expect(stats.readyDirectOrGroup).toBe(161);
-    expect(stats.plannedDirectOrGroup).toBe(111);
+    expect(stats.readyDirectOrGroup).toBe(222);
+    expect(stats.plannedDirectOrGroup).toBe(50);
     expect(stats.none).toBe(115);
 
     // Prototype safety in resolveConceptLab
@@ -456,11 +505,11 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
 
     const directPlanned = getConceptBadgeMeta({
       matchLevel: 'direct',
-      labId: 'regression-lab',
-      presetId: 'stat-vs-ml-regression',
+      labId: 'neural-net-lab',
+      presetId: 'perceptron-mlp',
       labStatus: 'planned',
-      labTitle: '회귀 & 경사 하강법 랩',
-      presetLabel: '통계적 회귀 대 기계학습 회귀 비교',
+      labTitle: '퍼셉트론·인공신경망 & 딥러닝 랩',
+      presetLabel: '단층 퍼셉트론 · 다층 신경망 XOR',
     });
     expect(directPlanned).toEqual({
       label: '체험 추가 예정',
@@ -470,11 +519,11 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
 
     const groupPlanned = getConceptBadgeMeta({
       matchLevel: 'group',
-      labId: 'regression-lab',
-      presetId: 'stat-vs-ml-regression',
+      labId: 'neural-net-lab',
+      presetId: 'perceptron-mlp',
       labStatus: 'planned',
-      labTitle: '회귀 & 경사 하강법 랩',
-      presetLabel: '통계적 회귀 대 기계학습 회귀 비교',
+      labTitle: '퍼셉트론·인공신경망 & 딥러닝 랩',
+      presetLabel: '단층 퍼셉트론 · 다층 신경망 XOR',
     });
     expect(groupPlanned).toEqual({
       label: '체험 추가 예정',
