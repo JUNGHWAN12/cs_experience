@@ -12,6 +12,7 @@ import {
   BASKET_DATASETS,
   CLASSIFICATION_SCORE_DATASETS,
   DATASETS,
+  ETHICS_DEID_DATASET,
   HIERARCHICAL_SAMPLE_DATASET,
   JOIN_DATASET_PAIR,
   ML_CLASSIFICATION_DATASETS,
@@ -29,10 +30,14 @@ import {
   getReadyLabs,
 } from '../src/labs/registry';
 import {
+  PROJECT_DRAFT_STORAGE_KEY,
   STUDY_STORAGE_KEY,
+  clearProjectDraft,
   clearStudyData,
   getBookmarks,
   getCompletedMissions,
+  getProjectDraft,
+  saveProjectDraft,
   toggleBookmark,
   toggleMission,
 } from '../src/lib/studyStorage';
@@ -57,6 +62,12 @@ const EXPECTED_READY_IDS = [
   'clustering-lab',
   'association-lab',
   'reinforcement-lab',
+  'neural-net-lab',
+  'knowledge-logic-lab',
+  'creative-art-lab',
+  'simulation-lab',
+  'ethics-security-lab',
+  'project-canvas-lab',
 ] as const;
 
 const ALL_SUBJECT_IDS: readonly SubjectId[] = [
@@ -77,7 +88,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     window.localStorage.clear();
   });
 
-  it('registers exactly 23 unique labs: 17 M1+M2+M3 ready labs with lazy loaders & core missions, plus 6 planned labs', async () => {
+  it('registers exactly 23 unique labs: all 23 M1+M2+M3+M4 ready labs with lazy loaders & core missions, and 0 planned labs', async () => {
     expect(LAB_REGISTRY).toHaveLength(23);
 
     const uniqueIds = new Set(LAB_REGISTRY.map((lab) => lab.id));
@@ -91,8 +102,8 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     const readyLabs = getReadyLabs();
     const plannedLabs = getPlannedLabs();
 
-    expect(readyLabs).toHaveLength(17);
-    expect(plannedLabs).toHaveLength(6);
+    expect(readyLabs).toHaveLength(23);
+    expect(plannedLabs).toHaveLength(0);
     expect(readyLabs.map((l) => l.id)).toEqual([...EXPECTED_READY_IDS]);
 
     for (const lab of LAB_REGISTRY) {
@@ -126,7 +137,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     }
 
     for (const readyLab of readyLabs) {
-      expect(['M1', 'M2', 'M3']).toContain(readyLab.milestone);
+      expect(['M1', 'M2', 'M3', 'M4']).toContain(readyLab.milestone);
       expect(typeof readyLab.load).toBe('function');
 
       const loadedModule = await readyLab.load!();
@@ -158,7 +169,8 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     expect(getLabById('sorting-lab')?.status).toBe('ready');
     expect(getLabById('network-lab')?.status).toBe('ready');
     expect(getLabById('regression-lab')?.status).toBe('ready');
-    expect(getLabById('neural-net-lab')?.status).toBe('planned');
+    expect(getLabById('neural-net-lab')?.status).toBe('ready');
+    expect(getLabById('project-canvas-lab')?.status).toBe('ready');
     expect(getLabById('nonexistent')).toBeUndefined();
     for (const protoKey of ['toString', 'constructor', '__proto__']) {
       expect(getLabById(protoKey)).toBeUndefined();
@@ -169,7 +181,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     // Defensive copies: mutating returned arrays must not affect registry queries
     const readyCopy = getReadyLabs();
     readyCopy.pop();
-    expect(getReadyLabs()).toHaveLength(17);
+    expect(getReadyLabs()).toHaveLength(23);
     const subjectCopy = getLabsBySubject('info');
     const originalInfoCount = subjectCopy.length;
     subjectCopy.length = 0;
@@ -251,6 +263,17 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
       expect(ds.sourceLabel.trim().length).toBeGreaterThan(0);
     }
 
+    // M4 synthetic de-identification dataset immutability & S5 metadata
+    expect(Object.isFrozen(ETHICS_DEID_DATASET)).toBe(true);
+    expect(Object.isFrozen(ETHICS_DEID_DATASET.records)).toBe(true);
+    expect(Object.isFrozen(ETHICS_DEID_DATASET.records[0])).toBe(true);
+    expect(ETHICS_DEID_DATASET.sourceType).toBe('synthetic');
+    expect(ETHICS_DEID_DATASET.sourceLabel).toContain('가상');
+    expect(ETHICS_DEID_DATASET.records).toHaveLength(12);
+    expect(() => {
+      (ETHICS_DEID_DATASET.records[0] as { name: string }).name = 'MUTATED';
+    }).toThrow(TypeError);
+
     // Missions & concept mapping tables nested immutability
     expect(Object.isFrozen(LAB_MISSIONS)).toBe(true);
     expect(Object.isFrozen(LAB_MISSIONS['sorting-lab'])).toBe(true);
@@ -284,7 +307,20 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
   });
 
   it('separates teacher-editable missions and labeled synthetic/public datasets without prototype or mutation leaks (S5)', () => {
-    expect(Object.keys(LAB_MISSIONS).length).toBeGreaterThanOrEqual(17);
+    expect(Object.keys(LAB_MISSIONS)).toHaveLength(23);
+    const totalMissions = Object.values(LAB_MISSIONS).reduce(
+      (sum, presets) =>
+        sum +
+        Object.values(presets).reduce((pSum, list) => pSum + list.length, 0),
+      0,
+    );
+    expect(totalMissions).toBe(92);
+    const uniqueMissionIds = new Set(
+      Object.values(LAB_MISSIONS).flatMap((presets) =>
+        Object.values(presets).flatMap((list) => list.map((m) => m.id)),
+      ),
+    );
+    expect(uniqueMissionIds.size).toBe(92);
 
     const sortMissions = getMissionsForPreset('sorting-lab', 'basic-compare');
     expect(sortMissions.length).toBeGreaterThanOrEqual(1);
@@ -454,8 +490,8 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     expect(stats.readyDirectOrGroup + stats.plannedDirectOrGroup).toBe(
       stats.direct + stats.group,
     );
-    expect(stats.readyDirectOrGroup).toBe(222);
-    expect(stats.plannedDirectOrGroup).toBe(50);
+    expect(stats.readyDirectOrGroup).toBe(272);
+    expect(stats.plannedDirectOrGroup).toBe(0);
     expect(stats.none).toBe(115);
 
     // Prototype safety in resolveConceptLab
@@ -728,5 +764,69 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
       bookmarks: [],
       completedMissions: {},
     });
+  });
+
+  it('persists sanitized project drafts under a dedicated key, resists prototype pollution/SecurityError, and clears with clearStudyData()', () => {
+    expect(getProjectDraft('project-canvas-sdgs-ai')).toBeNull();
+    expect(saveProjectDraft('__proto__', { title: 'bad' })).toBe(false);
+    expect(saveProjectDraft('bad key with spaces', { title: 'bad' })).toBe(false);
+    expect(window.localStorage.getItem(PROJECT_DRAFT_STORAGE_KEY)).toBeNull();
+
+    // Save & read valid draft (returns defensive copy)
+    expect(
+      saveProjectDraft('project-canvas-sdgs-ai', {
+        title: '교내 잔반 줄이기 AI',
+        problem: '급식 잔반량 예측 부족',
+      }),
+    ).toBe(true);
+    const loaded = getProjectDraft('project-canvas-sdgs-ai')!;
+    expect(loaded).toEqual({
+      title: '교내 잔반 줄이기 AI',
+      problem: '급식 잔반량 예측 부족',
+    });
+    loaded.title = 'MUTATED';
+    expect(getProjectDraft('project-canvas-sdgs-ai')?.title).toBe(
+      '교내 잔반 줄이기 AI',
+    );
+
+    // Malicious JSON payload cleanup
+    window.localStorage.setItem(
+      PROJECT_DRAFT_STORAGE_KEY,
+      '{"version":1,"drafts":{"__proto__":{"polluted":"yes"},"constructor":{"x":"y"},"project-rubric-eval":{"__proto__":"no","title":"루브릭","badNum":123}}}',
+    );
+    expect(getProjectDraft('project-rubric-eval')).toEqual({ title: '루브릭' });
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    const cleanedRaw = window.localStorage.getItem(PROJECT_DRAFT_STORAGE_KEY)!;
+    expect(cleanedRaw).not.toContain('__proto__');
+    expect(cleanedRaw).not.toContain('constructor');
+
+    // clearProjectDraft removes only target draft and drops empty root key
+    clearProjectDraft('project-rubric-eval');
+    expect(window.localStorage.getItem(PROJECT_DRAFT_STORAGE_KEY)).toBeNull();
+
+    // clearStudyData wipes both cs_exp_study_v1 and cs_exp_project_drafts_v1
+    toggleBookmark('info-1-3-quick-sort');
+    saveProjectDraft('project-canvas-sdgs-ai', { title: '초안' });
+    expect(window.localStorage.getItem(STUDY_STORAGE_KEY)).not.toBeNull();
+    expect(window.localStorage.getItem(PROJECT_DRAFT_STORAGE_KEY)).not.toBeNull();
+    clearStudyData();
+    expect(window.localStorage.getItem(STUDY_STORAGE_KEY)).toBeNull();
+    expect(window.localStorage.getItem(PROJECT_DRAFT_STORAGE_KEY)).toBeNull();
+
+    // SecurityError safety on project draft helpers
+    const securityError = new DOMException('Access denied', 'SecurityError');
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw securityError;
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw securityError;
+    });
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw securityError;
+    });
+    expect(getProjectDraft('project-canvas-sdgs-ai')).toBeNull();
+    expect(saveProjectDraft('project-canvas-sdgs-ai', { title: 'x' })).toBe(false);
+    expect(() => clearProjectDraft('project-canvas-sdgs-ai')).not.toThrow();
+    expect(() => clearStudyData()).not.toThrow();
   });
 });

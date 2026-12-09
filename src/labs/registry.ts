@@ -693,7 +693,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
   },
 
   // =========================================================================
-  // M4: 신경망·지식추론·미디어아트·시뮬레이션·윤리·프로젝트 (status: 'planned')
+  // M4: 신경망·지식추론·미디어아트·시뮬레이션·윤리·프로젝트 (status: 'ready')
   // =========================================================================
   {
     id: 'neural-net-lab',
@@ -702,7 +702,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '단층 퍼셉트론의 AND/OR/XOR 한계, 은닉층을 추가한 다층 신경망 XOR 학습, 3×3 CNN 합성곱 필터 특징 추출을 체험합니다.',
     category: 'ai',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M4',
     subjectIds: ['ai-basics'],
     unitIds: ['2-2'],
@@ -726,6 +726,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         missions: getMissionsForPreset('neural-net-lab', 'cnn-filter'),
       },
     ],
+    load: () => import('./neural-net-lab'),
   },
   {
     id: 'knowledge-logic-lab',
@@ -734,7 +735,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '사실과 IF-THEN 규칙 기반 전방향/후방향 추론 그래프, 명제 논리 진리표, 사전 대화 로그 기반 튜링 테스트 판별을 체험합니다.',
     category: 'ai',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M4',
     subjectIds: ['ai-basics'],
     unitIds: ['2-1'],
@@ -761,6 +762,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         ),
       },
     ],
+    load: () => import('./knowledge-logic-lab'),
   },
   {
     id: 'creative-art-lab',
@@ -769,7 +771,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '좌표·색상·반복·난수 규칙과 포인터 입력에 실시간 반응하는 인터랙티브·제너레이티브 미디어 아트를 제작합니다.',
     category: 'simulation',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M4',
     subjectIds: ['sw-life'],
     unitIds: ['4-2'],
@@ -787,6 +789,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         ),
       },
     ],
+    load: () => import('./creative-art-lab'),
   },
   {
     id: 'simulation-lab',
@@ -795,7 +798,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '몬테카를로 π 추정, 물리 포물선 운동, 셀룰러 오토마타(생명 게임·산불 확산), SIR 감염병 에이전트 모델을 매개변수로 실험합니다.',
     category: 'simulation',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M4',
     subjectIds: ['sw-life'],
     unitIds: ['4-4'],
@@ -822,6 +825,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         missions: getMissionsForPreset('simulation-lab', 'ca-agent-sir'),
       },
     ],
+    load: () => import('./simulation-lab'),
   },
   {
     id: 'ethics-security-lab',
@@ -830,7 +834,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       '치우친 표본에 따른 분류 편향 시뮬레이션, 개인정보 비식별(가명·마스킹·범주화) 실습, AI 윤리 딜레마와 보안 위협 진단을 체험합니다.',
     category: 'culture',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M4',
     subjectIds: ['info', 'ai-basics', 'sw-life'],
     unitIds: ['1-5', '2-3', '4-3'],
@@ -857,6 +861,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         ),
       },
     ],
+    load: () => import('./ethics-security-lab'),
   },
   {
     id: 'project-canvas-lab',
@@ -865,7 +870,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     summary:
       'SDGs 연계 문제 정의, 사용자 요구 분석과 스타트업 MVP 설계, 기능·사회·윤리 관점 루브릭 자기점검 및 인쇄용 보고서를 작성합니다.',
     category: 'culture',
-    status: 'planned',
+    status: 'ready',
     milestone: 'M4',
     subjectIds: ['ai-basics', 'data-science', 'sw-life', 'info-science'],
     unitIds: ['2-4', '3-4', '4-5', '5-4'],
@@ -895,6 +900,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         ),
       },
     ],
+    load: () => import('./project-canvas-lab'),
   },
 ]);
 

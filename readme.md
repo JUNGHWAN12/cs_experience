@@ -3,8 +3,9 @@
 2022 개정 교육과정 고등학교 정보과 **5개 과목**(**정보**, **인공지능 기초**, **데이터 과학**, **소프트웨어와 생활**, **정보과학**)의 성취기준과 핵심 개념을 공식 교육과정 해설과 함께 탐색하고, 주요 원리를 브라우저에서 직접 실험할 수 있는 인터랙티브 학습 웹 애플리케이션입니다.
 
 - **교육과정 수록 규모**: 5개 과목 · 22개 단원 · 98개 성취기준 · 387개 세부 개념(명시 225 / 확장 162, 기본 334 / 심화 53)
+- **체험 랩 완성 현황**: **23/23개 체험 랩(`100% ready`) · 47개 프리셋 · 92개 탐구 미션 · 272개 체험 연계 개념(`100%`)** + 115개 읽기·탐구 자료
 - **공식 교육과정 대조**: 교육부 고시 제2022-33호 별책 10(정보, 인공지능 기초, 데이터 과학, 소프트웨어와 생활) 성취기준 80개 원문 해설 및 핵심 아이디어·내용 요소 수록 (별책 20 `정보과학` 원문은 추후 보강 예정)
-- **정적 SPA & 공용 기기 지원**: `HashRouter` 기반 GitHub Pages 정적 배포를 지원하며, 북마크·탐구 미션 완료 기록은 외부 서버 전송 없이 브라우저 `localStorage`에만 저장되고 상단/일러두기의 **내 기록 초기화** 버튼으로 즉시 비울 수 있습니다.
+- **정적 SPA & 공용 기기 지원**: `HashRouter` 기반 GitHub Pages 정적 배포를 지원하며, 북마크·탐구 미션 완료 기록(`cs_exp_study_v1`)과 프로젝트 설계 캔버스 초안(`cs_exp_project_drafts_v1`)은 외부 서버 전송 없이 브라우저 `localStorage`에만 저장되고 상단/일러두기의 **내 기록 초기화** 버튼으로 즉시 함께 비울 수 있습니다.
 
 ---
 
@@ -17,7 +18,7 @@
 | **M1** | **구현 완료 (`ready`, 5개)** | `iot-physical-lab`, `sorting-lab`, `compression-lab`, `pathfinding-lab`, `data-prep-viz-lab` | 5개 과목 전 영역 균형 커버 (IoT·피지컬, 정렬 비교, 디지털 표현·압축, 지능적 탐색, 전처리·시각화·통계) |
 | **M2** | **구현 완료 (`ready`, 6개)** | `search-bigo-lab`, `crypto-lab`, `network-lab`, `programming-basics-lab`, `recursion-stack-lab`, `data-structures-lab` | 탐색·Big-O, 암호·해독, 네트워크·패킷 라우팅, 제어·자료형·객체, 호출 스택·재귀, 자료구조 |
 | **M3** | **구현 완료 (`ready`, 6개)** | `paradigm-algo-lab`, `regression-lab`, `classification-lab`, `clustering-lab`, `association-lab`, `reinforcement-lab` | 알고리즘 설계 패러다임, 회귀·경사하강법, 분류·혼동행렬, 군집·PCA, 연관 분석, 강화학습(Q-러닝) |
-| **M4** | 예정 (`planned`, 6개) | `neural-net-lab`, `knowledge-logic-lab`, `creative-art-lab`, `simulation-lab`, `ethics-security-lab`, `project-canvas-lab` | 퍼셉트론·CNN, 지식·추론·논리, 미디어 아트, 모의 실험, 데이터 편향·윤리·보안, 프로젝트 설계 캔버스 |
+| **M4** | **구현 완료 (`ready`, 6개)** | `neural-net-lab`, `knowledge-logic-lab`, `creative-art-lab`, `simulation-lab`, `ethics-security-lab`, `project-canvas-lab` | 퍼셉트론·CNN, 지식·추론·논리, 미디어 아트, 모의 실험, 데이터 편향·윤리·보안, 프로젝트 설계 캔버스 |
 
 ---
 
@@ -63,14 +64,14 @@ GitHub Pages 배포 워크플로(`.github/workflows/deploy.yml`)는 `main`/`mast
    - `LAB_MISSIONS[labId][presetId]` 배열에서 각 프리셋의 `question`과 `hint`를 편집합니다.
    - 각 항목의 `id`는 학생 브라우저의 완료 체크 상태(`localStorage`) 키로 사용되므로 기존 미션 문구 수정 시 `id`를 유지하는 것이 좋습니다.
 3. **실습 데이터셋 수정**: `src/content/datasets.ts`
-   - `DATASETS`, 조인 테이블 쌍, 심슨의 역설 데이터셋을 편집합니다.
+   - `DATASETS`, 조인 테이블 쌍, 심슨의 역설, 기계학습·군집·장바구니 가상 데이터셋, 비식별 처리 가상 표본(`ETHICS_DEID_DATASET`)을 편집합니다.
    - 모든 데이터셋에는 반드시 `sourceType` (`'public' | 'synthetic'`)과 `sourceLabel` 출처 표기를 명시하고, 학생 개인정보가 포함되지 않은 교육용 가상 데이터 또는 출처가 분명한 공개 데이터만 사용해야 합니다.
 
 ---
 
 ## 새 체험 랩 추가 가이드 (3단계 플러그인 구조)
 
-새로운 M4 체험 랩을 추가할 때는 공통 셸(`LabShell`)이나 라우터를 수정하지 않고 아래 3단계를 따릅니다.
+24번째 이후의 신규 체험 랩을 확장할 때는 공통 셸(`LabShell`)이나 라우터를 수정하지 않고 아래 3단계를 따릅니다.
 
 1. **랩 모듈 작성 (`src/labs/<id>/`)**
    - `engine.ts`: DOM/React에 의존하지 않는 순수 시뮬레이션·계산 로직을 작성합니다.

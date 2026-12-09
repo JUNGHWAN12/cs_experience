@@ -16,6 +16,7 @@ import {
 } from 'react-router-dom';
 import App from '../src/App';
 import { LabShell } from '../src/components/LabShell';
+import { PlannedLabView } from '../src/components/PlannedLabView';
 import {
   curriculumStats,
   getConceptById,
@@ -33,6 +34,7 @@ import {
 } from '../src/lib/studyStorage';
 import type {
   LabExperimentSummary,
+  LabModuleMeta,
   LabRuntimeProps,
   StepPlaybackState,
 } from '../src/labs/types';
@@ -257,7 +259,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     window.location.hash = '';
   });
 
-  it('renders HomePage (/) with all 5 subjects, dynamic conceptCount, 17 ready labs, and zero internal milestone codes', async () => {
+  it('renders HomePage (/) with all 5 subjects, dynamic conceptCount, all 23 ready labs, and zero internal milestone codes', async () => {
     renderApp(['/']);
 
     expect(document.querySelector('main#top')).toBeInTheDocument();
@@ -286,8 +288,8 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
         .length,
     ).toBeGreaterThanOrEqual(1);
 
-    // All 17 ready labs rendered
-    expect(getReadyLabs()).toHaveLength(17);
+    // All 23 ready labs rendered
+    expect(getReadyLabs()).toHaveLength(23);
     for (const lab of getReadyLabs()) {
       expect(screen.getByText(lab.title)).toBeInTheDocument();
     }
@@ -613,38 +615,33 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     ).not.toBeInTheDocument();
   });
 
-  it('renders /labs with 17 ready labs upfront and 6 planned labs inside a collapsed <details> without M1~M4 codes', async () => {
+  it('renders /labs with all 23 ready labs upfront and omits the planned <details> section without M1~M4 codes', async () => {
     renderApp(['/labs']);
 
     await screen.findByRole('heading', { name: '인터랙티브 체험 랩' });
 
     const readyLabs = getReadyLabs();
     const plannedLabs = getPlannedLabs();
-    expect(readyLabs).toHaveLength(17);
-    expect(plannedLabs).toHaveLength(6);
+    expect(readyLabs).toHaveLength(23);
+    expect(plannedLabs).toHaveLength(0);
 
-    // 17 ready labs shown upfront (not inside details)
+    // All 23 ready labs shown upfront (not inside details)
     for (const lab of readyLabs) {
       const heading = screen.getByText(lab.title);
       expect(heading.closest('details')).toBeNull();
     }
 
-    // 6 planned labs inside a collapsed <details>
-    const plannedSummary = screen.getByText(/앞으로 추가될 체험 랩 보기/);
-    const details = plannedSummary.closest('details') as HTMLDetailsElement;
-    expect(details).toBeTruthy();
-    expect(details.open).toBe(false);
-
-    for (const lab of plannedLabs) {
-      expect(within(details).getByText(lab.title)).toBeInTheDocument();
-    }
+    // No collapsed planned <details> section when 0 planned labs remain
+    expect(
+      screen.queryByText(/앞으로 추가될 체험 랩 보기/),
+    ).not.toBeInTheDocument();
 
     // Zero internal milestone codes
     const text = document.body.textContent ?? '';
     expect(text).not.toMatch(/\bM[1-4]\b/);
   });
 
-  it('recovers cleanly on malformed /lab URL params, renders PlannedLabView for planned labs, and supports SubjectPage & 404 fallback', async () => {
+  it('recovers cleanly on malformed /lab URL params, renders activated M4 labs & synthetic PlannedLabView, hides empty planned filter, and supports SubjectPage & 404 fallback', async () => {
     // Malformed query params recover cleanly without crashing
     const { unmount } = renderApp([
       '/lab/sorting-lab?preset=bad&seed=abc&p=invalid&concept=nonexistent',
@@ -674,16 +671,69 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     unmount();
 
-    // Planned lab renders PlannedLabView without M4 codes
-    const plannedRender = renderApp(['/lab/neural-net-lab']);
+    // Activated M4 lab loads live without M1~M4 codes
+    const readyM4Render = renderApp(['/lab/neural-net-lab']);
+    await waitFor(() => {
+      expect(
+        document.querySelector('[data-lab-id="neural-net-lab"]'),
+      ).toBeInTheDocument();
+    });
+    expect(document.body.textContent ?? '').not.toMatch(/\bM[1-4]\b/);
+    readyM4Render.unmount();
+
+    // PlannedLabView remains unit-tested for future 24th+ planned labs
+    const syntheticPlannedLab: LabModuleMeta = {
+      id: 'future-quantum-lab',
+      title: '미래 확장 체험 랩',
+      shortTitle: '미래 확장 랩',
+      summary: '향후 추가될 예정 랩의 안내 화면 확장성을 검증하기 위한 합성 메타데이터입니다.',
+      category: 'ai',
+      status: 'planned',
+      milestone: 'M4',
+      subjectIds: ['ai-basics'],
+      unitIds: ['2-2'],
+      presets: [
+        {
+          id: 'preview-core',
+          label: '핵심 활동 미리보기',
+          description: '예정 활동 설명입니다.',
+          tier: 'core',
+          defaultParams: {},
+          missions: [
+            {
+              id: 'future-m1',
+              question: '예정 탐구 질문 예시입니다.',
+              hint: '예정 힌트 예시입니다.',
+            },
+          ],
+        },
+      ],
+    };
+    const plannedRender = render(
+      <MemoryRouter initialEntries={['/lab/future-quantum-lab']}>
+        <PlannedLabView
+          lab={syntheticPlannedLab}
+          preset={syntheticPlannedLab.presets[0]}
+        />
+      </MemoryRouter>,
+    );
     expect(
-      await screen.findByRole('heading', { name: '퍼셉트론·인공신경망 & 딥러닝 랩' }),
+      screen.getByRole('heading', { name: '미래 확장 체험 랩' }),
     ).toBeInTheDocument();
     expect(screen.getAllByText(/체험 추가 예정/).length).toBeGreaterThanOrEqual(
       1,
     );
     expect(document.body.textContent ?? '').not.toMatch(/\bM[1-4]\b/);
     plannedRender.unmount();
+
+    // CurriculumPage hides empty 'planned' experience option when 0 planned labs exist
+    const currRender = renderApp(['/curriculum']);
+    const expSelect = (await screen.findByLabelText(
+      '체험 상태',
+    )) as HTMLSelectElement;
+    const optionValues = Array.from(expSelect.options).map((o) => o.value);
+    expect(optionValues).toEqual(['all', 'ready', 'reading']);
+    currRender.unmount();
 
     // Subject page renders nature, goals, units
     const subjectRender = renderApp(['/subject/info']);
