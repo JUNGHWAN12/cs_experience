@@ -747,7 +747,7 @@ export default function SearchComparePreset({
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="inline-block h-3.5 w-3.5 rounded-[3px] border border-dashed border-[#595959] bg-[#f4f4f4] opacity-55"
+            className="inline-block h-3.5 w-3.5 rounded-[3px] border border-dashed border-[#595959] bg-[#f4f4f4]"
           />
           <span>제외된 구간 (이진 탐색)</span>
         </span>
@@ -891,10 +891,10 @@ export default function SearchComparePreset({
               toneClass = 'border-[#1a4be0] bg-[#1a4be0] text-[#ffffff]';
             } else if (isOutOfBounds) {
               toneClass =
-                'border-[var(--p-line)] bg-[#f4f4f4] text-[#595959] opacity-40';
+                'border-dashed border-[#595959] bg-[#f4f4f4] text-[#595959]';
             } else if (isNewlyEliminated) {
               toneClass =
-                'border-dashed border-[#595959] bg-[#f4f4f4] text-[#595959] opacity-65 line-through';
+                'border-dashed border-[#595959] bg-[#f4f4f4] text-[#595959] line-through';
             } else if (isChecked) {
               toneClass = 'border-[#1a4be0] bg-[#e9edf7] text-[#111111]';
             }
@@ -906,7 +906,7 @@ export default function SearchComparePreset({
                 aria-pressed={isTargetTile}
                 aria-label={`이진 탐색 인덱스 ${idx}, 값 ${value}${
                   markerText ? `, 포인터 ${markerText}` : ''
-                }${isOutOfBounds ? ', 제외됨' : ''}`}
+                }${isOutOfBounds ? ', 제외됨' : isNewlyEliminated ? ', 이번 단계에서 제외됨' : ''}`}
                 onClick={() => handleSelectTile(idx)}
                 className={[
                   'inline-flex min-h-[44px] min-w-[48px] flex-col items-center justify-center rounded-[var(--r-sm)] border px-1.5 py-1 transition-colors',

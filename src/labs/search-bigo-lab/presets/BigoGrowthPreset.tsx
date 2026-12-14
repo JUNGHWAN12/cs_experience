@@ -1026,13 +1026,18 @@ export default function BigoGrowthPreset({
                   ? id === 'O(log n)' || id === 'O(2^n)'
                     ? 'border-[#1a4be0] bg-[#e9edf7]'
                     : 'border-[var(--p-line)] bg-[var(--p-bg)]'
-                  : 'border-dashed border-[var(--p-line)] bg-[var(--p-surface)] opacity-60',
+                  : 'border-dashed border-[var(--p-muted)] bg-[var(--p-surface)]',
               ].join(' ')}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[15px] font-semibold text-[#111111]">
                   {meta.notation}
                 </span>
+                {!visible && (
+                  <span className="rounded bg-white px-2 py-0.5 text-[13px] text-[var(--p-muted)]">
+                    곡선 숨김
+                  </span>
+                )}
                 <span className="text-[13px] text-[#595959]">
                   {meta.koreanName}
                 </span>
