@@ -6,7 +6,7 @@ import {
   getUnitById,
   resolveConceptId,
 } from '../data/curriculum';
-import { getUnitMeta } from '../data/curriculumMeta';
+import { getCurriculumKind, getUnitMeta } from '../data/curriculumMeta';
 import { loadSubjectCommentary } from '../data/pdfCommentary';
 import { getLabsByUnit } from '../labs/registry';
 import { getBookmarks, toggleBookmark } from '../lib/studyStorage';
@@ -21,6 +21,8 @@ export function UnitPage() {
   const unit = unitId ? getUnitById(unitId) : undefined;
   const subject = unit ? getSubjectById(unit.subjectId) : undefined;
   const unitMeta = unit ? getUnitMeta(unit.id) : undefined;
+  const isVocational = getCurriculumKind(unitMeta) === 'vocational';
+  const overviewItems = isVocational ? unitMeta?.learningElements : unitMeta?.coreIdeas;
 
   const rawFocus = searchParams.get('focus');
   const focusedConceptId = rawFocus ? resolveConceptId(rawFocus) : null;
@@ -28,13 +30,11 @@ export function UnitPage() {
   const [bookmarks, setBookmarks] = useState<string[]>(() => getBookmarks());
   const [commentary, setCommentary] = useState<{
     unitId: string;
-    data: UnitOfficialCommentary;
+    data: UnitOfficialCommentary | null;
   } | null>(null);
-  const [loadingCommentary, setLoadingCommentary] = useState(false);
-  const activeCommentary =
-    commentary && unit && commentary.unitId === unit.id
-      ? commentary.data
-      : null;
+  const currentLoad = commentary?.unitId === unit?.id ? commentary : null;
+  const loadingCommentary = unitMeta?.hasOfficialPdf && !currentLoad;
+  const activeCommentary = currentLoad?.data;
 
   useEffect(() => {
     const sync = () => {
@@ -45,32 +45,26 @@ export function UnitPage() {
   }, []);
 
   useEffect(() => {
+    setCommentary(null);
     if (!unit || !subject || !unitMeta?.hasOfficialPdf) {
-      setCommentary(null);
-      setLoadingCommentary(false);
       return;
     }
 
     let cancelled = false;
-    setCommentary(null);
-    setLoadingCommentary(true);
 
     loadSubjectCommentary(subject.id)
       .then((commentaryMap) => {
         if (cancelled) {
           return;
         }
-        setCommentary(
-          Object.hasOwn(commentaryMap, unit.id)
-            ? { unitId: unit.id, data: commentaryMap[unit.id] }
-            : null,
-        );
-        setLoadingCommentary(false);
+        setCommentary({
+          unitId: unit.id,
+          data: Object.hasOwn(commentaryMap, unit.id) ? commentaryMap[unit.id] : null,
+        });
       })
       .catch(() => {
         if (!cancelled) {
-          setCommentary(null);
-          setLoadingCommentary(false);
+          setCommentary({ unitId: unit.id, data: null });
         }
       });
 
@@ -190,7 +184,7 @@ export function UnitPage() {
         </h1>
       </header>
 
-      {/* Official PDF Metadata: Core Ideas & Content Elements OR Pending Notice */}
+      {/* Official curriculum metadata */}
       {unitMeta && unitMeta.hasOfficialPdf ? (
         <section
           aria-labelledby="official-meta-heading"
@@ -201,7 +195,7 @@ export function UnitPage() {
               id="official-meta-heading"
               className="text-xl font-medium text-[var(--p-ink)]"
             >
-              핵심 아이디어 및 내용 요소
+              {isVocational ? '학습 요소' : '핵심 아이디어 및 내용 요소'}
             </h2>
             <span className="text-[13px] text-[var(--p-muted)]">
               출처: {unitMeta.sourceCitation}
@@ -209,55 +203,59 @@ export function UnitPage() {
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-[15px] font-medium text-[var(--p-ink)]">
-              핵심 아이디어
-            </h3>
+            {!isVocational && (
+              <h3 className="text-[15px] font-medium text-[var(--p-ink)]">
+                핵심 아이디어
+              </h3>
+            )}
             <ul className="space-y-2 text-base leading-relaxed text-[var(--p-ink)]">
-              {unitMeta.coreIdeas.map((idea, idx) => (
+              {overviewItems?.map((item, idx) => (
                 <li
                   key={idx}
                   className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] px-4 py-3"
                 >
-                  {idea}
+                  {item}
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 pt-1 md:grid-cols-3">
-            <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4">
-              <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
-                지식·이해
-              </h3>
-              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
-                {unitMeta.contentElements.knowledge.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
+          {!isVocational && (
+            <div className="grid grid-cols-1 gap-4 pt-1 md:grid-cols-3">
+              <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4">
+                <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
+                  지식·이해
+                </h3>
+                <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
+                  {unitMeta.contentElements.knowledge.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+              </div>
 
-            <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4">
-              <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
-                과정·기능
-              </h3>
-              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
-                {unitMeta.contentElements.process.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
+              <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4">
+                <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
+                  과정·기능
+                </h3>
+                <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
+                  {unitMeta.contentElements.process.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+              </div>
 
-            <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4">
-              <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
-                가치·태도
-              </h3>
-              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
-                {unitMeta.contentElements.attitude.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
+              <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4">
+                <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
+                  가치·태도
+                </h3>
+                <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
+                  {unitMeta.contentElements.attitude.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
+          )}
         </section>
       ) : unitMeta ? (
         <section
@@ -298,7 +296,7 @@ export function UnitPage() {
               aria-live="polite"
               className="text-[13px] text-[var(--p-muted)]"
             >
-              공식 성취기준 해설 불러오는 중…
+              {isVocational ? '교육과정 원문 불러오는 중…' : '공식 성취기준 해설 불러오는 중…'}
             </span>
           )}
         </div>
@@ -306,6 +304,7 @@ export function UnitPage() {
         <ol className="space-y-3">
           {unit.standards.map((standard) => {
             const officialExplanation =
+              !isVocational &&
               activeCommentary?.hasOfficialPdf &&
               Object.hasOwn(activeCommentary.standards, standard.code)
                 ? activeCommentary.standards[standard.code]
@@ -348,6 +347,20 @@ export function UnitPage() {
             );
           })}
         </ol>
+
+        {isVocational && currentLoad && !activeCommentary && (
+          <p role="alert" className="text-base text-[var(--p-muted)]">
+            교육과정 원문 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+          </p>
+        )}
+
+        {isVocational && activeCommentary?.hasOfficialPdf && (
+          <p className="text-base text-[var(--p-muted)]">
+            {activeCommentary.considerations.length > 0
+              ? '이 과목 원문에는 성취기준 해설이 없습니다.'
+              : '이 과목 원문에는 이 단원의 성취기준 해설과 적용 시 고려 사항이 없습니다.'}
+          </p>
+        )}
 
         {activeCommentary?.hasOfficialPdf &&
           activeCommentary.considerations.length > 0 && (

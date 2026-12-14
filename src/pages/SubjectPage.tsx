@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
-import { getSubjectById } from '../data/curriculum';
-import { SUBJECT_META, getUnitMeta } from '../data/curriculumMeta';
+import { curriculumStats, getSubjectById } from '../data/curriculum';
+import { SUBJECT_META, getCurriculumKind, getUnitMeta } from '../data/curriculumMeta';
 import { getLabsBySubject, getLabsByUnit } from '../labs/registry';
 
 export function SubjectPage() {
@@ -15,7 +15,7 @@ export function SubjectPage() {
           요청한 과목을 찾을 수 없습니다.
         </h1>
         <p className="text-base text-[var(--p-muted)]">
-          주소를 다시 확인하거나 홈에서 5개 정보과 과목을 선택해 주세요.
+          주소를 다시 확인하거나 홈에서 {curriculumStats.subjectCount}개 과목 중 하나를 선택해 주세요.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
@@ -121,6 +121,10 @@ export function SubjectPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {subject.units.map((unit) => {
             const unitMeta = getUnitMeta(unit.id);
+            const isVocational = getCurriculumKind(unitMeta) === 'vocational';
+            const summary = isVocational
+              ? unitMeta?.learningElements?.join(' · ')
+              : unitMeta?.coreIdeas[0];
             const readyInUnit = getLabsByUnit(unit.id).filter(
               (l) => l.status === 'ready',
             ).length;
@@ -144,18 +148,20 @@ export function SubjectPage() {
                     {unit.title}
                   </h3>
 
-                  {unitMeta?.coreIdeas[0] && (
+                  {summary && (
                     <p className="mt-2 line-clamp-2 text-base leading-relaxed text-[var(--p-muted)]">
-                      {unitMeta.coreIdeas[0]}
+                      {summary}
                     </p>
                   )}
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-[var(--p-line)] pt-3 text-[14px]">
                   <span className="tabular-nums text-[13px] text-[var(--p-muted)]">
-                    {readyInUnit > 0
-                      ? `바로 체험 랩 ${readyInUnit}개 연결`
-                      : '개념 백과 · 공식 해설'}
+                    {isVocational
+                      ? '개념 백과 · 학습 요소'
+                      : readyInUnit > 0
+                        ? `바로 체험 랩 ${readyInUnit}개 연결`
+                        : '개념 백과 · 공식 해설'}
                   </span>
                   <span className="inline-flex items-center gap-1 font-medium text-[var(--p-accent)]">
                     <span>단원 탐구</span>
