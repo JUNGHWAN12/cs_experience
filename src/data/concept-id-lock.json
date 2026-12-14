@@ -1828,6 +1828,10 @@
     "sys-6-4-neteuwokeu-myeongryeongeoui-ye": {
       "unitId": "6-4",
       "title": "네트워크 명령어의 예"
+    },
+    "sys-6-4-editeo-sayong": {
+      "unitId": "6-4",
+      "title": "에디터 사용"
     }
   },
   "aliases": {}
