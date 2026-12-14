@@ -148,6 +148,67 @@ it('외부 명령과 스크립트를 실행하지 않고 오류를 텍스트로 
   expect(open).not.toHaveBeenCalled();
 });
 
+it('관리 작업을 종료하면 입력을 막고 초기화하면 새 세션을 연다', async () => {
+  const writes = vi.spyOn(Storage.prototype, 'setItem');
+  const props = runtime('admin-tasks');
+  const { rerender } = render(<LinuxTerminalLab {...props} presentationMode />);
+  const log = await screen.findByRole('log');
+  expect(command()).toHaveFocus();
+  submit('apt install tree');
+  expect(log).toHaveTextContent('권한이 없습니다');
+  submit('sudo apt install vim');
+  expect(log).toHaveTextContent('실습에서는 sudo 비밀번호를 묻지 않습니다');
+  submit('sudo apt install tree');
+  submit('which tree');
+  expect(log).toHaveTextContent('/usr/bin/tree');
+  submit('tar -cvf x.tar photos');
+  expect(screen.getByRole('button', { name: 'x.tar' })).toBeInTheDocument();
+  expect(props.onParamsChange).toHaveBeenLastCalledWith({ scenarioId: 'admin-tasks' }, 73);
+  expect(props.onSummaryChange).toHaveBeenLastCalledWith({
+    labTitle: '가상 리눅스 터미널 랩', presetLabel: '압축·검색·설치와 시스템 종료', seed: 73,
+    params: [{ label: '시나리오', value: 'admin-tasks' }], metrics: [], reproduceUrl: '',
+  });
+  expect(props.onPlaybackChange).toHaveBeenCalledWith(null);
+  submit('shutdown -h now');
+  expect(command()).toBeEnabled();
+  submit('sudo shutdown -h now');
+  expect(command()).toBeDisabled();
+  expect(screen.getByRole('button', { name: '실행' })).toBeDisabled();
+  expect(screen.getByRole('status')).toHaveTextContent('시스템이 종료되었습니다. 초기화하면 다시 시작합니다.');
+  expect(screen.queryByRole('group', { name: '사용 가능한 명령' })).toBeNull();
+  expect(screen.queryByLabelText('실습용 비밀번호')).toBeNull();
+  fireEvent.keyDown(command(), { key: 'ArrowUp' });
+  expect(command()).toHaveValue('');
+  rerender(<LinuxTerminalLab {...props} resetSignal={1} />);
+  expect(command()).toBeEnabled();
+  expect(screen.getByRole('log')).toBeEmptyDOMElement();
+  expect(screen.queryByText('x.tar')).toBeNull();
+  fireEvent.keyDown(command(), { key: 'ArrowUp' });
+  expect(command()).toHaveValue('');
+  submit('which tree');
+  expect(screen.getByRole('log')).not.toHaveTextContent('/usr/bin/tree');
+  expect(JSON.stringify([props.onParamsChange.mock.calls, props.onSummaryChange.mock.calls]))
+    .not.toMatch(/sudo|apt install|tree|tar -cvf|x\.tar|photos|private-|shutdown|installed|history/);
+  expect(writes).not.toHaveBeenCalled();
+});
+
+it('초기 매개변수로 관리 작업을 열고 재부팅한 뒤 재로그인해 묶음 파일을 확인한다', async () => {
+  render(<LinuxTerminalLab {...runtime('admin-tasks')} presetId="" />);
+  const log = await screen.findByRole('log');
+  submit('tar -cvf photos.tar photos');
+  submit('sudo reboot');
+  expect(log).toHaveTextContent('시스템을 다시 시작했습니다');
+  const username = screen.getByLabelText('사용자 이름');
+  expect(username).toHaveFocus();
+  fireEvent.change(username, { target: { value: 'student' } });
+  submit('lab123', screen.getByLabelText('실습용 비밀번호') as HTMLInputElement);
+  expect(command()).toHaveFocus();
+  submit('clear');
+  submit('tar -tvf photos.tar');
+  expect(log).toHaveTextContent('photos/a.png');
+  expect(log).not.toHaveTextContent('lab123');
+});
+
 function LocationProbe() {
   return <output data-testid="query">{useLocation().search}</output>;
 }
@@ -160,6 +221,32 @@ function workspace(path: string) {
     </MemoryRouter>,
   );
 }
+
+it('관리 작업의 URL과 인쇄 활동지에 명령과 파일 상태를 남기지 않는다', async () => {
+  const writes = vi.spyOn(Storage.prototype, 'setItem');
+  const params = { scenarioId: 'admin-tasks' };
+  const incoming = encodeUrlParams({ ...params, power: 'off', installed: ['tree'], history: ['external-history'] });
+  const { container, unmount } = workspace('/lab/linux-terminal-lab?p=' + incoming + '&preset=admin-tasks&seed=73');
+  await screen.findByRole('log');
+  const query = () => new URLSearchParams(screen.getByTestId('query').textContent!);
+  await waitFor(() => expect(decodeUrlParams(query().get('p'))).toEqual(params));
+  submit('sudo apt install tree');
+  submit('tar -cvf x.tar photos');
+  submit('sudo poweroff');
+  expect(command()).toBeDisabled();
+  expect(Object.fromEntries(query())).toEqual({ preset: params.scenarioId, seed: '73', p: encodeUrlParams(params) });
+  const sheet = container.querySelector<HTMLElement>('.print-sheet')!;
+  expect(screen.getByRole('log').closest('.no-print')).toBeTruthy();
+  expect(sheet.textContent).not.toMatch(/sudo apt install tree|x\.tar|poweroff|external-history|\/usr\/bin/);
+  const url = new URL(within(sheet).getByText(/#\/lab\/linux-terminal-lab/).textContent!);
+  expect(Object.fromEntries(new URLSearchParams(url.hash.split('?')[1]))).toEqual(Object.fromEntries(query()));
+  unmount();
+  workspace(url.hash.slice(1));
+  expect(await screen.findByLabelText('명령어 입력')).toBeEnabled();
+  expect(screen.getByRole('log')).toBeEmptyDOMElement();
+  expect(screen.queryByText('x.tar')).toBeNull();
+  expect(writes).not.toHaveBeenCalled();
+});
 
 it('실제 공유 URL과 인쇄 활동지에는 시나리오와 시드만 전달하고 다시 열면 초기 상태다', async () => {
   const writes = vi.spyOn(Storage.prototype, 'setItem');

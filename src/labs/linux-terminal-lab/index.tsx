@@ -5,13 +5,16 @@ import { scenarioLabels } from './scenarios';
 
 const TerminalPreset = lazy(() => import('./presets/TerminalPreset'));
 
+function isScenario(id: unknown): id is ScenarioId {
+  return typeof id === 'string' && Object.hasOwn(scenarioLabels, id);
+}
+
 export default function LinuxTerminalLab({
   presetId, initialParams, seed, resetSignal, presentationMode,
   onParamsChange, onPlaybackChange, onSummaryChange,
 }: LabRuntimeProps) {
-  const selected = presetId === 'users-permissions' || presetId === 'file-basics'
-    ? presetId : initialParams?.scenarioId;
-  const scenarioId: ScenarioId = selected === 'users-permissions' ? selected : 'file-basics';
+  const selected = isScenario(presetId) ? presetId : initialParams?.scenarioId;
+  const scenarioId = isScenario(selected) ? selected : 'file-basics';
 
   // Keep the shell boundary independent of the session, including during lazy loading.
   useEffect(() => {

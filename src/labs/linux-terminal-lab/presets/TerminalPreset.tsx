@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { FileText, Folder, Terminal } from 'lucide-react';
+import { FileText, Folder, Power, Terminal } from 'lucide-react';
 import {
-  commandsFor, createScenario, login, permissionBits, previewTree, prompt, runCommand, setPassword,
+  commandsFor, createScenario, login, permissionBits, POWER_OFF_MESSAGE, previewTree, prompt, runCommand, setPassword,
   type ScenarioId, type TerminalState,
 } from '../engine';
 import { STUDENT_PASSWORD } from '../scenarios';
@@ -83,15 +83,20 @@ export default function TerminalPreset({ scenarioId, presentationMode }: Termina
   const history = useRef<string[]>([]);
   const cursor = useRef(0);
   const pending = state.pendingPassword;
-  const ready = state.loggedIn && !pending;
+  const poweredOff = state.power === 'off';
+  const commandMode = state.loggedIn && !pending;
+  const ready = commandMode && !poweredOff;
+  const showFiles = state.loggedIn && !poweredOff;
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [lines]);
 
   useEffect(() => {
+    if (poweredOff) return;
     if (state.loggedIn) input.current?.focus({ preventScroll: true });
-  }, [state.loggedIn, pending]);
+    else if (scenarioId === 'admin-tasks') username.current?.focus();
+  }, [state.loggedIn, pending, poweredOff, scenarioId]);
 
   function recall(event: KeyboardEvent<HTMLInputElement>) {
     if (!ready || event.nativeEvent.isComposing) return;
@@ -104,6 +109,7 @@ export default function TerminalPreset({ scenarioId, presentationMode }: Termina
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (poweredOff) return;
     const field = input.current!;
     const value = field.value;
     field.value = '';
@@ -135,7 +141,7 @@ export default function TerminalPreset({ scenarioId, presentationMode }: Termina
       setLines([]);
       return;
     }
-    const output = result.error ? ['오류 · ' + result.error] : result.output;
+    const output = result.error ? [...result.output, '오류 · ' + result.error] : result.output;
     setLines(previous => [...previous, `${prompt(state)} ${display}`, ...output]);
   }
 
@@ -173,7 +179,7 @@ export default function TerminalPreset({ scenarioId, presentationMode }: Termina
         </div>
       )}
 
-      <div className={state.loggedIn ? 'grid items-start gap-4 @min-[36rem]:grid-cols-[minmax(0,3fr)_minmax(13rem,2fr)]' : ''}>
+      <div className={showFiles ? 'grid items-start gap-4 @min-[36rem]:grid-cols-[minmax(0,3fr)_minmax(13rem,2fr)]' : ''}>
         <div className="min-w-0 space-y-3">
           {!state.loggedIn && (
             <p className="rounded-[var(--r-sm)] bg-[var(--p-surface)] p-3">
@@ -190,6 +196,12 @@ export default function TerminalPreset({ scenarioId, presentationMode }: Termina
           >
             {lines.map((line, index) => <div key={index}>{line}</div>)}
           </div>
+          {poweredOff && (
+            <p role="status" className="flex items-center gap-2 rounded-[var(--r-sm)] bg-[var(--p-surface)] p-3 font-semibold">
+              <Power size={20} className="shrink-0" aria-hidden="true" />
+              {POWER_OFF_MESSAGE}
+            </p>
+          )}
           <form onSubmit={submit} autoComplete="off" className="space-y-2">
             {!state.loggedIn && (
               <label className="block">
@@ -203,20 +215,21 @@ export default function TerminalPreset({ scenarioId, presentationMode }: Termina
             )}
             <div className="flex items-end gap-2">
               <label className="min-w-0 flex-1">
-                {ready ? '명령어 입력' : pending ? '새 비밀번호' : '실습용 비밀번호'}
+                {commandMode ? '명령어 입력' : pending ? '새 비밀번호' : '실습용 비밀번호'}
                 <input
-                  key={ready ? 'command' : 'password'}
+                  key={commandMode ? 'command' : 'password'}
                   ref={input}
                   className={inputStyle}
-                  type={ready ? 'text' : 'password'}
-                  autoComplete={ready ? 'off' : 'new-password'}
+                  disabled={poweredOff}
+                  type={commandMode ? 'text' : 'password'}
+                  autoComplete={commandMode ? 'off' : 'new-password'}
                   autoCapitalize="none"
                   spellCheck={false}
                   onKeyDown={recall}
                 />
               </label>
-              <button type="submit" className={actionStyle}>
-                {ready ? '실행' : pending ? '설정' : '로그인'}
+              <button type="submit" disabled={poweredOff} className={`${actionStyle} disabled:bg-[var(--p-muted)]`}>
+                {commandMode ? '실행' : pending ? '설정' : '로그인'}
               </button>
             </div>
           </form>
@@ -224,7 +237,7 @@ export default function TerminalPreset({ scenarioId, presentationMode }: Termina
             <p className="text-[var(--p-muted)]">Enter로 실행하고 ↑와 ↓로 이전 명령을 찾으세요. 사용법은 help로 확인할 수 있습니다.</p>
           )}
         </div>
-        {state.loggedIn && <DirectoryPanel state={state} />}
+        {showFiles && <DirectoryPanel state={state} />}
       </div>
     </section>
   );
