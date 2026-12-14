@@ -1,3 +1,4 @@
+import { curriculumCitations, SUBJECT_CITATIONS } from './citations';
 import { curriculum } from './curriculum';
 import type {
   CurriculumKind,
@@ -10,25 +11,14 @@ export function getCurriculumKind(meta: { kind?: CurriculumKind } | undefined): 
   return meta?.kind ?? 'general';
 }
 
-const OFFICIAL_CITATION = '교육부 고시 제2022-33호 별책 10';
-export const SUBJECT_CITATIONS: Record<SubjectId, string> = {
-  info: OFFICIAL_CITATION,
-  'ai-basics': OFFICIAL_CITATION,
-  'data-science': OFFICIAL_CITATION,
-  'sw-life': OFFICIAL_CITATION,
-  'info-science': '교육부 고시 제2022-33호 별책 20 (과학 계열 선택 과목 교육과정)',
-  'computer-systems': '교육부 고시 제2022-33호 전문 교과 교육과정(별책 23~39) 중 정보·통신 교과',
-};
+export { SUBJECT_CITATIONS };
 
-export const curriculumSources = Array.from(
-  new Set(curriculum.subjects.map((subject) => SUBJECT_CITATIONS[subject.id])),
-  (citation) => ({
-    citation,
-    subjects: curriculum.subjects
-      .filter((subject) => SUBJECT_CITATIONS[subject.id] === citation)
-      .map((subject) => subject.name),
-  }),
-);
+export const curriculumSources = curriculumCitations.map((citation) => ({
+  citation,
+  subjects: curriculum.subjects
+    .filter((subject) => SUBJECT_CITATIONS[subject.id] === citation)
+    .map((subject) => subject.name),
+}));
 
 export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
   info: {

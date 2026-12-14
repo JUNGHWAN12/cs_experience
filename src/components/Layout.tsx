@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
-import { curriculumStats } from '../data/curriculum';
-import { curriculumSources } from '../data/curriculumMeta';
+import { curriculumCitations } from '../data/citations';
+import curriculumStats from '../data/generated/curriculum-stats.json';
 
 export const STUDY_DATA_EVENT = 'cs-exp-study-data-changed';
 
@@ -174,7 +174,7 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
               </p>
               <p>
                 {curriculumStats.subjectCount}개 과목 교육과정 출처 ·{' '}
-                {curriculumSources.map(({ citation }) => citation).join(' · ')}
+                {curriculumCitations.join(' · ')}
               </p>
               <p>
                 북마크와 탐구 체크 기록은 서버가 아닌 현재 브라우저에만 저장됩니다. 공용 크롬북 사용 후에는 기록을 초기화해 주세요.
