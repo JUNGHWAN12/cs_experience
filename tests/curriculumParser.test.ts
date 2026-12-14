@@ -648,7 +648,7 @@ describe('curriculum parser, ID lock, official PDF metadata & standard verificat
   });
 
   it('links identical cross-unit concepts via getRelatedConcepts and excludes name-only collisions (E5)', () => {
-    expect(RELATED_CONCEPT_GROUPS).toHaveLength(13);
+    expect(RELATED_CONCEPT_GROUPS).toHaveLength(23);
 
     // Every conceptId inside RELATED_CONCEPT_GROUPS must exist in curriculum.json
     for (const group of RELATED_CONCEPT_GROUPS) {

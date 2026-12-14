@@ -106,8 +106,8 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     category: 'data',
     status: 'ready',
     milestone: 'M1',
-    subjectIds: ['info'],
-    unitIds: ['1-2'],
+    subjectIds: ['info', 'computer-systems'],
+    unitIds: ['1-2', '6-1'],
     presets: [
       {
         id: 'lossless-rle-huffman',
@@ -342,8 +342,8 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     category: 'system',
     status: 'ready',
     milestone: 'M2',
-    subjectIds: ['info'],
-    unitIds: ['1-1'],
+    subjectIds: ['info', 'computer-systems'],
+    unitIds: ['1-1', '6-2'],
     presets: [
       {
         id: 'wired-wireless',
@@ -375,8 +375,8 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     category: 'algorithm',
     status: 'ready',
     milestone: 'M2',
-    subjectIds: ['info'],
-    unitIds: ['1-3'],
+    subjectIds: ['info', 'computer-systems'],
+    unitIds: ['1-3', '6-1'],
     presets: [
       {
         id: 'control-flow-tracer',
