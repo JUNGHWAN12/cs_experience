@@ -74,7 +74,7 @@ export function GuidePage() {
                   </span>
                 </dt>
                 <dd className="mt-1 leading-relaxed text-[var(--p-muted)]">
-                  2022 개정 교육과정 원문의 성취기준, 내용 요소, 공식 성취기준 해설에 직접 제시된 개념입니다.
+                  2022 개정 교육과정 원문의 성취기준, 내용 요소, 학습 요소(전문교과), 공식 성취기준 해설에 직접 제시된 개념입니다.
                 </dd>
               </div>
 
@@ -190,6 +190,7 @@ export function GuidePage() {
             </span>
             <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
               진로 설계, 저작권, 디지털 윤리, 프로젝트 성찰 등 읽기·토의 중심 개념입니다.
+              현재 컴퓨터 시스템 일반의 운영 체제와 리눅스 개념도 읽기 자료로 제공합니다.
             </p>
           </div>
         </div>

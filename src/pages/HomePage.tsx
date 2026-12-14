@@ -43,7 +43,7 @@ export function HomePage() {
           <span className="tabular-nums font-medium text-[var(--p-ink)]">
             {curriculumStats.conceptCount}개 세부 개념
           </span>
-          을 교육부 공식 성취기준 해설과 함께 살펴보고, 핵심 원리를 브라우저에서 직접 실험할 수 있습니다.
+          을 교육과정 원문과 함께 살펴보고, 핵심 원리를 브라우저에서 직접 실험할 수 있습니다.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -118,7 +118,7 @@ export function HomePage() {
               과목별 교육과정 탐색
             </h2>
             <p className="mt-1 text-base text-[var(--p-muted)]">
-              과목 번호와 영역별 성취기준을 따라 개념과 공식 해설을 확인하세요.
+              과목별로 단원을 골라 성취기준과 관련 개념을 확인하세요.
             </p>
           </div>
           <Link
@@ -186,7 +186,7 @@ export function HomePage() {
               지금 바로 체험할 수 있는 랩
             </h2>
             <p className="mt-1 text-base text-[var(--p-muted)]">
-              5개 과목 핵심 주제를 브라우저에서 직접 조작하고 탐구 미션을 수행해 보세요.
+              {curriculumStats.subjectCount}개 과목의 핵심 원리를 브라우저에서 실험하고 탐구 미션을 수행해 보세요.
             </p>
           </div>
           <Link

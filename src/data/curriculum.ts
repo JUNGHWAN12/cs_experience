@@ -114,11 +114,17 @@ export function getRelatedConcepts(conceptId: string): Concept[] {
   return results;
 }
 
+export function compactStandardCode(code: string): string {
+  return code.replace(/\s+/g, '');
+}
+
 export function searchConcepts(
   query: string,
   filters?: ConceptSearchFilters,
 ): Concept[] {
   const normalizedQuery = query.trim().toLowerCase();
+  const codeQuery = compactStandardCode(normalizedQuery);
+  const standardCode = filters?.standardCode && compactStandardCode(filters.standardCode);
 
   return allConceptsList.filter((concept) => {
     if (
@@ -150,8 +156,8 @@ export function searchConcepts(
       return false;
     }
     if (
-      filters?.standardCode &&
-      !concept.standardRefs.some((ref) => ref.code === filters.standardCode)
+      standardCode &&
+      !concept.standardRefs.some((ref) => compactStandardCode(ref.code) === standardCode)
     ) {
       return false;
     }
@@ -174,6 +180,8 @@ export function searchConcepts(
       .join(' ')
       .toLowerCase();
 
-    return haystack.includes(normalizedQuery);
+    return haystack.includes(normalizedQuery) || concept.standardRefs.some(
+      (ref) => compactStandardCode(ref.code).toLowerCase().includes(codeQuery),
+    );
   });
 }
