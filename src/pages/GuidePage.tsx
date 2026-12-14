@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import { curriculumStats } from '../data/curriculum';
 import { getMappingStats } from '../data/conceptLabMap';
-import { getReadyLabs } from '../labs/registry';
+import { getPlannedLabs, getReadyLabs } from '../labs/registry';
 import { clearStudyData, getBookmarks } from '../lib/studyStorage';
 import { STUDY_DATA_EVENT, notifyStudyDataChanged } from '../components/Layout';
 
@@ -15,6 +15,7 @@ export function GuidePage() {
 
   const mappingStats = getMappingStats();
   const readyLabsCount = getReadyLabs().length;
+  const hasPlannedLabs = getPlannedLabs().length > 0;
 
   useEffect(() => {
     const sync = () => {
@@ -153,7 +154,9 @@ export function GuidePage() {
           을 실습할 수 있습니다.
         </p>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div
+          className={`grid grid-cols-1 gap-3 ${hasPlannedLabs ? 'sm:grid-cols-2' : 'md:grid-cols-3'}`}
+        >
           <div className="rounded-[var(--r-md)] border border-[var(--p-line)] p-4">
             <span className="inline-flex rounded-[6px] bg-[var(--p-action)] px-2.5 py-1 text-[13px] font-medium text-[var(--p-action-ink)]">
               맞춤 체험
@@ -170,14 +173,16 @@ export function GuidePage() {
               같은 성취기준 묶음에 속한 관련 체험 랩으로 연결됩니다.
             </p>
           </div>
-          <div className="rounded-[var(--r-md)] border border-[var(--p-line)] p-4">
-            <span className="inline-flex rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2.5 py-1 text-[13px] text-[var(--p-muted)]">
-              체험 추가 예정
-            </span>
-            <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
-              향후 공개될 체험 랩과 연결 예정이며, 예정된 탐구 주제를 미리 확인할 수 있습니다.
-            </p>
-          </div>
+          {hasPlannedLabs && (
+            <div className="rounded-[var(--r-md)] border border-[var(--p-line)] p-4">
+              <span className="inline-flex rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2.5 py-1 text-[13px] text-[var(--p-muted)]">
+                체험 추가 예정
+              </span>
+              <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
+                향후 공개될 체험 랩과 연결 예정이며, 예정된 탐구 주제를 미리 확인할 수 있습니다.
+              </p>
+            </div>
+          )}
           <div className="rounded-[var(--r-md)] border border-[var(--p-line)] p-4">
             <span className="inline-flex rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2.5 py-1 text-[13px] text-[var(--p-muted)]">
               읽기·탐구 자료
