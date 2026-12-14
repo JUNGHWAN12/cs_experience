@@ -1,3 +1,4 @@
+import { curriculum } from './curriculum';
 import type {
   SubjectId,
   SubjectMeta,
@@ -5,10 +6,24 @@ import type {
 } from '../types/curriculum';
 
 const OFFICIAL_CITATION = '교육부 고시 제2022-33호 별책 10';
-const INFO_SCIENCE_CITATION =
-  '2022 개정 교육과정 정보과학 (별책 20 원문 PDF 추후 보강 예정)';
-const INFO_SCIENCE_PDF_NOTICE =
-  '정보과학 과목은 교육부 고시 제2022-33호 별책 20 원문 PDF가 아직 수록되지 않아, 추후 원문 대조 후 핵심 아이디어·내용 요소·공식 성취기준 해설을 보강할 예정입니다.';
+export const SUBJECT_CITATIONS: Record<SubjectId, string> = {
+  info: OFFICIAL_CITATION,
+  'ai-basics': OFFICIAL_CITATION,
+  'data-science': OFFICIAL_CITATION,
+  'sw-life': OFFICIAL_CITATION,
+  'info-science': '교육부 고시 제2022-33호 별책 20 (과학 계열 선택 과목 교육과정)',
+  'computer-systems': '교육부 고시 제2022-33호 전문 교과 교육과정(별책 23~39) 중 정보·통신 교과',
+};
+
+export const curriculumSources = Array.from(
+  new Set(curriculum.subjects.map((subject) => SUBJECT_CITATIONS[subject.id])),
+  (citation) => ({
+    citation,
+    subjects: curriculum.subjects
+      .filter((subject) => SUBJECT_CITATIONS[subject.id] === citation)
+      .map((subject) => subject.name),
+  }),
+);
 
 export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
   info: {
@@ -23,7 +38,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
       '디지털 기술로 인한 사회의 발전과 변화를 이해하고, 정보 보호와 정보보안의 중요성을 인식하여 실천하는 태도와 능력을 기른다.',
     ],
     hasOfficialPdf: true,
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['info'],
   },
   'ai-basics': {
     subjectId: 'ai-basics',
@@ -36,7 +51,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
       '인공지능이 다양한 분야와 융합하여 새로운 가치를 창출할 수 있다는 점을 인식하고, 인류가 직면해 있는 문제를 인공지능을 활용하여 해결할 수 있는 능력과 태도를 기른다.',
     ],
     hasOfficialPdf: true,
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['ai-basics'],
   },
   'data-science': {
     subjectId: 'data-science',
@@ -49,7 +64,7 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
       '데이터 과학을 기반으로 한 문제 해결이 합리적 의사 결정에 효과적임을 인식하고, 데이터 과학의 방법으로 문제를 해결하는 능력과 태도를 기른다.',
     ],
     hasOfficialPdf: true,
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['data-science'],
   },
   'sw-life': {
     subjectId: 'sw-life',
@@ -63,27 +78,27 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
       '소프트웨어 스타트업 사례를 탐색하고, 창의적인 아이디어를 바탕으로 사회에 기여할 수 있는 소프트웨어를 개발하는 프로젝트를 수행하는 능력과 태도를 기른다.',
     ],
     hasOfficialPdf: true,
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['sw-life'],
   },
   'info-science': {
     subjectId: 'info-science',
     natureSummary:
-      '과학 계열 진로 선택 과목으로, 함수와 재귀 프로그래밍, 스택·큐·트리·그래프 등의 데이터 구조, 상태 공간 탐색·분할정복·동적계획법·빅오 복잡도 등 알고리즘 설계 원리를 탐구하고 협력적 소프트웨어 프로젝트를 수행하는 과목입니다. (교육부 고시 제2022-33호 별책 20 원문 PDF는 추후 보강 예정입니다.)',
+      '‘정보과학’은 컴퓨터과학과 소프트웨어 공학에 대한 깊이 있는 학문적 이해를 바탕으로 디지털 사회의 복잡한 문제를 이해하고, 미래 사회에 발생 가능한 문제를 해결하는 데 도움이 되는 문제 분석, 구조화, 해결을 위한 알고리즘 설계가 프로그래밍을 통해 구체화되는 과정을 경험할 수 있게 한다. 소프트웨어에 대한 깊이 있는 학습을 기반으로 대학의 소프트웨어 관련 다양한 전공과 연계되는 기초 지식을 습득하고, 컴퓨팅의 기본 개념과 원리, 컴퓨팅 시스템 등을 활용한 심도 있는 문제 해결 역량을 함양한다. 이를 통해 실세계 및 타 학문 분야의 문제를 융합적이고 창의적으로 해결할 수 있는 역량을 갖춘 디지털 민주시민으로 성장하게 된다.',
     goals: [
-      '함수와 재귀 구조를 이해하고 반복 구조와 비교·분석하여 프로그램을 작성한다.',
-      '스택·큐·트리·그래프 등 핵심 데이터 구조를 구현하고 문제 해결에 효율적으로 활용한다.',
-      '상태 공간 탐색, 가지치기, 분할정복, 동적계획법과 빅오 복잡도 분석을 통해 효율적인 알고리즘을 설계한다.',
-      '오픈소스와 라이브러리를 활용하여 실생활 및 다양한 학문 분야의 문제를 해결하는 협력적 프로젝트를 수행한다.',
+      '문제를 해결하기 위한 프로그래밍 과정을 통해 정확하고 효율적으로 작동하는 소프트웨어를 개발할 수 있는 능력을 기른다.',
+      '데이터의 처리를 위해 선행되어야 할 데이터의 구조에 대해 파악하고 효율적인 문제 해결을 위한 데이터 구조화의 가치를 파악하는 태도를 기른다.',
+      '실생활 및 다양한 학문 분야의 문제를 해결하는 과정을 통해 알고리즘 설계 및 구현 능력을 기른다.',
+      '컴퓨터과학의 기본 개념과 원리에 기반하여 타 학문 분야의 문제를 해결하기 위한 융합적 설계, 새로운 방법론 활용 등의 능력을 기른다.',
     ],
-    hasOfficialPdf: false,
-    sourceCitation: INFO_SCIENCE_CITATION,
+    hasOfficialPdf: true,
+    sourceCitation: SUBJECT_CITATIONS['info-science'],
   },
   'computer-systems': {
     subjectId: 'computer-systems',
     natureSummary: '',
     goals: [],
     hasOfficialPdf: false,
-    sourceCitation: '',
+    sourceCitation: SUBJECT_CITATIONS['computer-systems'],
   },
 };
 
@@ -107,7 +122,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '사물인터넷 시스템으로 인한 사회 변화에 대처하는 능동적 태도',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['info'],
   },
   '1-2': {
     unitId: '1-2',
@@ -130,7 +145,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '빅데이터 분석의 가치에 대한 사회적, 윤리적 측면의 성찰',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['info'],
   },
   '1-3': {
     unitId: '1-3',
@@ -164,7 +179,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '디지털 사회의 민주시민으로서 협력적 문제 해결력의 중요성을 인식하는 자세',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['info'],
   },
   '1-4': {
     unitId: '1-4',
@@ -184,7 +199,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '사회문제를 해결하기 위해 기계학습을 적극적으로 활용하는 자세',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['info'],
   },
   '1-5': {
     unitId: '1-5',
@@ -204,7 +219,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '올바른 정보 보호 및 보안 의식',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['info'],
   },
 
   // 2. 인공지능 기초
@@ -227,7 +242,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '인공지능을 활용하여 실생활 및 다양한 학문 분야의 문제를 해결하는 자세',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['ai-basics'],
   },
   '2-2': {
     unitId: '2-2',
@@ -249,7 +264,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '학습을 통한 인공지능의 효과성과 효율성 인식',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['ai-basics'],
   },
   '2-3': {
     unitId: '2-3',
@@ -271,7 +286,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '인공지능의 다양한 측면에 대한 비판적 자세와 윤리적 태도',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['ai-basics'],
   },
   '2-4': {
     unitId: '2-4',
@@ -293,7 +308,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '프로젝트를 수행하는 과정에서 윤리 문제 등 사회적 영향 인식',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['ai-basics'],
   },
 
   // 3. 데이터 과학
@@ -317,7 +332,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '데이터 과학을 통한 진로설계 참여',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['data-science'],
   },
   '3-2': {
     unitId: '3-2',
@@ -339,7 +354,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '데이터의 불확실성과 오류 가능성 인식',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['data-science'],
   },
   '3-3': {
     unitId: '3-3',
@@ -360,7 +375,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '적절한 분석 방법을 선택하여 적용하는 자세',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['data-science'],
   },
   '3-4': {
     unitId: '3-4',
@@ -383,7 +398,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '일반화 및 공유 과정에서 윤리 문제 등 사회적 영향 인식',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['data-science'],
   },
 
   // 4. 소프트웨어와 생활
@@ -406,7 +421,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '실생활 및 다양한 학문 분야의 문제 해결에 소프트웨어를 적용하는 자세',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['sw-life'],
   },
   '4-2': {
     unitId: '4-2',
@@ -427,7 +442,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '다양한 분야에서 활용된 소프트웨어의 가치 성찰',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['sw-life'],
   },
   '4-3': {
     unitId: '4-3',
@@ -448,7 +463,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '데이터 분석 결과를 윤리적으로 활용하는 태도',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['sw-life'],
   },
   '4-4': {
     unitId: '4-4',
@@ -469,7 +484,7 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '소프트웨어를 활용한 현실 세계 모델링에 적극적으로 도전하는 태도',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['sw-life'],
   },
   '4-5': {
     unitId: '4-5',
@@ -492,41 +507,111 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
         '개발한 소프트웨어의 가치에 대한 성찰',
       ],
     },
-    sourceCitation: OFFICIAL_CITATION,
+    sourceCitation: SUBJECT_CITATIONS['sw-life'],
   },
 
-  // 5. 정보과학 (별책 20 PDF 추후 보강 예정)
+  // 5. 정보과학
   '5-1': {
     unitId: '5-1',
-    hasOfficialPdf: false,
-    coreIdeas: [],
-    contentElements: { knowledge: [], process: [], attitude: [] },
-    sourceCitation: INFO_SCIENCE_CITATION,
-    pdfNotice: INFO_SCIENCE_PDF_NOTICE,
+    hasOfficialPdf: true,
+    coreIdeas: [
+      '프로그래밍을 통한 자동화는 다양한 학문 분야의 문제를 해결하는 데 도움을 준다.',
+      '효율적인 프로그래밍을 가능하게 하는 함수는 프로그램의 간결화, 재사용성 측면에서 활용된다.',
+      '프로그램 개발은 협력이 필요하며, 공유하는 문화를 통해 더 좋은 프로그램이 개발된다.',
+    ],
+    contentElements: {
+      knowledge: [
+        '함수 정의와 호출',
+        '재귀관계와 재귀함수',
+      ],
+      process: [
+        '매개변수를 활용한 함수 프로그램 작성하기',
+        '문제 해결을 위한 재귀관계 파악 및 재귀함수 구현하기',
+      ],
+      attitude: [
+        '재귀구조의 가치를 이해하고 적극적으로 활용하는 자세',
+        '문제 해결에 새로운 아이디어를 적용하는 자세',
+      ],
+    },
+    sourceCitation: SUBJECT_CITATIONS['info-science'],
   },
   '5-2': {
     unitId: '5-2',
-    hasOfficialPdf: false,
-    coreIdeas: [],
-    contentElements: { knowledge: [], process: [], attitude: [] },
-    sourceCitation: INFO_SCIENCE_CITATION,
-    pdfNotice: INFO_SCIENCE_PDF_NOTICE,
+    hasOfficialPdf: true,
+    coreIdeas: [
+      '문제에 따라 해결에 적합한 데이터 구조를 선택하는 것이 중요하다.',
+      '데이터들의 관계를 파악하고, 특성에 맞도록 구조화하는 것은 문제를 효율적으로 해결하는 데 도움을 준다.',
+    ],
+    contentElements: {
+      knowledge: [
+        '스택과 큐',
+        '트리와 그래프',
+      ],
+      process: [
+        '순차적인 데이터 구조를 이용하여 스택, 큐 구현하기',
+        '스택, 큐를 활용하여 해결할 수 있는 문제 탐색하기',
+        '인접행렬과 인접리스트로 트리, 그래프 구현하기',
+        '트리, 그래프를 활용하여 해결할 수 있는 문제 탐색하기',
+      ],
+      attitude: [
+        '데이터 구조화를 통해 문제를 해결하는 태도',
+        '효율적 문제 해결을 위한 데이터 구조화의 중요성 인식',
+      ],
+    },
+    sourceCitation: SUBJECT_CITATIONS['info-science'],
   },
   '5-3': {
     unitId: '5-3',
-    hasOfficialPdf: false,
-    coreIdeas: [],
-    contentElements: { knowledge: [], process: [], attitude: [] },
-    sourceCitation: INFO_SCIENCE_CITATION,
-    pdfNotice: INFO_SCIENCE_PDF_NOTICE,
+    hasOfficialPdf: true,
+    coreIdeas: [
+      '자동화를 고려해 설계된 알고리즘은 컴퓨터가 이해할 수 있는 언어로 구현되어 문제 해결에 도움을 준다.',
+      '문제를 효율적으로 해결하기 위해서는 적합한 알고리즘 설계 전략을 선택하는 것이 중요하다.',
+      '알고리즘 효율을 개선하기 위해 알고리즘의 성능을 정량적으로 분석한다.',
+    ],
+    contentElements: {
+      knowledge: [
+        '탐색기반 알고리즘',
+        '관계기반 알고리즘',
+        '알고리즘 복잡도',
+      ],
+      process: [
+        '문제 상태 공간을 탐색하고, 알고리즘 설계하기',
+        '문제를 분해하고, 모델링하기',
+        '빅오 표기법으로 알고리즘 성능 비교하기',
+      ],
+      attitude: [
+        '문제 해결 상황에 적절한 알고리즘을 적용하는 유연한 태도',
+        '정량적인 분석을 통해 알고리즘의 성능을 객관적으로 평가하는 자세',
+      ],
+    },
+    sourceCitation: SUBJECT_CITATIONS['info-science'],
   },
   '5-4': {
     unitId: '5-4',
-    hasOfficialPdf: false,
-    coreIdeas: [],
-    contentElements: { knowledge: [], process: [], attitude: [] },
-    sourceCitation: INFO_SCIENCE_CITATION,
-    pdfNotice: INFO_SCIENCE_PDF_NOTICE,
+    hasOfficialPdf: true,
+    coreIdeas: [
+      '정보과학 프로젝트를 수행하는 것은 다양한 학문 분야의 문제를 컴퓨팅 관점에서 해결하는 데 필요하다.',
+      '프로젝트를 수행할 때, 오픈소스의 활용, 수행된 프로젝트의 공유, 다양한 사람들과의 협업 등은 더 좋은 사회를 만드는 데 도움을 준다.',
+    ],
+    contentElements: {
+      knowledge: [
+        '문제 발견',
+        '프로젝트 설계',
+        '오픈소스와 공유',
+        '테스트와 디버깅',
+      ],
+      process: [
+        '다양한 학문 분야에서 컴퓨터과학의 원리를 바탕으로 해결 가능한 문제 탐색하기',
+        '문제를 분석하고, 문제 해결을 위한 프로젝트 설계하기',
+        '공유된 오픈소스를 활용하여 문제를 해결하는 프로그램 작성하기',
+        '프로젝트 산출물을 평가하고 공유하기',
+      ],
+      attitude: [
+        '협력적으로 문제를 해결하고 공유하는 태도',
+        '프로젝트를 수행하는 과정에서 윤리 문제 등 사회적 영향 인식',
+      ],
+    },
+    sourceCitation: SUBJECT_CITATIONS['info-science'],
   },
 };
 

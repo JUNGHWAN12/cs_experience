@@ -14,28 +14,29 @@ import {
   resolveConceptId,
   searchConcepts,
 } from '../src/data/curriculum';
-import { SUBJECT_META, UNIT_META, getUnitMeta } from '../src/data/curriculumMeta';
+import { SUBJECT_CITATIONS, SUBJECT_META, UNIT_META, getUnitMeta } from '../src/data/curriculumMeta';
 import { loadSubjectCommentary } from '../src/data/pdfCommentary';
 import { RELATED_CONCEPT_GROUPS } from '../src/data/relatedConcepts';
 import type { ConceptIdLock, SubjectId } from '../src/types/curriculum';
 
 const lockData = rawLockData as ConceptIdLock;
 
-const OFFICIAL_CITATION = '교육부 고시 제2022-33호 별책 10';
 const PDF_SUBJECT_IDS: readonly SubjectId[] = [
   'info',
   'ai-basics',
   'data-science',
   'sw-life',
+  'info-science',
 ];
 
 /**
- * Verbatim 80 official achievement standards transcribed from
+ * Official achievement standards transcribed from the curriculum PDFs.
  * docs/정보과 교육과정.pdf (교육부 고시 제2022-33호 별책 10):
  * - 정보 (23)
  * - 인공지능 기초 (19)
  * - 데이터 과학 (19)
  * - 소프트웨어와 생활 (19)
+ * docs/정보과학 교육과정.pdf (18)
  */
 const OFFICIAL_PDF_STANDARDS: Record<string, string> = {
   // 1. 정보 (23)
@@ -205,13 +206,51 @@ const OFFICIAL_PDF_STANDARDS: Record<string, string> = {
     '스타트업 프로젝트에 적합한 소프트웨어를 협력적으로 설계하고 구현한다.',
   '12소생05-04':
     '개발한 소프트웨어의 가치를 사회적, 기능적, 윤리적 관점에서 평가한다.',
+
+  // 5. 정보과학 (18)
+  '12정과01-01':
+    '함수 정의와 호출의 원리를 이해하고, 매개변수를 활용한 함수 프로그램을 작성한다.',
+  '12정과01-02':
+    '주어진 문제에서 적용할 수 있는 재귀관계를 파악하고, 재귀구조를 활용하여 프로그램을 작성한다.',
+  '12정과01-03':
+    '반복구조와 재귀구조를 활용하여 문제를 해결하고, 두 방식의 차이를 비교‧분석한다.',
+  '12정과02-01':
+    '스택과 큐의 원리를 이해하고, 순차적인 데이터 구조를 이용하여 스택과 큐를 구현한다.',
+  '12정과02-02':
+    '스택, 큐를 활용하여 문제를 효율적으로 해결하는 프로그램을 작성한다.',
+  '12정과02-03':
+    '인접행렬과 인접리스트를 활용하여 트리와 그래프를 구현한다.',
+  '12정과02-04':
+    '트리, 그래프를 활용하여 문제를 효율적으로 해결하는 프로그램을 작성한다.',
+  '12정과03-01':
+    '문제를 분석하여 상태 공간으로 구조화하고, 상태 공간을 모두 탐색하여 문제를 해결하는 알고리즘을 설계한다.',
+  '12정과03-02':
+    '문제의 상태 공간 일부를 배제하는 알고리즘을 설계하고, 기존의 탐색기반 알고리즘과 비교‧분석한다.',
+  '12정과03-03':
+    '전체 문제를 부분 문제로 분해하고, 전체 문제와 부분 문제의 관계를 발견한다.',
+  '12정과03-04':
+    '부분 문제를 해결한 결과를 이용하여 전체 문제를 해결하는 알고리즘을 설계한다.',
+  '12정과03-05':
+    '부분 문제가 중복으로 적용되지 않는 알고리즘을 설계하고 기존의 관계기반 알고리즘과 비교‧분석한다.',
+  '12정과03-06':
+    '알고리즘의 복잡도를 빅오 표기법으로 표현하고 다른 알고리즘과 비교한다.',
+  '12정과04-01':
+    '다양한 학문 분야에서 컴퓨터과학의 기본 개념과 원리를 바탕으로 해결할 수 있는 실생활의 문제를 발견한다.',
+  '12정과04-02':
+    '발견한 문제를 분석하고, 문제를 해결하기 위한 프로젝트 수행 과정을 설계한다.',
+  '12정과04-03':
+    '다양한 오픈소스 및 라이브러리를 활용하여 협력적으로 문제를 해결하기 위한 프로그램을 작성한다.',
+  '12정과04-04':
+    '완성도 높은 프로그램을 구현하기 위하여 테스트와 디버깅 과정을 통해 검증한다.',
+  '12정과04-05':
+    '프로젝트의 산출물을 기능적, 윤리적 관점에서 평가하고 결과를 공유한다.',
 };
 
 function normalizeStandardText(text: string): string {
-  return text.replace(/[·⋅]/g, '·').replace(/\s+/g, ' ').trim();
+  return text.replace(/[·⋅‧･]/g, '·').replace(/\s+/g, ' ').trim();
 }
 
-describe('curriculum parser, ID lock, official PDF metadata & 80-standard verification', () => {
+describe('curriculum parser, ID lock, official PDF metadata & standard verification', () => {
   it('enforces 5 subjects / 22 units / 98 standards invariants and dynamic curriculumStats (E3)', () => {
     expect(curriculum.subjects).toHaveLength(5);
 
@@ -453,20 +492,17 @@ describe('curriculum parser, ID lock, official PDF metadata & 80-standard verifi
     expect(() => parseCurriculumMarkdown(unknownStdMd, lockData)).toThrow();
   });
 
-  it('verifies all 18 official PDF units metadata, commentary keys, 80 verbatim PDF standards, and info-science notice (S7)', async () => {
-    expect(Object.keys(OFFICIAL_PDF_STANDARDS)).toHaveLength(80);
+  it('verifies 22 general units, commentary keys and 98 verbatim PDF standards (S7)', async () => {
+    expect(Object.keys(OFFICIAL_PDF_STANDARDS)).toHaveLength(98);
 
-    // Verify SUBJECT_META for all 5 subjects
     for (const subjectId of PDF_SUBJECT_IDS) {
       const meta = SUBJECT_META[subjectId];
       expect(meta.hasOfficialPdf).toBe(true);
-      expect(meta.sourceCitation).toBe(OFFICIAL_CITATION);
+      expect(meta.sourceCitation).toBe(SUBJECT_CITATIONS[subjectId]);
       expect(meta.natureSummary.length).toBeGreaterThan(20);
       expect(meta.goals.length).toBeGreaterThanOrEqual(4);
     }
-    expect(SUBJECT_META['info-science'].hasOfficialPdf).toBe(false);
 
-    // Collect all 80 parsed standards for the 4 PDF subjects and compare against official PDF verbatim text
     const parsedPdfStandards: Record<string, string> = {};
     const validStandardCodes = new Set(
       curriculum.subjects.flatMap((s) =>
@@ -487,7 +523,7 @@ describe('curriculum parser, ID lock, official PDF metadata & 80-standard verifi
         expect(unitMeta).toBeDefined();
         expect(UNIT_META[unit.id]).toEqual(unitMeta);
         expect(unitMeta!.hasOfficialPdf).toBe(true);
-        expect(unitMeta!.sourceCitation).toBe(OFFICIAL_CITATION);
+        expect(unitMeta!.sourceCitation).toBe(SUBJECT_CITATIONS[subjectId]);
         expect(unitMeta!.coreIdeas.length).toBeGreaterThan(0);
         expect(unitMeta!.contentElements.knowledge.length).toBeGreaterThan(0);
         expect(unitMeta!.contentElements.process.length).toBeGreaterThan(0);
@@ -498,7 +534,7 @@ describe('curriculum parser, ID lock, official PDF metadata & 80-standard verifi
         expect(commentary).toBeDefined();
         expect(commentary.unitId).toBe(unit.id);
         expect(commentary.hasOfficialPdf).toBe(true);
-        expect(commentary.sourceCitation).toBe(OFFICIAL_CITATION);
+        expect(commentary.sourceCitation).toBe(SUBJECT_CITATIONS[subjectId]);
         expect(commentary.considerations.length).toBeGreaterThan(0);
 
         const commentaryCodes = Object.keys(commentary.standards);
@@ -510,15 +546,14 @@ describe('curriculum parser, ID lock, official PDF metadata & 80-standard verifi
           expect(commentary.standards[code].length).toBeGreaterThan(10);
         }
 
-        // Record standards for 80-standard cross-check
         for (const st of unit.standards) {
           parsedPdfStandards[st.code] = st.text;
         }
       }
     }
 
-    expect(verifiedPdfUnitCount).toBe(18);
-    expect(Object.keys(parsedPdfStandards)).toHaveLength(80);
+    expect(verifiedPdfUnitCount).toBe(22);
+    expect(Object.keys(parsedPdfStandards)).toHaveLength(98);
 
     for (const [code, officialText] of Object.entries(OFFICIAL_PDF_STANDARDS)) {
       const parsedText = parsedPdfStandards[code];
@@ -528,23 +563,16 @@ describe('curriculum parser, ID lock, official PDF metadata & 80-standard verifi
         `Mismatch on standard ${code}`,
       ).toBe(normalizeStandardText(officialText));
     }
+  });
 
-    // Verify 5th subject (info-science) has hasOfficialPdf: false and notice
-    const csSubject = getSubjectById('info-science')!;
-    const csCommentary = await loadSubjectCommentary('info-science');
-    expect(csSubject.units).toHaveLength(4);
-    for (const unit of csSubject.units) {
-      const unitMeta = getUnitMeta(unit.id);
-      expect(unitMeta).toBeDefined();
-      expect(unitMeta!.hasOfficialPdf).toBe(false);
-      expect(unitMeta!.pdfNotice).toBeTruthy();
-
-      const commentary = csCommentary[unit.id];
-      expect(commentary).toBeDefined();
-      expect(commentary.hasOfficialPdf).toBe(false);
-      expect(commentary.pdfNotice).toBeTruthy();
-      expect(Object.keys(commentary.standards)).toHaveLength(0);
-    }
+  it('info-science has official commentary counts from the PDF', async () => {
+    const c = await loadSubjectCommentary('info-science');
+    const units = ['5-1', '5-2', '5-3', '5-4'];
+    expect(units.map((u) => Object.keys(c[u].standards).length)).toEqual([2, 1, 3, 1]);
+    expect(units.map((u) => c[u].considerations.length)).toEqual([2, 3, 4, 4]);
+    expect(Object.keys(c['5-3'].standards)).toEqual(['12정과03-02', '12정과03-04', '12정과03-05']);
+    expect(c['5-3'].standards['12정과03-02']).toContain('문제를 해결할 수 있는 알고리즘을 설계');
+    expect(c['5-4'].standards['12정과04-02']).toContain('문제 분석 및 구조화');
   });
 
   it('links identical cross-unit concepts via getRelatedConcepts and excludes name-only collisions (E5)', () => {

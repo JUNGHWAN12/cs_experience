@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import { curriculumStats } from '../data/curriculum';
+import { curriculumSources } from '../data/curriculumMeta';
 import { getMappingStats } from '../data/conceptLabMap';
 import { getPlannedLabs, getReadyLabs } from '../labs/registry';
 import { clearStudyData, getBookmarks } from '../lib/studyStorage';
@@ -204,14 +205,17 @@ export function GuidePage() {
         </h2>
         <div className="space-y-3 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-5 text-base leading-relaxed text-[var(--p-ink)]">
           <p>
-            <strong>교육부 고시 제2022-33호 별책 10 (정보과 교육과정):</strong>{' '}
-            고등학교 <strong>정보</strong>, <strong>인공지능 기초</strong>,{' '}
-            <strong>데이터 과학</strong>, <strong>소프트웨어와 생활</strong> 4개 과목 18개 단원의 과목 성격·목표, 핵심 아이디어, 내용 요소(지식·이해, 과정·기능, 가치·태도), 공식 성취기준 80개, 성취기준 해설 및 적용 시 고려 사항을 원문 대조해 수록했습니다.
+            {curriculumStats.subjectCount}개 과목 {curriculumStats.unitCount}개 단원의 성취기준{' '}
+            {curriculumStats.standardCount}개를 교육과정 원문과 대조했습니다. 과목별 성격과 목표,
+            단원별 내용 체계, 성취기준 해설과 적용 시 고려 사항은 원문에 있는 항목만 수록합니다.
           </p>
-          <p className="text-[var(--p-muted)]">
-            <strong>정보과학 (별책 20) 안내:</strong> 과학 계열 진로 선택 과목인{' '}
-            <strong>정보과학</strong>은 교육부 고시 제2022-33호 별책 20 원문 PDF가 아직 수록되지 않아, 추후 원문 대조 후 핵심 아이디어·내용 요소·공식 성취기준 해설을 보강할 예정입니다.
-          </p>
+          <ul className="space-y-2">
+            {curriculumSources.map(({ citation, subjects }) => (
+              <li key={citation}>
+                <strong>{subjects.join(', ')}</strong> · {citation}
+              </li>
+            ))}
+          </ul>
           <p className="text-[var(--p-muted)]">
             <strong>실습 데이터 안내:</strong> 체험 랩에 제공되는 표본 데이터는 학생 개인정보가 포함되지 않은 교육용 가상 데이터이거나 출처가 명시된 공개 데이터입니다.
           </p>

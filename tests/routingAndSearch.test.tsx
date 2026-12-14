@@ -550,7 +550,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(unitSelect.options).toHaveLength(23);
   });
 
-  it('renders /unit/1-1 with official PDF coreIdeas, contentElements, async commentary accordion ([12정01-01]), and clean /unit/5-1 notice', async () => {
+  it('renders /unit/1-1 with official PDF coreIdeas, contentElements, async commentary accordion ([12정01-01]), and /unit/5-1 commentary', async () => {
     const unit11Meta = getUnitMeta('1-1')!;
     const { unmount } = renderApp(['/unit/1-1']);
 
@@ -588,11 +588,15 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     unmount();
 
-    // /unit/5-1 renders official PDF pending notice cleanly without broken accordions
     renderApp(['/unit/5-1']);
     await screen.findByRole('heading', { name: /5-1\. 프로그래밍/ });
     expect(screen.getAllByText(/별책 20/).length).toBeGreaterThanOrEqual(1);
-    expect(screen.queryByText(/공식 성취기준 해설 보기/)).not.toBeInTheDocument();
+    const explanation = await screen.findByText(/\[12정과01-02\].*해설/);
+    fireEvent.click(explanation);
+    expect(screen.getByText(/많은 알고리즘의 코드가 재귀적으로 구성되어/)).toBeVisible();
+    const notes = screen.getByText(/성취기준 적용 시 고려 사항 보기 \(2항목\)/);
+    fireEvent.click(notes);
+    expect(screen.getByText(/수학적 귀납법을 적용할 때/)).toBeVisible();
   });
 
   it('clears previous unit official commentary immediately when navigating from /unit/1-1 to /unit/5-1 without stale content', async () => {
@@ -623,10 +627,8 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     await screen.findByRole('heading', { name: /5-1\. 프로그래밍/ });
     expect(screen.queryByText(/\[12정01-01\].*해설/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/공식 성취기준 해설 보기/)).not.toBeInTheDocument();
-    expect(
-      screen.queryByText(/성취기준 적용 시 고려 사항 보기/),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByText(/\[12정과01-02\].*해설/)).toBeInTheDocument();
+    expect(screen.getByText(/성취기준 적용 시 고려 사항 보기 \(2항목\)/)).toBeInTheDocument();
     expect(
       screen.queryByText(
         /네트워크의 개념과 구성요소, 유·무선 통신의 특성 등을 구체적인 예를 들어 설명/,
