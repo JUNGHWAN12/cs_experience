@@ -278,7 +278,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     window.location.hash = '';
   });
 
-  it('renders HomePage (/) with all 6 subjects, dynamic counts, all 23 ready labs, and zero internal milestone codes', async () => {
+  it('renders HomePage (/) with all 6 subjects, dynamic counts, all 26 ready labs, and zero internal milestone codes', async () => {
     renderApp(['/']);
 
     expect(document.querySelector('main#top')).toBeInTheDocument();
@@ -311,15 +311,15 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
         .length,
     ).toBeGreaterThanOrEqual(1);
 
-    // All 23 ready labs rendered
-    expect(registry.getReadyLabs()).toHaveLength(23);
+    // All 26 ready labs rendered
+    expect(registry.getReadyLabs()).toHaveLength(26);
     for (const lab of registry.getReadyLabs()) {
       expect(screen.getByText(lab.title)).toBeInTheDocument();
     }
 
     // No internal milestone codes in student UI
     const text = document.body.textContent ?? '';
-    expect(text).not.toMatch(/\bM[1-4]\b/);
+    expect(text).not.toMatch(/\bM[1-5]\b/);
   });
 
   it('focuses main#top when clicking the skip link under HashRouter without navigating to 404', async () => {
@@ -638,7 +638,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     // Private assessment text and internal milestone codes must never appear
     expect(document.body.textContent ?? '').not.toContain('첨부하신 2026학년도');
-    expect(document.body.textContent ?? '').not.toMatch(/\bM[1-4]\b/);
+    expect(document.body.textContent ?? '').not.toMatch(/\bM[1-5]\b/);
 
     // Asynchronously loads and expands official 성취기준 해설 ([12정01-01])
     const summaryEl = await screen.findByText(/\[12정01-01\].*해설/);
@@ -704,7 +704,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     ).not.toBeInTheDocument();
   });
 
-  it('renders /labs with all 23 ready labs upfront and omits the planned <details> section without M1~M4 codes', async () => {
+  it('renders /labs with all 26 ready labs upfront and omits the planned <details> section without M1~M5 codes', async () => {
     renderApp(['/labs']);
 
     const title = await screen.findByRole('heading', { name: '인터랙티브 체험 랩' });
@@ -713,10 +713,10 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     const readyLabs = registry.getReadyLabs();
     const plannedLabs = registry.getPlannedLabs();
-    expect(readyLabs).toHaveLength(23);
+    expect(readyLabs).toHaveLength(26);
     expect(plannedLabs).toHaveLength(0);
 
-    // All 23 ready labs shown upfront (not inside details)
+    // All 26 ready labs shown upfront (not inside details)
     for (const lab of readyLabs) {
       const heading = screen.getByText(lab.title);
       expect(heading.closest('details')).toBeNull();
@@ -729,7 +729,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     // Zero internal milestone codes
     const text = document.body.textContent ?? '';
-    expect(text).not.toMatch(/\bM[1-4]\b/);
+    expect(text).not.toMatch(/\bM[1-5]\b/);
   });
 
   it('shows the directory preview, guide badge and curriculum links for a mapped planned lab', async () => {
@@ -739,7 +739,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     const details = summary.closest('details')!;
     expect(details.open).toBe(false);
     expect(within(details).getByText(lab.title)).toBeInTheDocument();
-    expect(details).not.toHaveTextContent(/\bM[1-4]\b/);
+    expect(details).not.toHaveTextContent(/\bM[1-5]\b/);
     directory.unmount();
 
     const guide = renderApp(['/guide']);
@@ -758,7 +758,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
       await screen.findByRole('heading', { name: lab.title }),
     ).toBeInTheDocument();
     expect(screen.getByText('체험 추가 예정')).toBeInTheDocument();
-    expect(document.body).not.toHaveTextContent(/\bM[1-4]\b/);
+    expect(document.body).not.toHaveTextContent(/\bM[1-5]\b/);
   });
 
   it('omits the curriculum option when the only planned lab has no concept mapping', async () => {
@@ -802,17 +802,17 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     unmount();
 
-    // Activated M4 lab loads live without M1~M4 codes
+    // Activated M4 lab loads live without M1~M5 codes
     const readyM4Render = renderApp(['/lab/neural-net-lab']);
     await waitFor(() => {
       expect(
         document.querySelector('[data-lab-id="neural-net-lab"]'),
       ).toBeInTheDocument();
     });
-    expect(document.body.textContent ?? '').not.toMatch(/\bM[1-4]\b/);
+    expect(document.body.textContent ?? '').not.toMatch(/\bM[1-5]\b/);
     readyM4Render.unmount();
 
-    // PlannedLabView remains unit-tested for future 24th+ planned labs
+    // Keep PlannedLabView covered for future planned labs
     const syntheticPlannedLab: LabModuleMeta = {
       id: 'future-quantum-lab',
       title: '미래 확장 체험 랩',
@@ -854,7 +854,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(screen.getAllByText(/체험 추가 예정/).length).toBeGreaterThanOrEqual(
       1,
     );
-    expect(document.body.textContent ?? '').not.toMatch(/\bM[1-4]\b/);
+    expect(document.body.textContent ?? '').not.toMatch(/\bM[1-5]\b/);
     plannedRender.unmount();
 
     // CurriculumPage hides empty 'planned' experience option when 0 planned labs exist

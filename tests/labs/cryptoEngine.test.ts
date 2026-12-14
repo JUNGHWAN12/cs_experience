@@ -405,7 +405,7 @@ describe('CryptoLab component (StrictMode, presets, malformed initialParams, res
     ).toBe('3');
 
     // No milestone tokens in visible UI
-    expect(container.textContent).not.toMatch(/\bM[1-4]\b/);
+    expect(container.textContent).not.toMatch(/\bM[1-5]\b/);
 
     unmount();
     expect(onPlaybackChange).toHaveBeenLastCalledWith(null);
@@ -502,7 +502,7 @@ describe('CryptoLab component (StrictMode, presets, malformed initialParams, res
       ),
     );
     expect(screen.getByLabelText('RSA 소수 쌍 선택')).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/\bM[1-4]\b/);
+    expect(container.textContent).not.toMatch(/\bM[1-5]\b/);
 
     unmount();
   });

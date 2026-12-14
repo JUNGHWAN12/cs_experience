@@ -14,7 +14,7 @@ export type LabCategory =
 
 export type LabStatus = 'ready' | 'planned';
 
-export type LabMilestone = 'M1' | 'M2' | 'M3' | 'M4';
+export type LabMilestone = 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
 export interface LabMission {
   id: string;
