@@ -3,9 +3,10 @@ export type SubjectId =
   | 'ai-basics'
   | 'data-science'
   | 'sw-life'
-  | 'info-science';
+  | 'info-science'
+  | 'computer-systems';
 
-export type SubjectCode = 'INFO' | 'AI' | 'DATA' | 'SW' | 'CS';
+export type SubjectCode = 'INFO' | 'AI' | 'DATA' | 'SW' | 'CS' | 'SYS';
 
 export type ConceptBasis = '명시' | '확장';
 

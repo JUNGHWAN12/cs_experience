@@ -1,5 +1,7 @@
 import type { ConceptIdLock, CurriculumData } from '../src/types/curriculum';
 
+export const CURRICULUM_INVARIANTS: { subjects: number; units: number; standards: number };
+
 export interface ParseCurriculumOptions {
   validateInvariants?: boolean;
 }

@@ -78,6 +78,13 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
     hasOfficialPdf: false,
     sourceCitation: INFO_SCIENCE_CITATION,
   },
+  'computer-systems': {
+    subjectId: 'computer-systems',
+    natureSummary: '',
+    goals: [],
+    hasOfficialPdf: false,
+    sourceCitation: '',
+  },
 };
 
 export const UNIT_META: Record<string, UnitCurriculumMeta> = {

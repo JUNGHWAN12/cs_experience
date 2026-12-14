@@ -8,7 +8,10 @@ const SUBJECT_DEFS = {
   '3': { id: 'data-science', number: '03', code: 'DATA', short: 'data' },
   '4': { id: 'sw-life', number: '04', code: 'SW', short: 'sw' },
   '5': { id: 'info-science', number: '05', code: 'CS', short: 'cs' },
+  '6': { id: 'computer-systems', number: '06', code: 'SYS', short: 'sys' },
 };
+
+export const CURRICULUM_INVARIANTS = { subjects: 5, units: 22, standards: 98 };
 
 const VALID_BASES = new Set(['명시', '확장']);
 const VALID_LEVELS = new Set(['기본', '심화']);
@@ -82,7 +85,7 @@ function parseStandardRefs(rawBracketContent, unitStandardCodes, unitId, groupLa
   }
 
   return parts.map((token) => {
-    const match = token.match(/^([^\s]+)(?:\s+(연계))?$/);
+    const match = token.match(/^(.+?)(?:\s+(연계))?$/);
     if (!match) {
       throw new Error(
         `Invalid standard reference "${token}" in unit ${unitId} group "${groupLabel}"`,
@@ -216,7 +219,7 @@ export function parseCurriculumMarkdown(markdown, lockData, options = {}) {
 
     // Subject summary subtitle line right under ## N. Name
     if (awaitingSubjectCategory && !line.startsWith('#')) {
-      currentSubject.category = line.split('·')[0].trim();
+      currentSubject.category = line.replace(/\s*·\s*단원\s*\d+개.*$/, '').trim();
       awaitingSubjectCategory = false;
       continue;
     }
@@ -465,14 +468,15 @@ export function parseCurriculumMarkdown(markdown, lockData, options = {}) {
   };
 
   if (validateInvariants) {
-    if (stats.subjectCount !== 5) {
-      throw new Error(`Expected 5 subjects, parsed ${stats.subjectCount}`);
+    const { subjects, units, standards } = CURRICULUM_INVARIANTS;
+    if (stats.subjectCount !== subjects) {
+      throw new Error(`Expected ${subjects} subjects, parsed ${stats.subjectCount}`);
     }
-    if (stats.unitCount !== 22) {
-      throw new Error(`Expected 22 units, parsed ${stats.unitCount}`);
+    if (stats.unitCount !== units) {
+      throw new Error(`Expected ${units} units, parsed ${stats.unitCount}`);
     }
-    if (stats.standardCount !== 98) {
-      throw new Error(`Expected 98 standards, parsed ${stats.standardCount}`);
+    if (stats.standardCount !== standards) {
+      throw new Error(`Expected ${standards} standards, parsed ${stats.standardCount}`);
     }
   }
 
