@@ -502,7 +502,7 @@ export default function SortingLab({
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="inline-block h-3.5 w-3.5 rounded-[3px] bg-[#b8bcc4]"
+            className="inline-block h-3.5 w-3.5 rounded-[3px] bg-[#737373]"
           />
           <span>미정렬</span>
         </span>
@@ -688,7 +688,7 @@ function AlgorithmPanel({
               idx >= step.range[0] &&
               idx <= step.range[1];
 
-            let barColor = '#b8bcc4';
+            let barColor = '#737373';
             if (isSwapping || isComparing) {
               barColor = '#1a4be0';
             } else if (isSorted) {
