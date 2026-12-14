@@ -250,6 +250,20 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
 
   const activePreset = resolvePresetId(presetId);
   const currentScopeKey = `${activePreset}:${resetSignal}`;
+  const scatterRef = useRef<SVGSVGElement>(null);
+  const scatterW = 480;
+  const [hitRadius, setHitRadius] = useState(22);
+
+  useEffect(() => {
+    const svg = scatterRef.current;
+    if (!svg || typeof ResizeObserver !== 'function') return;
+    // Allow a pixel on each side for subpixel rounding as the viewBox scales.
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      if (contentRect.width > 0) setHitRadius((23 * scatterW) / contentRect.width);
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [activePreset]);
 
   const [preprocessScoped, setPreprocessScoped] = useState<
     ScopedState<PreprocessState>
@@ -1430,7 +1444,6 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
     const xSpan = xMax - xMin;
     const ySpan = yMax - yMin;
 
-    const scatterW = 480;
     const scatterH = 260;
     const sPadL = 48;
     const sPadR = 24;
@@ -1446,6 +1459,30 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
         : scatterH -
           sPadB -
           ((y - yMin) / ySpan) * (scatterH - sPadT - sPadB);
+
+    const selectPoint = (idx: number) =>
+      setVizScoped((prev) => ({
+        ...prev,
+        data: { ...prev.data, selectedPointIndex: idx },
+      }));
+
+    // Transparent hit circles can overlap. Prefer the closest mark over SVG paint order.
+    const nearestPoint = (clientX: number, clientY: number, fallback: number) => {
+      const bounds = scatterRef.current?.getBoundingClientRect();
+      if (!bounds?.width || !bounds.height) return fallback;
+      const x = (clientX - bounds.left) * scatterW / bounds.width;
+      const y = (clientY - bounds.top) * scatterH / bounds.height;
+      let nearest = fallback;
+      let distance = Infinity;
+      for (const pt of vizScatterData.allPoints) {
+        const d = Math.hypot(mapSX(pt.x) - x, mapSY(pt.y) - y);
+        if (d < distance) {
+          nearest = pt.idx;
+          distance = d;
+        }
+      }
+      return nearest;
+    };
 
     const selectedPoint =
       vizState.selectedPointIndex !== null
@@ -1783,10 +1820,11 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
           <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
             <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] p-3">
               <svg
+                ref={scatterRef}
                 viewBox={`0 0 ${scatterW} ${scatterH}`}
                 role="group"
                 aria-label="상관관계 산점도"
-                className="w-full h-auto"
+                className="w-full h-auto overflow-visible"
               >
                 {/* Axes */}
                 <line
@@ -1830,11 +1868,6 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                   const cx = mapSX(pt.x);
                   const cy = mapSY(pt.y);
                   const isSelected = vizState.selectedPointIndex === pt.idx;
-                  const selectPoint = () =>
-                    setVizScoped((prev) => ({
-                      scopeKey: prev.scopeKey,
-                      data: { ...prev.data, selectedPointIndex: pt.idx },
-                    }));
                   return (
                     <g
                       key={pt.idx}
@@ -1842,15 +1875,18 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                       tabIndex={0}
                       aria-pressed={isSelected}
                       aria-label={`${pt.label}: ${xMeta?.label ?? vizXColumn} ${pt.x}, ${yMeta?.label ?? vizYColumn} ${pt.y}`}
-                      onClick={selectPoint}
+                      onClick={(e) => selectPoint(
+                        e.detail === 0 ? pt.idx : nearestPoint(e.clientX, e.clientY, pt.idx),
+                      )}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          selectPoint();
+                          selectPoint(pt.idx);
                         }
                       }}
                       className="cursor-pointer"
                     >
+                      <circle cx={cx} cy={cy} r={hitRadius} fill="transparent" />
                       <circle
                         cx={cx}
                         cy={cy}
@@ -1898,7 +1934,7 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
               </svg>
             </div>
 
-            <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[#f4f4f4] p-4 space-y-3 text-sm">
+            <div className="min-w-0 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[#f4f4f4] p-4 space-y-3 text-sm">
               <div className="font-medium text-[#111111]">축 변수 변경</div>
               <div className="space-y-2">
                 <label className="block text-[13px] text-[#595959]">
@@ -1944,15 +1980,31 @@ export default function DataPrepVizLab(props: LabRuntimeProps) {
                 </label>
               </div>
 
+              <label className="block text-[13px] text-[#595959]">
+                산점도 지점 선택
+                <select
+                  value={selectedPoint?.idx ?? ''}
+                  onChange={(e) => selectPoint(Number(e.target.value))}
+                  className="mt-1 min-h-[44px] min-w-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-line)] bg-white px-2.5 py-1.5 text-sm text-[#111111]"
+                >
+                  <option value="" disabled>지점을 선택하세요</option>
+                  {vizScatterData.allPoints.map((pt) => (
+                    <option key={pt.idx} value={pt.idx}>
+                      {pt.label} (X={pt.x}, Y={pt.y})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
               <div className="border-t border-[var(--p-line)] pt-2 text-[13px] text-[#595959] tabular-nums">
-                {selectedPoint ? (
-                  <p className="text-[#111111]">
-                    선택 지점: <strong>{selectedPoint.label}</strong> (X=
-                    {selectedPoint.x}, Y={selectedPoint.y})
-                  </p>
-                ) : (
-                  <p>산점도 점을 클릭하면 좌표를 확인할 수 있습니다.</p>
-                )}
+                <p role="status" className={selectedPoint ? 'text-[#111111]' : undefined}>
+                  {selectedPoint ? (
+                    <>
+                      선택 지점: <strong>{selectedPoint.label}</strong> (X=
+                      {selectedPoint.x}, Y={selectedPoint.y})
+                    </>
+                  ) : '산점도나 목록에서 지점을 선택하면 좌표를 확인할 수 있습니다.'}
+                </p>
                 {vizDataset.id === 'temp-icecream' ? (
                   <p className="mt-1.5">
                     참고: 아이스크림 판매량과 수영장 방문객의 높은 상관은

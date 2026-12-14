@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LabShell } from '../../src/components/LabShell';
 import { getLabById } from '../../src/labs/registry';
+import DataPrepVizLab from '../../src/labs/data-prep-viz-lab';
 import PathfindingLab from '../../src/labs/pathfinding-lab';
 import tokens from '../../src/styles/tokens.css?raw';
 import TypesAndArraysPreset from '../../src/labs/programming-basics-lab/presets/TypesAndArraysPreset';
@@ -121,4 +122,48 @@ it('allows swiping a touch maze without painting and fits 15 non-overlapping cel
   fireEvent.click(scrollTool);
   expect(grid).not.toHaveClass('touch-canvas');
   expect(cell).toBeDisabled();
+});
+
+it('keeps 44px scatter targets when scaled and synchronizes pointer and list selections', () => {
+  let resize: (width: number) => void;
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback: ResizeObserverCallback) {
+      resize = (width) => callback(
+        [{ contentRect: { width } } as ResizeObserverEntry],
+        this as ResizeObserver,
+      );
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  });
+  render(<DataPrepVizLab {...runtime} presetId="viz-distortion-corr" />);
+  const plot = screen.getByRole('group', { name: '상관관계 산점도' });
+  const points = within(plot).getAllByRole('button');
+  const picker = screen.getByRole('combobox', { name: '산점도 지점 선택' });
+  expect(picker).toHaveClass('min-w-[44px]', 'min-h-[44px]');
+  expect(within(picker).getAllByRole('option')).toHaveLength(points.length + 1);
+  for (const width of [500, 240]) {
+    act(() => resize(width));
+    for (const point of points) {
+      const hit = point.querySelector('circle[fill="transparent"]')!;
+      expect(Number(hit.getAttribute('r')) * 2 * width / 480).toBeGreaterThanOrEqual(44);
+    }
+  }
+
+  fireEvent.change(picker, { target: { value: '1' } });
+  expect(points[1]).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText(/선택 지점:/)).toHaveTextContent('7/02');
+
+  // Even if a later hit circle receives the click, use the closest point.
+  plot.getBoundingClientRect = () => new DOMRect(0, 0, 240, 130);
+  const first = points[0].querySelector('circle')!;
+  fireEvent.click(points[1], {
+    detail: 1,
+    clientX: Number(first.getAttribute('cx')) / 2,
+    clientY: Number(first.getAttribute('cy')) / 2,
+  });
+  expect(picker).toHaveValue('0');
+  expect(points[0]).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText(/선택 지점:/)).toHaveTextContent('7/01');
 });
