@@ -1,6 +1,7 @@
 import type { ScenarioId, TerminalState, Entry } from './engine';
 
-export const STUDENT_PASSWORD = 'lab123';
+// Practice-only value for the simulated login. It is shown on screen on purpose and is not a real credential.
+export const STUDENT_PASSWORD = 'lab123'; // ggignore
 
 export const scenarioLabels: Record<ScenarioId, string> = {
   'file-basics': '로그인과 파일·디렉터리 기본 명령',
