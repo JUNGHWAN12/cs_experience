@@ -1041,6 +1041,30 @@ export const DIRECT_CONCEPT_MAP: Record<string, LabTarget> = deepFreeze({
     labId: 'os-resource-lab',
     presetId: 'disk-scheduling',
   },
+  'sys-6-3-gyochak-sangtae': {
+    labId: 'os-resource-lab',
+    presetId: 'deadlock',
+  },
+  'sys-6-3-baechi-jeonryak': {
+    labId: 'os-resource-lab',
+    presetId: 'memory-placement',
+  },
+  'sys-6-3-danpyeonhwa': {
+    labId: 'os-resource-lab',
+    presetId: 'memory-placement',
+  },
+  'sys-6-3-peiji-gyoche-algorijeum': {
+    labId: 'os-resource-lab',
+    presetId: 'page-replacement',
+  },
+  'sys-6-3-gasanggieok-jangchi': {
+    labId: 'os-resource-lab',
+    presetId: 'page-replacement',
+  },
+  'sys-6-3-banip-gibeopgwa-gyoche-jeonryak': {
+    labId: 'os-resource-lab',
+    presetId: 'page-replacement',
+  },
 
   // === 6-4. 운영 체제의 운용 ===
   'sys-6-4-rogeuin-gwajeong': {
@@ -1082,6 +1106,18 @@ export const DIRECT_CONCEPT_MAP: Record<string, LabTarget> = deepFreeze({
   'sys-6-4-gwanri-myeongryeongeoui-ye': {
     labId: 'linux-terminal-lab',
     presetId: 'users-permissions',
+  },
+  'sys-6-4-pail-apchukgwa-mukgi': {
+    labId: 'linux-terminal-lab',
+    presetId: 'admin-tasks',
+  },
+  'sys-6-4-peurogeuraem-seolchiwa-pail-wichi-geomsaek': {
+    labId: 'linux-terminal-lab',
+    presetId: 'admin-tasks',
+  },
+  'sys-6-4-rogeuaut-jongryo-jaebuting': {
+    labId: 'linux-terminal-lab',
+    presetId: 'admin-tasks',
   },
 });
 

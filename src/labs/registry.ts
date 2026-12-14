@@ -968,6 +968,33 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         defaultParams: { algorithm: 'FCFS', head: 53, direction: 'up', workload: 'classic' },
         missions: getMissionsForPreset('os-resource-lab', 'disk-scheduling'),
       },
+      {
+        id: 'deadlock',
+        label: '교착 상태와 자원 할당 그래프',
+        description:
+          '자원 할당 그래프에서 순환을 찾고, 프로세스를 하나 종료하면 교착 상태가 풀리는지 확인합니다.',
+        tier: 'extended',
+        defaultParams: { scenario: 'classic-cycle' },
+        missions: getMissionsForPreset('os-resource-lab', 'deadlock'),
+      },
+      {
+        id: 'memory-placement',
+        label: '메모리 배치 전략과 단편화',
+        description:
+          '가변 분할과 고정 분할에서 최초·최적·최악 적합으로 같은 요청을 처리하고, 남은 공간과 실패한 요청을 비교합니다.',
+        tier: 'extended',
+        defaultParams: { strategy: 'first', mode: 'variable', workload: 'classic' },
+        missions: getMissionsForPreset('os-resource-lab', 'memory-placement'),
+      },
+      {
+        id: 'page-replacement',
+        label: '페이지 교체 알고리즘',
+        description:
+          '같은 참조열을 FIFO, LRU, OPT로 실행하고 프레임 수에 따라 페이지 부재 횟수가 어떻게 달라지는지 비교합니다.',
+        tier: 'extended',
+        defaultParams: { algorithm: 'FIFO', frames: 3, workload: 'classic' },
+        missions: getMissionsForPreset('os-resource-lab', 'page-replacement'),
+      },
     ],
     load: () => import('./os-resource-lab'),
   },
@@ -1000,6 +1027,15 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         tier: 'core',
         defaultParams: { scenarioId: 'users-permissions' },
         missions: getMissionsForPreset('linux-terminal-lab', 'users-permissions'),
+      },
+      {
+        id: 'admin-tasks',
+        label: '압축·검색·설치와 시스템 종료',
+        description:
+          '가상 터미널에서 파일을 묶고 압축하거나 검색하고, 관리자 권한으로 프로그램을 설치하고 시스템을 종료합니다.',
+        tier: 'extended',
+        defaultParams: { scenarioId: 'admin-tasks' },
+        missions: getMissionsForPreset('linux-terminal-lab', 'admin-tasks'),
       },
     ],
     load: () => import('./linux-terminal-lab'),

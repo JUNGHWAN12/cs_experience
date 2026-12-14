@@ -782,6 +782,48 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
         hint: '199에 도착한 뒤 다음에 지나는 위치를 찾아보세요. 반대쪽 끝으로 돌아가는 거리도 총 이동 거리에 들어갑니다.',
       },
     ],
+    deadlock: [
+      {
+        id: 'deadlock-m1',
+        question:
+          '기본 그래프에서 P1과 P2는 서로 어떤 자원을 기다리나요? P1을 종료하면 P2가 끝날 수 있는 이유를 설명해 보세요.',
+        hint: 'P1을 종료하기 전과 후에 R1을 누가 가지고 있는지, P2가 어떤 자원을 요청했는지 살펴보세요.',
+      },
+      {
+        id: 'deadlock-m2',
+        question:
+          'R1과 R2가 두 개씩인 그래프에도 순환이 있습니다. 어떤 프로세스가 먼저 끝나서 순환을 풀 수 있나요?',
+        hint: '추가로 요청한 자원이 없는 프로세스를 찾아보세요. 그 프로세스가 돌려준 자원을 누가 쓸 수 있나요?',
+      },
+    ],
+    'memory-placement': [
+      {
+        id: 'memory-placement-m1',
+        question:
+          '기본 예제를 가변 분할과 최초 적합으로 실행해 보세요. 빈 공간의 합이 426KB를 넘는데도 마지막 요청이 실패하는 이유는 무엇인가요?',
+        hint: '가장 큰 빈 공간의 크기를 마지막 요청과 비교하세요. 고정 분할로 바꾸면 이미 배정한 분할 안에 남은 공간은 어떻게 되나요?',
+      },
+      {
+        id: 'memory-placement-m2',
+        question:
+          '가변 분할 크기를 500, 300으로 두고 200, 300, 300을 차례로 요청해 보세요. 최초 적합과 최적 적합 중 어느 쪽이 세 요청을 모두 처리하나요?',
+        hint: '첫 요청을 배치한 직후에 300KB가 연속으로 비어 있는 곳이 각각 몇 군데인지 세어 보세요.',
+      },
+    ],
+    'page-replacement': [
+      {
+        id: 'page-replacement-m1',
+        question:
+          '기본 참조열을 프레임 3개로 실행해 보세요. 처음으로 3을 불러올 때 FIFO, LRU, OPT는 각각 어떤 페이지를 내보내나요?',
+        hint: '페이지가 들어온 순서와 마지막으로 쓰인 순서를 비교하고, 앞으로 가장 늦게 다시 쓰일 페이지도 찾아보세요.',
+      },
+      {
+        id: 'page-replacement-m2',
+        question:
+          '참조열 1 2 3 4 1 2 5 1 2 3 4 5를 FIFO로 실행하면서 프레임을 3개에서 4개로 늘려 보세요. 페이지 부재가 어떻게 달라지나요?',
+        hint: '벨레이디 예제에서 5가 처음 들어온 직후에 1과 2가 프레임에 남아 있는지 비교해 보세요.',
+      },
+    ],
   },
 
   'linux-terminal-lab': {
@@ -811,6 +853,20 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
         question:
           '소유자는 보고서를 읽고 쓰고, 같은 그룹은 읽기만 하고, 그 밖의 사용자는 접근할 수 없어야 합니다. 777 대신 어떤 권한을 줘야 할까요?',
         hint: '읽기는 4, 쓰기는 2, 실행은 1입니다. 세 자리의 8진수를 구한 뒤 777을 주면 누가 보고서를 고칠 수 있는지 비교해 보세요.',
+      },
+    ],
+    'admin-tasks': [
+      {
+        id: 'admin-tasks-m1',
+        question:
+          '가상 터미널에서 student로 apt install tree를 실행한 뒤 sudo를 붙여 다시 실행해 보세요. 어느 단계부터 which tree가 경로를 보여 주나요?',
+        hint: '설치를 시도할 때마다 권한 안내를 읽고 which tree로 실행 파일이 생겼는지 확인하세요.',
+      },
+      {
+        id: 'admin-tasks-m2',
+        question:
+          '가상 터미널에서 photos를 photos.tar로 묶고 재부팅해 보세요. 다시 로그인하면 파일이 남아 있나요? 시스템을 종료해도 바로 로그인할 수 있나요?',
+        hint: 'tar -cvf photos.tar photos와 sudo reboot를 차례로 실행하세요. 다시 로그인해 tar -tvf photos.tar로 목록을 확인하고 sudo shutdown -h now를 실행해 보세요.',
       },
     ],
   },

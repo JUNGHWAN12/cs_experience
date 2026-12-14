@@ -128,6 +128,15 @@ const SYSTEMS_MAPPINGS = [
   ['sys-6-2-deiteo-songsusin', 'network-lab', 'packet-routing'],
   ['sys-6-2-paekitgwa-rauting', 'network-lab', 'packet-routing'],
   ...PHASE_TWO_MAPPINGS,
+  ['sys-6-3-gyochak-sangtae', 'os-resource-lab', 'deadlock'],
+  ['sys-6-3-baechi-jeonryak', 'os-resource-lab', 'memory-placement'],
+  ['sys-6-3-danpyeonhwa', 'os-resource-lab', 'memory-placement'],
+  ['sys-6-3-peiji-gyoche-algorijeum', 'os-resource-lab', 'page-replacement'],
+  ['sys-6-3-gasanggieok-jangchi', 'os-resource-lab', 'page-replacement'],
+  ['sys-6-3-banip-gibeopgwa-gyoche-jeonryak', 'os-resource-lab', 'page-replacement'],
+  ['sys-6-4-pail-apchukgwa-mukgi', 'linux-terminal-lab', 'admin-tasks'],
+  ['sys-6-4-peurogeuraem-seolchiwa-pail-wichi-geomsaek', 'linux-terminal-lab', 'admin-tasks'],
+  ['sys-6-4-rogeuaut-jongryo-jaebuting', 'linux-terminal-lab', 'admin-tasks'],
 ] as const;
 
 describe('26-lab plugin registry, content separation, honest mapping & study storage', () => {
@@ -368,14 +377,35 @@ describe('26-lab plugin registry, content separation, honest mapping & study sto
     });
   });
 
-  it('maps exactly the 32 phase-2 concepts to the new labs and presets', () => {
-    const labIds = new Set<string>(PHASE_TWO_MAPPINGS.map(([, labId]) => labId));
+  it('maps exactly the 32 phase-2 concepts to the six phase-2 presets', () => {
     const expectedIds = new Set(PHASE_TWO_MAPPINGS.map(([id]) => id));
     expect(expectedIds.size).toBe(32);
     const mappedIds = getAllConcepts()
-      .filter((concept) => labIds.has(resolveConceptLab(concept).labId ?? ''))
+      .filter((concept) => {
+        const match = resolveConceptLab(concept);
+        return PHASE_TWO_MAPPINGS.some(
+          ([, labId, presetId]) => labId === match.labId && presetId === match.presetId,
+        );
+      })
       .map((concept) => concept.id);
     expect(new Set(mappedIds)).toEqual(expectedIds);
+  });
+
+  it('adds the 4 phase-3 extended presets', () => {
+    const ids = (labId: string) => getLabById(labId)!.presets.map((p) => [p.id, p.tier]);
+    expect(ids('os-resource-lab')).toEqual([
+      ['cpu-scheduling', 'core'], ['disk-scheduling', 'core'],
+      ['deadlock', 'extended'], ['memory-placement', 'extended'], ['page-replacement', 'extended'],
+    ]);
+    expect(ids('linux-terminal-lab')).toEqual([
+      ['file-basics', 'core'], ['users-permissions', 'core'], ['admin-tasks', 'extended'],
+    ]);
+  });
+
+  it('maps exactly 50 of the 71 computer-systems concepts', () => {
+    const sys = getAllConcepts().filter((c) => c.subjectId === 'computer-systems');
+    expect(sys).toHaveLength(71);
+    expect(sys.filter((c) => resolveConceptLab(c).matchLevel !== 'none')).toHaveLength(50);
   });
 
   it('leaves all other computer-systems concepts unmapped', () => {
@@ -399,9 +429,8 @@ describe('26-lab plugin registry, content separation, honest mapping & study sto
         subjectIds: ['computer-systems'],
         unitIds,
       });
-      expect(lab.presets).toHaveLength(2);
+      expect(lab.presets.filter((preset) => preset.tier === 'core')).toHaveLength(2);
       for (const preset of lab.presets) {
-        expect(preset.tier).toBe('core');
         expect(preset.missions.map((mission) => mission.id)).toEqual([
           `${preset.id}-m1`,
           `${preset.id}-m2`,
@@ -453,13 +482,13 @@ describe('26-lab plugin registry, content separation, honest mapping & study sto
         Object.values(presets).reduce((pSum, list) => pSum + list.length, 0),
       0,
     );
-    expect(totalMissions).toBe(104);
+    expect(totalMissions).toBe(112);
     const uniqueMissionIds = new Set(
       Object.values(LAB_MISSIONS).flatMap((presets) =>
         Object.values(presets).flatMap((list) => list.map((m) => m.id)),
       ),
     );
-    expect(uniqueMissionIds.size).toBe(104);
+    expect(uniqueMissionIds.size).toBe(112);
 
     const sortMissions = getMissionsForPreset('sorting-lab', 'basic-compare');
     expect(sortMissions.length).toBeGreaterThanOrEqual(1);

@@ -1,11 +1,16 @@
 import { directory, initialState, STUDENT_PASSWORD } from './scenarios';
 
-export type ScenarioId = 'file-basics' | 'users-permissions';
+export type ScenarioId = 'file-basics' | 'users-permissions' | 'admin-tasks';
+type ArchiveItem = { readonly path: string; readonly entry: Entry };
+type PackedData =
+  | { readonly format: 'tar'; readonly size: number; readonly items: readonly ArchiveItem[] }
+  | { readonly format: 'gzip'; readonly size: number; readonly original: Entry };
+
 export type Entry = Readonly<{
   owner: string;
   group: string;
   mode: number;
-} & ({ kind: 'file'; content: string } | { kind: 'directory' })>;
+} & ({ kind: 'file'; content: string; packed?: PackedData } | { kind: 'directory' })>;
 
 interface User {
   readonly groups: readonly string[];
@@ -20,6 +25,9 @@ export interface TerminalState {
   readonly user: string;
   readonly cwd: string;
   readonly loggedIn: boolean;
+  readonly power: 'on' | 'off';
+  readonly installed: readonly string[];
+  readonly sudoNoticeShown: boolean;
   readonly rmNoticeShown: boolean;
   readonly pendingPassword?: { readonly user: string };
 }
@@ -36,8 +44,20 @@ const basicCommands = [
 export const SUPPORTED_COMMANDS: readonly string[] = [
   ...basicCommands, 'useradd', 'passwd', 'groupadd', 'usermod', 'chmod', 'chown', 'su',
 ];
+const adminOnly = [
+  'tar', 'gzip', 'gunzip', 'find', 'which', 'sudo', 'apt', 'logout', 'exit',
+  'reboot', 'shutdown', 'poweroff', 'tree', 'htop',
+];
+const adminCommands = [...basicCommands, ...adminOnly];
+export const MOCK_PACKAGES: readonly string[] = ['tree', 'htop'];
+export const POWER_OFF_MESSAGE = '시스템이 종료되었습니다. 초기화하면 다시 시작합니다.';
+
+export function gzipSize(bytes: number): number {
+  return Math.ceil(bytes / 2) + 20;
+}
 
 export function commandsFor(id: ScenarioId): readonly string[] {
+  if (id === 'admin-tasks') return adminCommands;
   return id === 'file-basics' ? basicCommands : SUPPORTED_COMMANDS;
 }
 
@@ -46,10 +66,12 @@ export function createScenario(id: ScenarioId): TerminalState {
 }
 
 export function login(state: TerminalState, user: string, password: string) {
+  if (state.power === 'off') return { state, ok: false, output: [POWER_OFF_MESSAGE] };
   if (state.loggedIn || user !== 'student' || password !== STUDENT_PASSWORD) {
     return { state, ok: false, output: ['사용자 이름과 실습용 비밀번호를 확인하세요.'] };
   }
-  return { state: { ...state, loggedIn: true }, ok: true, output: ['student로 로그인했습니다.'] };
+  const cwd = state.files[home(user)]?.kind === 'directory' ? home(user) : '/';
+  return { state: { ...state, loggedIn: true, cwd }, ok: true, output: ['student로 로그인했습니다.'] };
 }
 
 function failure(state: TerminalState, error: string): Result {
@@ -121,9 +143,14 @@ export function permissionBits(mode: number) {
   return [...'rwxrwxrwx'].map((letter, i) => (mode & (1 << (8 - i))) ? letter : '-').join('');
 }
 
+function fileSize(entry: Entry): number {
+  if (entry.kind === 'directory') return 0;
+  return entry.packed?.size ?? new TextEncoder().encode(entry.content).length;
+}
+
 function longListing(entry: Entry, label: string) {
   const type = entry.kind === 'directory' ? 'd' : '-';
-  const size = entry.kind === 'file' ? new TextEncoder().encode(entry.content).length : 0;
+  const size = fileSize(entry);
   return `${type}${permissionBits(entry.mode)} ${entry.owner} ${entry.group} ${size} ${label}`;
 }
 
@@ -197,7 +224,9 @@ function transfer(state: TerminalState, command: string, from: string, to: strin
     check(entry.kind === 'file', 'cp: 파일을 지정하세요.');
     check(allowed(state, entry, 4));
     check(target ? allowed(state, target, 2) : allowed(state, files[parent(dest)], 3));
-    const copy = target ? { ...target, content: entry.content } : { ...entry, owner: user, group: user };
+    const copy = target
+      ? { ...entry, owner: target.owner, group: target.group, mode: target.mode }
+      : { ...entry, owner: user, group: user };
     return { ...state, files: { ...files, [dest]: copy } };
   }
 
@@ -239,6 +268,120 @@ function remove(state: TerminalState, command: string, input: string, recursive:
   };
 }
 
+function archive(state: TerminalState, args: string[]): Result {
+  const [flag, file, ...paths] = args;
+  const usage = '사용법: tar -cvf 이름.tar 경로... | tar -tvf 파일 | tar -xvf 파일 [-C 디렉터리]';
+  check(file, usage);
+  const path = resolve(state, file, 'tar');
+  const target = state.files[path];
+  const files = { ...state.files };
+  const labels = (items: readonly ArchiveItem[]) =>
+    items.map(item => item.path + (item.entry.kind === 'directory' ? '/' : ''));
+
+  if (flag === '-cvf') {
+    check(file.endsWith('.tar') && paths.length > 0, usage);
+    check(!target || target.kind === 'file', 'tar: 묶음 파일 이름을 확인하세요.');
+    check(target ? allowed(state, target, 2) : allowed(state, files[parent(path)], 3));
+    const items: ArchiveItem[] = [];
+    const sorted = Object.keys(files).sort();
+    const prefix = child(state.cwd, '');
+    for (const input of paths) {
+      const source = resolve(state, input, 'tar');
+      check(files[source] && source !== path, 'tar: 묶을 경로를 확인하세요: ' + input);
+      // Store only normalized relative names so extraction cannot escape its destination.
+      const offset = source === state.cwd || source.startsWith(prefix) ? prefix.length : 1;
+      const descendants = child(source, '');
+      for (const key of sorted) {
+        if (key === path || (key !== source && !key.startsWith(descendants))) continue;
+        const entry = files[key];
+        check(allowed(state, entry, entry.kind === 'directory' ? 5 : 4));
+        const relative = key.slice(offset);
+        if (relative) items.push({ path: relative, entry });
+      }
+    }
+    const size = items.reduce((sum, item) => sum + fileSize(item.entry), 0);
+    files[path] = {
+      kind: 'file', content: '', owner: target?.owner ?? state.user, group: target?.group ?? state.user,
+      mode: target?.mode ?? 0o644, packed: { format: 'tar', size, items },
+    };
+    return { state: { ...state, files }, output: labels(items) };
+  }
+
+  check(flag === '-tvf' || flag === '-xvf', usage);
+  check(target?.kind === 'file' && target.packed?.format === 'tar', 'tar: 묶음 파일을 확인하세요.');
+  check(allowed(state, target, 4));
+  const { items } = target.packed;
+  if (flag === '-tvf') {
+    check(paths.length === 0, usage);
+    return { state, output: labels(items) };
+  }
+  check(!paths.length || (paths.length === 2 && paths[0] === '-C'), usage);
+  const destination = resolve(state, paths[1] ?? '.', 'tar');
+  check(files[destination]?.kind === 'directory', 'tar: 풀어 놓을 디렉터리를 확인하세요.');
+  for (const item of items) {
+    const parts = item.path.split('/');
+    let dir = destination;
+    for (const part of parts.slice(0, -1)) {
+      const next = child(dir, part);
+      if (!files[next]) {
+        check(allowed(state, files[dir], 3));
+        files[next] = directory(state.user);
+      }
+      check(files[next].kind === 'directory' && allowed(state, files[dir], 1));
+      dir = next;
+    }
+    const dest = child(dir, name(item.path));
+    const previous = files[dest];
+    check(!previous || previous.kind === item.entry.kind, 'tar: 같은 이름의 파일이나 디렉터리가 있습니다.');
+    check(allowed(state, files[dir], 3));
+    if (previous?.kind === 'directory') continue;
+    check(!previous || allowed(state, previous, 2));
+    files[dest] = state.user === 'root' ? item.entry : { ...item.entry, owner: state.user, group: state.user };
+  }
+  return { state: { ...state, files }, output: labels(items) };
+}
+
+function compress(state: TerminalState, command: string, input: string): Result {
+  const path = resolve(state, input, command);
+  const entry = state.files[path];
+  check(entry?.kind === 'file', command + ': 파일을 지정하세요.');
+  check(allowed(state, entry, 4) && allowed(state, state.files[parent(path)], 3));
+  const gzip = command === 'gzip';
+  const dest = gzip ? path + '.gz' : path.slice(0, -3);
+  const files = { ...state.files };
+  if (gzip) {
+    check(!path.endsWith('.gz'), 'gzip: 이미 압축된 파일입니다.');
+    files[dest] = {
+      ...entry, content: '', packed: { format: 'gzip', size: gzipSize(fileSize(entry)), original: entry },
+    };
+  } else {
+    check(path.endsWith('.gz') && !['', '.', '..'].includes(name(dest)) && entry.packed?.format === 'gzip',
+      'gunzip: 압축 파일을 확인하세요.');
+    files[dest] = entry.packed.original;
+  }
+  check(!state.files[dest], command + ': 같은 이름의 파일이 있습니다.');
+  delete files[path];
+  return { state: { ...state, files }, output: [] };
+}
+
+// Only * and ? are special. Never evaluate a student's pattern as a regular expression.
+function matchesName(value: string, pattern: string) {
+  let i = 0, j = 0, star = -1, retry = 0;
+  while (i < value.length) {
+    if (pattern[j] === '*') {
+      star = j++;
+      retry = i;
+    } else if (pattern[j] === '?' || pattern[j] === value[i]) {
+      i++;
+      j++;
+    } else if (star >= 0) {
+      j = star + 1;
+      i = ++retry;
+    } else return false;
+  }
+  return /^\**$/.test(pattern.slice(j));
+}
+
 function execute(state: TerminalState, command: string, args: string[]): Result {
   const { user, users, files, groups } = state;
   const root = user === 'root';
@@ -249,6 +392,9 @@ function execute(state: TerminalState, command: string, args: string[]): Result 
     check(args.length === count, `사용법: ${command} ${syntax}`);
   const exists = (key: string) => Object.hasOwn(users, key);
 
+  if (['apt', 'reboot', 'shutdown', 'poweroff'].includes(command)) {
+    check(root, '권한이 없습니다. 관리자 권한이 필요하면 명령 앞에 sudo를 붙이세요.');
+  }
   switch (command) {
     case 'help':
     case 'pwd':
@@ -265,6 +411,13 @@ function execute(state: TerminalState, command: string, args: string[]): Result 
         ...(state.scenarioId === 'users-permissions'
           ? ['그룹에 추가  usermod -aG 그룹 사용자', '권한  chmod 640 파일   |   소유자  chown 사용자:그룹 파일']
           : []),
+        ...(state.scenarioId === 'admin-tasks' ? [
+          '묶기  tar -cvf photos.tar photos   |   목록  tar -tvf photos.tar   |   풀기  tar -xvf photos.tar',
+          '압축  gzip report.txt   |   압축 풀기  gunzip report.txt.gz',
+          "검색  find . -name '*.png'   |   실행 파일 위치  which tree",
+          '모의 패키지  tree, htop   |   설치  sudo apt install tree   |   제거  sudo apt remove tree',
+          '로그아웃  logout   |   재부팅  sudo reboot   |   종료  sudo shutdown -h now',
+        ] : []),
       ]);
     }
     case 'ls':
@@ -308,6 +461,64 @@ function execute(state: TerminalState, command: string, args: string[]): Result 
       usage(recursive ? 2 : 1, command === 'rm' ? '[-r] 경로' : '경로');
       return remove(state, command, recursive ? b : a, recursive);
     }
+    case 'tar':
+      return archive(state, args);
+    case 'gzip':
+    case 'gunzip':
+      usage(1, command === 'gzip' ? '파일' : '파일.gz');
+      return compress(state, command, a);
+    case 'find': {
+      check(args.length === 3 && b === '-name', "사용법: find 디렉터리 -name '패턴'");
+      const dir = resolve(state, a, command);
+      check(files[dir]?.kind === 'directory', 'find: 디렉터리를 확인하세요.');
+      check(allowed(state, files[dir], 5));
+      const pattern = c.replace(/^(['"])(.*)\1$/, '$2');
+      const paths = [dir, ...previewTree({ ...state, cwd: dir }).map(item => item.path)];
+      return result({}, paths.filter(path => matchesName(name(path), pattern)));
+    }
+    case 'which':
+      usage(1, '명령');
+      check(commandsFor(state.scenarioId).includes(a) && (!MOCK_PACKAGES.includes(a) || state.installed.includes(a)),
+        'which: 실행 파일을 찾을 수 없습니다.');
+      return result({}, ['/usr/bin/' + a]);
+    case 'apt': {
+      check(args.length === 2 && (a === 'install' || a === 'remove'), '사용법: sudo apt install 패키지 | sudo apt remove 패키지');
+      check(MOCK_PACKAGES.includes(b), '모의 실습에서 사용할 수 있는 패키지는 tree와 htop입니다.');
+      check(files['/usr/bin']?.kind === 'directory', 'apt: /usr/bin 디렉터리가 없습니다.');
+      const install = a === 'install';
+      if (install === state.installed.includes(b)) {
+        return result({}, [b + (install ? ' 패키지가 이미 설치되어 있습니다.' : ' 패키지가 설치되어 있지 않습니다.')]);
+      }
+      const next = { ...files };
+      const path = '/usr/bin/' + b;
+      check(next[path]?.kind !== 'directory', 'apt: 같은 이름의 디렉터리가 있습니다.');
+      if (install) next[path] = { kind: 'file', content: '', owner: 'root', group: 'root', mode: 0o755 };
+      else delete next[path];
+      const installed = install ? [...state.installed, b] : state.installed.filter(pkg => pkg !== b);
+      const action = install ? '설치' : '제거';
+      return result({ files: next, installed }, ['패키지 목록을 읽고 있습니다.', b + ' ' + action + ' 중…', b + ' ' + action + ' 완료']);
+    }
+    case 'tree':
+    case 'htop': {
+      usage(0, '');
+      check(state.installed.includes(command), command + ': 먼저 sudo apt install ' + command + ' 명령으로 설치하세요.');
+      if (command === 'htop') return result({}, ['모의 실습에서는 화면을 열지 않습니다.']);
+      const rows = previewTree(state).map(({ label, depth, entry }) =>
+        '  '.repeat(depth) + '└─ ' + label + (entry.kind === 'directory' ? '/' : ''));
+      return result({}, ['.', ...rows]);
+    }
+    case 'logout':
+    case 'exit':
+      usage(0, '');
+      return result({ loggedIn: false }, ['로그아웃했습니다.']);
+    case 'reboot':
+    case 'shutdown':
+    case 'poweroff':
+      if (command === 'shutdown') {
+        check(args.length === 2 && (a === '-h' || a === '-r') && b === 'now', '사용법: sudo shutdown -h now | sudo shutdown -r now');
+      } else usage(0, '');
+      if (command === 'reboot' || a === '-r') return result({ loggedIn: false }, ['시스템을 다시 시작했습니다.']);
+      return result({ power: 'off' });
     case 'useradd':
     case 'groupadd': {
       usage(1, '이름');
@@ -359,17 +570,26 @@ function execute(state: TerminalState, command: string, args: string[]): Result 
 }
 
 export function runCommand(state: TerminalState, line: string): Result {
-  if (!state.loggedIn) return failure(state, '먼저 로그인하세요.');
+  if (state.power === 'off') return failure(state, POWER_OFF_MESSAGE);
   if (state.pendingPassword) return failure(state, '새 비밀번호를 입력하세요.');
-  const [command, ...args] = line.trim().split(/\s+/);
-  if (!command) return { state, output: [] };
-  if (!commandsFor(state.scenarioId).includes(command)) {
-    return failure(state, `이 실습에서 지원하지 않는 명령어입니다: ${command}. help로 사용할 수 있는 명령을 확인하세요.`);
+  const words = line.trim().split(/\s+/);
+  // The file lesson rejects admin commands even at its initial login screen.
+  if (!state.loggedIn && !(state.scenarioId === 'file-basics' && adminOnly.includes(words[0]))) {
+    return failure(state, '먼저 로그인하세요.');
   }
+  const sudo = state.scenarioId === 'admin-tasks' && words[0] === 'sudo';
+  const [command, ...args] = sudo ? words.slice(1) : words;
+  if (!command) return sudo ? failure(state, '사용법: sudo 명령') : { state, output: [] };
+  let result: Result;
   try {
-    return execute(state, command, args);
+    check(command !== 'sudo' && commandsFor(state.scenarioId).includes(command),
+      `이 실습에서 지원하지 않는 명령어입니다: ${command}. help로 사용할 수 있는 명령을 확인하세요.`);
+    result = execute(sudo ? { ...state, user: 'root' } : state, command, args);
   } catch (error) {
-    if (error instanceof CommandError) return failure(state, error.message);
-    throw error;
+    if (!(error instanceof CommandError)) throw error;
+    result = failure(state, error.message);
   }
+  if (!sudo) return result;
+  if (!state.sudoNoticeShown) result.output.unshift('실습에서는 sudo 비밀번호를 묻지 않습니다.');
+  return { ...result, state: { ...result.state, user: state.user, sudoNoticeShown: true } };
 }
