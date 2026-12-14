@@ -902,6 +902,108 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     ],
     load: () => import('./project-canvas-lab'),
   },
+  // =========================================================================
+  // M5: 컴퓨터 시스템 일반
+  // =========================================================================
+  {
+    id: 'number-logic-lab',
+    title: '진법·이진 연산·논리 회로 랩',
+    shortTitle: '진법·논리 회로 랩',
+    summary:
+      '진법 변환과 이진 사칙연산을 단계별로 살펴보고, 논리식을 간략화하기 전후의 진리표와 게이트 수를 비교합니다.',
+    category: 'system',
+    status: 'ready',
+    milestone: 'M5',
+    subjectIds: ['computer-systems'],
+    unitIds: ['6-1', '6-2'],
+    presets: [
+      {
+        id: 'base-arithmetic',
+        label: '진법 변환과 이진 사칙연산',
+        description:
+          '같은 수를 2·8·10·16진수로 나타내고, 이진 연산에서 자리올림과 오버플로가 언제 생기는지 확인합니다.',
+        tier: 'core',
+        defaultParams: { value: '45', fromBase: 10, bits: 8 },
+        missions: getMissionsForPreset('number-logic-lab', 'base-arithmetic'),
+      },
+      {
+        id: 'logic-circuit',
+        label: '논리식 간략화와 게이트 회로',
+        description:
+          '카르노 맵에서 이웃한 칸을 묶어 논리식을 간략화하고, 입력에 따라 회로의 출력이 어떻게 달라지는지 살펴봅니다.',
+        tier: 'core',
+        defaultParams: { variables: 3, minterms: [1, 3, 5, 7] },
+        missions: getMissionsForPreset('number-logic-lab', 'logic-circuit'),
+      },
+    ],
+    load: () => import('./number-logic-lab'),
+  },
+  {
+    id: 'os-resource-lab',
+    title: '운영체제 자원 관리 랩',
+    shortTitle: '자원 관리 랩',
+    summary:
+      '운영체제가 작업을 처리하는 순서에 따라 CPU 대기 시간과 디스크 헤드의 이동 거리가 어떻게 달라지는지 비교합니다.',
+    category: 'system',
+    status: 'ready',
+    milestone: 'M5',
+    subjectIds: ['computer-systems'],
+    unitIds: ['6-3'],
+    presets: [
+      {
+        id: 'cpu-scheduling',
+        label: 'CPU 스케줄링',
+        description:
+          'FCFS, SJF, 우선순위, 라운드 로빈의 실행 순서를 간트 차트에서 확인하고 평균 대기 시간과 평균 반환 시간을 비교합니다.',
+        tier: 'core',
+        defaultParams: { algorithm: 'FCFS', quantum: 4, workload: 'classic' },
+        missions: getMissionsForPreset('os-resource-lab', 'cpu-scheduling'),
+      },
+      {
+        id: 'disk-scheduling',
+        label: '디스크 스케줄링',
+        description:
+          '같은 요청을 FCFS, SSTF, SCAN, C-SCAN으로 처리할 때 디스크 헤드가 지나가는 경로와 총 이동 거리를 비교합니다.',
+        tier: 'core',
+        defaultParams: { algorithm: 'FCFS', head: 53, direction: 'up', workload: 'classic' },
+        missions: getMissionsForPreset('os-resource-lab', 'disk-scheduling'),
+      },
+    ],
+    load: () => import('./os-resource-lab'),
+  },
+  {
+    id: 'linux-terminal-lab',
+    title: '가상 리눅스 터미널 랩',
+    shortTitle: '리눅스 터미널 랩',
+    summary:
+      '가상 터미널에서 리눅스 명령어를 입력하고 파일의 위치와 소유자, 접근 권한이 어떻게 바뀌는지 확인합니다.',
+    category: 'system',
+    status: 'ready',
+    milestone: 'M5',
+    subjectIds: ['computer-systems'],
+    unitIds: ['6-4'],
+    presets: [
+      {
+        id: 'file-basics',
+        label: '로그인과 파일·디렉터리 기본 명령',
+        description:
+          '로그인한 뒤 현재 경로를 확인하고 파일을 복사하거나 옮기고 삭제하면서 디렉터리 트리의 변화를 살펴봅니다.',
+        tier: 'core',
+        defaultParams: { scenarioId: 'file-basics' },
+        missions: getMissionsForPreset('linux-terminal-lab', 'file-basics'),
+      },
+      {
+        id: 'users-permissions',
+        label: '사용자·그룹과 파일 권한',
+        description:
+          '사용자와 그룹을 만들고 파일의 소유자와 권한을 바꾼 뒤 누가 파일을 읽고 쓸 수 있는지 확인합니다.',
+        tier: 'core',
+        defaultParams: { scenarioId: 'users-permissions' },
+        missions: getMissionsForPreset('linux-terminal-lab', 'users-permissions'),
+      },
+    ],
+    load: () => import('./linux-terminal-lab'),
+  },
 ]);
 
 const labByIdMap = new Map<string, LabModuleMeta>(

@@ -921,6 +921,42 @@ export const DIRECT_CONCEPT_MAP: Record<string, LabTarget> = deepFreeze({
   },
 
   // === 6-1. 정보의 표현 ===
+  'sys-6-1-suui-chegye': {
+    labId: 'number-logic-lab',
+    presetId: 'base-arithmetic',
+  },
+  'sys-6-1-jinbeop-byeonhwan': {
+    labId: 'number-logic-lab',
+    presetId: 'base-arithmetic',
+  },
+  'sys-6-1-2jinsuwa-8jinsu-16jinsu': {
+    labId: 'number-logic-lab',
+    presetId: 'base-arithmetic',
+  },
+  'sys-6-1-ijinsu-deotsem': {
+    labId: 'number-logic-lab',
+    presetId: 'base-arithmetic',
+  },
+  'sys-6-1-ijinsu-ppaelsem': {
+    labId: 'number-logic-lab',
+    presetId: 'base-arithmetic',
+  },
+  'sys-6-1-ijinsu-gopsem': {
+    labId: 'number-logic-lab',
+    presetId: 'base-arithmetic',
+  },
+  'sys-6-1-ijinsu-nanutsem': {
+    labId: 'number-logic-lab',
+    presetId: 'base-arithmetic',
+  },
+  'sys-6-1-yangsuwa-eumsuui-pyohyeon': {
+    labId: 'number-logic-lab',
+    presetId: 'base-arithmetic',
+  },
+  'sys-6-1-2ui-bosu': {
+    labId: 'number-logic-lab',
+    presetId: 'base-arithmetic',
+  },
   'sys-6-1-silsu-pyohyeongwa-ocha': {
     labId: 'programming-basics-lab',
     presetId: 'types-and-arrays',
@@ -939,6 +975,30 @@ export const DIRECT_CONCEPT_MAP: Record<string, LabTarget> = deepFreeze({
   },
 
   // === 6-2. 컴퓨팅 시스템 ===
+  'sys-6-2-nonri-daesuui-gibon-beopchik': {
+    labId: 'number-logic-lab',
+    presetId: 'logic-circuit',
+  },
+  'sys-6-2-nonri-yeonsan': {
+    labId: 'number-logic-lab',
+    presetId: 'logic-circuit',
+  },
+  'sys-6-2-jinripyo': {
+    labId: 'number-logic-lab',
+    presetId: 'logic-circuit',
+  },
+  'sys-6-2-nonrisik-ganryakhwa': {
+    labId: 'number-logic-lab',
+    presetId: 'logic-circuit',
+  },
+  'sys-6-2-kareuno-maep': {
+    labId: 'number-logic-lab',
+    presetId: 'logic-circuit',
+  },
+  'sys-6-2-nonri-hoero-seolgye': {
+    labId: 'number-logic-lab',
+    presetId: 'logic-circuit',
+  },
   // 구성도에서 장치별 역할은 확인할 수 있지만 중심 장치 연결과 직접 연결을 비교할 수는 없다.
   'sys-6-2-neteuwokeu-guseong-yoso': {
     labId: 'network-lab',
@@ -951,6 +1011,78 @@ export const DIRECT_CONCEPT_MAP: Record<string, LabTarget> = deepFreeze({
   'sys-6-2-protocol': { labId: 'network-lab', presetId: 'packet-routing' },
   'sys-6-2-deiteo-songsusin': { labId: 'network-lab', presetId: 'packet-routing' },
   'sys-6-2-paekitgwa-rauting': { labId: 'network-lab', presetId: 'packet-routing' },
+
+  // === 6-3. 운영 체제의 자원 관리 ===
+  'sys-6-3-peuroseseuui-sangtae-byeonhwa': {
+    labId: 'os-resource-lab',
+    presetId: 'cpu-scheduling',
+  },
+  'sys-6-3-jawon-jeomyuwa-cpu-seukejulring': {
+    labId: 'os-resource-lab',
+    presetId: 'cpu-scheduling',
+  },
+  'sys-6-3-cpu-seukejulring-gibeop': {
+    labId: 'os-resource-lab',
+    presetId: 'cpu-scheduling',
+  },
+  'sys-6-3-fcfs': {
+    labId: 'os-resource-lab',
+    presetId: 'disk-scheduling',
+  },
+  'sys-6-3-sstf': {
+    labId: 'os-resource-lab',
+    presetId: 'disk-scheduling',
+  },
+  'sys-6-3-scan': {
+    labId: 'os-resource-lab',
+    presetId: 'disk-scheduling',
+  },
+  'sys-6-3-c-scan': {
+    labId: 'os-resource-lab',
+    presetId: 'disk-scheduling',
+  },
+
+  // === 6-4. 운영 체제의 운용 ===
+  'sys-6-4-rogeuin-gwajeong': {
+    labId: 'linux-terminal-lab',
+    presetId: 'file-basics',
+  },
+  'sys-6-4-mokrokgwa-hyeonjae-gyeongro-hwakin': {
+    labId: 'linux-terminal-lab',
+    presetId: 'file-basics',
+  },
+  'sys-6-4-direkteori-saengseong-idong-sakje': {
+    labId: 'linux-terminal-lab',
+    presetId: 'file-basics',
+  },
+  'sys-6-4-pail-boksa-ireum-byeongyeong-sakje': {
+    labId: 'linux-terminal-lab',
+    presetId: 'file-basics',
+  },
+  'sys-6-4-gibon-myeongryeongeoui-ye': {
+    labId: 'linux-terminal-lab',
+    presetId: 'file-basics',
+  },
+  'sys-6-4-sayongjawa-geurup-gwanri': {
+    labId: 'linux-terminal-lab',
+    presetId: 'users-permissions',
+  },
+  'sys-6-4-sayongja-bimilbeonho-gwanri': {
+    labId: 'linux-terminal-lab',
+    presetId: 'users-permissions',
+  },
+  'sys-6-4-pail-yuhyeonggwa-soyugwon': {
+    labId: 'linux-terminal-lab',
+    presetId: 'users-permissions',
+  },
+  'sys-6-4-pail-heogagwon': {
+    labId: 'linux-terminal-lab',
+    presetId: 'users-permissions',
+  },
+  'sys-6-4-gwanri-myeongryeongeoui-ye': {
+    labId: 'linux-terminal-lab',
+    presetId: 'users-permissions',
+  },
 });
 
 /**

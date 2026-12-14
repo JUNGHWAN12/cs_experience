@@ -721,6 +721,99 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
       },
     ],
   },
+
+  'number-logic-lab': {
+    'base-arithmetic': [
+      {
+        id: 'base-arithmetic-m1',
+        question:
+          '8비트로 5를 나타낸 뒤 맨 앞 비트만 바꾸면 −5가 될까요? 2의 보수로 구한 −5와 비교해 보세요.',
+        hint: '5를 2진수로 바꿔 8자리를 채우세요. 모든 비트를 뒤집고 1을 더한 결과와 맨 앞 비트만 바꾼 결과를 나란히 놓아 보세요.',
+      },
+      {
+        id: 'base-arithmetic-m2',
+        question:
+          '8비트로 127 + 1과 −1 + 1을 계산해 보세요. 맨 왼쪽 자리에서 올림이 생기는 식과 오버플로가 생기는 식은 각각 무엇인가요?',
+        hint: '맨 왼쪽 자리 밖으로 나가는 올림과 합이 8비트 부호 있는 정수의 범위(−128~127)를 벗어나는지는 따로 확인하세요.',
+      },
+    ],
+    'logic-circuit': [
+      {
+        id: 'logic-circuit-m1',
+        question:
+          '카르노 맵에서 1, 3, 5, 7번 칸을 묶으면 어떤 변수만 남나요? 간략화 전후의 게이트 수를 비교해 보세요.',
+        hint: '세 변수 A, B, C 중 네 칸에서 값이 한 번도 바뀌지 않는 변수를 찾아보세요.',
+      },
+      {
+        id: 'logic-circuit-m2',
+        question:
+          '논리식을 간략화하면 출력이 달라지는 입력이 있을까요? 세 변수의 입력 조합 8개를 진리표에서 확인해 보세요.',
+        hint: '처음에 선택한 칸의 번호와 간략화한 식의 출력이 1인 행의 번호를 비교해 보세요.',
+      },
+    ],
+  },
+
+  'os-resource-lab': {
+    'cpu-scheduling': [
+      {
+        id: 'cpu-scheduling-m1',
+        question:
+          '기본 작업을 FCFS와 SJF로 실행하면 평균 대기 시간이 얼마나 달라지나요? 긴 작업이 먼저 실행될 때 짧은 작업들이 얼마나 기다리는지 찾아보세요.',
+        hint: '간트 차트에서 P2와 P3가 처음 실행되는 시각을 각각 찾아 도착 시각을 빼 보세요.',
+      },
+      {
+        id: 'cpu-scheduling-m2',
+        question:
+          '라운드 로빈의 시간 할당량을 4로 두면 FCFS에 비해 어떤 작업이 먼저 끝나나요? 평균 반환 시간도 비교해 보세요.',
+        hint: '각 작업의 마지막 실행 구간이 끝난 시각에서 도착 시각을 빼면 반환 시간이 됩니다.',
+      },
+    ],
+    'disk-scheduling': [
+      {
+        id: 'disk-scheduling-m1',
+        question:
+          '헤드를 53에서 출발시키면 FCFS와 SSTF 중 어느 쪽의 총 이동 거리가 더 짧나요? 경로에서 차이가 큰 구간을 찾아보세요.',
+        hint: '요청이 들어온 순서대로 움직일 때와 현재 위치에서 가장 가까운 요청을 고를 때 헤드가 처음 어디로 가는지 살펴보세요.',
+      },
+      {
+        id: 'disk-scheduling-m2',
+        question:
+          '큰 번호 쪽으로 출발한 헤드가 디스크 끝에 닿으면 SCAN과 C-SCAN의 경로는 어떻게 갈라지나요? 총 이동 거리의 차이를 설명해 보세요.',
+        hint: '199에 도착한 뒤 다음에 지나는 위치를 찾아보세요. 반대쪽 끝으로 돌아가는 거리도 총 이동 거리에 들어갑니다.',
+      },
+    ],
+  },
+
+  'linux-terminal-lab': {
+    'file-basics': [
+      {
+        id: 'file-basics-m1',
+        question:
+          '로그인한 뒤 notes.txt를 복사하고 옮겨 보세요. cp와 mv를 실행할 때마다 디렉터리 트리에서 무엇이 달라지나요?',
+        hint: 'cp notes.txt copy.txt로 복사하고 mv copy.txt docs/로 옮기세요. ls와 ls docs로 원본과 복사본이 어디에 있는지 확인하세요.',
+      },
+      {
+        id: 'file-basics-m2',
+        question:
+          '가상 터미널에서 notes.txt의 복사본을 만든 뒤 rm으로 복사본만 지워 보세요. 지운 파일을 휴지통에서 찾을 수 있을까요?',
+        hint: 'cp notes.txt copy.txt로 복사한 뒤 rm copy.txt를 실행하세요. 삭제 안내와 디렉터리 트리에서 원본과 복사본을 확인해 보세요.',
+      },
+    ],
+    'users-permissions': [
+      {
+        id: 'users-permissions-m1',
+        question:
+          'report.txt의 권한을 644에서 600으로 바꾸면 누가 읽기 권한을 잃나요? ls -l로 바뀐 비트를 찾아보세요.',
+        hint: 'chmod 600 /home/student/report.txt 실행 전후에 ls -l /home/student로 소유자, 그룹, 기타 사용자의 권한을 차례로 읽어 보세요.',
+      },
+      {
+        id: 'users-permissions-m2',
+        question:
+          '소유자는 보고서를 읽고 쓰고, 같은 그룹은 읽기만 하고, 그 밖의 사용자는 접근할 수 없어야 합니다. 777 대신 어떤 권한을 줘야 할까요?',
+        hint: '읽기는 4, 쓰기는 2, 실행은 1입니다. 세 자리의 8진수를 구한 뒤 777을 주면 누가 보고서를 고칠 수 있는지 비교해 보세요.',
+      },
+    ],
+  },
 });
 
 export function getMissionsForPreset(
