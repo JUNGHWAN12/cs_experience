@@ -1,5 +1,5 @@
 import { getAllConcepts, resolveConceptId } from './curriculum';
-import { getLabById } from '../labs/registry';
+import { getLabById, getPlannedLabs } from '../labs/registry';
 import { deepFreeze } from '../lib/deepFreeze';
 import type { LabPreset, LabStatus } from '../labs/types';
 import type { Concept } from '../types/curriculum';
@@ -1017,6 +1017,15 @@ export function resolveConceptLab(concept: Concept): ConceptLabResolution {
   }
 
   return { ...NONE_RESOLUTION };
+}
+
+export function hasPlannedLabConcepts(): boolean {
+  return (
+    getPlannedLabs().length > 0 &&
+    getAllConcepts().some(
+      (concept) => resolveConceptLab(concept).labStatus === 'planned',
+    )
+  );
 }
 
 export function getConceptBadgeMeta(

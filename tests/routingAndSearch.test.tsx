@@ -23,7 +23,7 @@ import {
   searchConcepts,
 } from '../src/data/curriculum';
 import { getUnitMeta } from '../src/data/curriculumMeta';
-import { getLabById, getPlannedLabs, getReadyLabs } from '../src/labs/registry';
+import * as registry from '../src/labs/registry';
 import { decodeUrlParams, encodeUrlParams } from '../src/lib/prng';
 import {
   clearStudyData,
@@ -242,6 +242,23 @@ function renderApp(initialEntries: string[]) {
   );
 }
 
+function mockPlannedLab(id: string) {
+  const lab: LabModuleMeta = {
+    ...registry.getLabById('network-lab')!,
+    id,
+    status: 'planned',
+    load: undefined,
+  };
+  const ready = registry.getReadyLabs().filter((item) => item.id !== id);
+  const labs = [...ready, lab];
+  vi.spyOn(registry, 'getReadyLabs').mockReturnValue(ready);
+  vi.spyOn(registry, 'getPlannedLabs').mockReturnValue([lab]);
+  vi.spyOn(registry, 'getLabById').mockImplementation((labId) =>
+    labs.find((item) => item.id === labId),
+  );
+  return lab;
+}
+
 describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabShell', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -289,8 +306,8 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     ).toBeGreaterThanOrEqual(1);
 
     // All 23 ready labs rendered
-    expect(getReadyLabs()).toHaveLength(23);
-    for (const lab of getReadyLabs()) {
+    expect(registry.getReadyLabs()).toHaveLength(23);
+    for (const lab of registry.getReadyLabs()) {
       expect(screen.getByText(lab.title)).toBeInTheDocument();
     }
 
@@ -332,6 +349,8 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     await screen.findByRole('heading', { name: '일러두기' });
 
+    expect(screen.queryByText('체험 추가 예정')).not.toBeInTheDocument();
+    expect(screen.queryByText(/향후 공개될 체험 랩/)).not.toBeInTheDocument();
     expect(screen.getAllByText(/명시/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/확장/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/기본/).length).toBeGreaterThanOrEqual(1);
@@ -620,8 +639,8 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     await screen.findByRole('heading', { name: '인터랙티브 체험 랩' });
 
-    const readyLabs = getReadyLabs();
-    const plannedLabs = getPlannedLabs();
+    const readyLabs = registry.getReadyLabs();
+    const plannedLabs = registry.getPlannedLabs();
     expect(readyLabs).toHaveLength(23);
     expect(plannedLabs).toHaveLength(0);
 
@@ -639,6 +658,46 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     // Zero internal milestone codes
     const text = document.body.textContent ?? '';
     expect(text).not.toMatch(/\bM[1-4]\b/);
+  });
+
+  it('shows the directory preview, guide badge and curriculum links for a mapped planned lab', async () => {
+    const lab = mockPlannedLab('network-lab');
+    const directory = renderApp(['/labs']);
+    const summary = await screen.findByText('앞으로 추가될 체험 랩 보기 (1개)');
+    const details = summary.closest('details')!;
+    expect(details.open).toBe(false);
+    expect(within(details).getByText(lab.title)).toBeInTheDocument();
+    expect(details).not.toHaveTextContent(/\bM[1-4]\b/);
+    directory.unmount();
+
+    const guide = renderApp(['/guide']);
+    expect(await screen.findByText('체험 추가 예정')).toBeInTheDocument();
+    expect(screen.getByText(/향후 공개될 체험 랩/)).toBeInTheDocument();
+    guide.unmount();
+
+    renderApp(['/curriculum']);
+    const filter = await screen.findByLabelText('체험 상태');
+    expect(within(filter).getByText('체험 추가 예정')).toHaveValue('planned');
+    fireEvent.change(filter, { target: { value: 'planned' } });
+    const links = screen.getAllByRole('link', { name: '체험 추가 예정' });
+    expect(links).toHaveLength(screen.getAllByRole('article').length);
+    fireEvent.click(links[0]);
+    expect(
+      await screen.findByRole('heading', { name: lab.title }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('체험 추가 예정')).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/\bM[1-4]\b/);
+  });
+
+  it('omits the curriculum option when the only planned lab has no concept mapping', async () => {
+    mockPlannedLab('future-lab');
+    const guide = renderApp(['/guide']);
+    expect(await screen.findByText('체험 추가 예정')).toBeInTheDocument();
+    guide.unmount();
+
+    renderApp(['/curriculum']);
+    const filter = await screen.findByLabelText('체험 상태');
+    expect(within(filter).queryByText('체험 추가 예정')).not.toBeInTheDocument();
   });
 
   it('recovers cleanly on malformed /lab URL params, renders activated M4 labs & synthetic PlannedLabView, hides empty planned filter, and supports SubjectPage & 404 fallback', async () => {
@@ -761,7 +820,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
       value: { writeText: writeTextMock },
     });
 
-    const lab = getLabById('sorting-lab')!;
+    const lab = registry.getLabById('sorting-lab')!;
     const preset = lab.presets[0];
     const concept = getConceptById('info-1-3-selection-sort')!;
     const onTogglePresentation = vi.fn();
