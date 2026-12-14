@@ -100,8 +100,12 @@ export interface ContentElements {
   attitude: string[];
 }
 
+export type CurriculumKind = 'general' | 'vocational';
+
 export interface UnitCurriculumMeta {
   unitId: string;
+  kind?: CurriculumKind;
+  learningElements?: string[];
   hasOfficialPdf: boolean;
   coreIdeas: string[];
   contentElements: ContentElements;
@@ -111,6 +115,7 @@ export interface UnitCurriculumMeta {
 
 export interface SubjectMeta {
   subjectId: SubjectId;
+  kind?: CurriculumKind;
   natureSummary: string;
   goals: string[];
   hasOfficialPdf: boolean;
@@ -119,6 +124,7 @@ export interface SubjectMeta {
 
 export interface UnitOfficialCommentary {
   unitId: string;
+  kind?: CurriculumKind;
   hasOfficialPdf: boolean;
   sourceCitation: string;
   pdfNotice?: string;

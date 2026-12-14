@@ -1,9 +1,14 @@
 import { curriculum } from './curriculum';
 import type {
+  CurriculumKind,
   SubjectId,
   SubjectMeta,
   UnitCurriculumMeta,
 } from '../types/curriculum';
+
+export function getCurriculumKind(meta: { kind?: CurriculumKind } | undefined): CurriculumKind {
+  return meta?.kind ?? 'general';
+}
 
 const OFFICIAL_CITATION = '교육부 고시 제2022-33호 별책 10';
 export const SUBJECT_CITATIONS: Record<SubjectId, string> = {
@@ -95,9 +100,16 @@ export const SUBJECT_META: Record<SubjectId, SubjectMeta> = {
   },
   'computer-systems': {
     subjectId: 'computer-systems',
-    natureSummary: '',
-    goals: [],
-    hasOfficialPdf: false,
+    kind: 'vocational',
+    natureSummary:
+      '‘컴퓨터 시스템 일반’은 특성화 고등학교 및 산업수요 맞춤형 고등학교 학생들이 소프트웨어를 개발하고 시스템을 운용하거나 관리하는 전문 인력이 되기 위하여 전공 실무 과목을 배우기 전에 이수하여야 할 전공 일반 과목이다. 컴퓨터 시스템 및 소프트웨어에 대한 일반적인 지식과 기술을 습득하고, 이를 바탕으로 컴퓨터 시스템 운용 및 관리에 관한 직무 수행 능력과 디지털 문제 해결 역량을 키울 수 있도록 구성한 과목이다.\n\n이수하여야 할 내용은 정보의 표현, 컴퓨팅 시스템, 운영 체제의 자원 관리, 운영 체제의 운용 등이며, 컴퓨터 시스템의 기본 개념과 원리를 폭넓게 이해하고 운영 체제의 효율적인 운용 능력을 길러 미래 산업 기술에 대한 능동적 대처 능력과 직업적 요구를 효율적으로 수행할 수 있는 직업인의 디지털 역량을 기른다.',
+    goals: [
+      '첫째, 수의 체계와 디지털 정보의 연산 및 표현 방법의 원리 이해를 바탕으로 일상생활에서 사용하는 자료를 디지털 자료로 변환하는 과정을 통하여 컴퓨터 시스템을 이해하는 능동적인 태도를 기른다.',
+      '둘째, 컴퓨팅 시스템의 구성과 동작, 논리 연산과 논리 회로, 네트워크의 동작을 설명할 수 있고, 간단한 논리 회로를 설계할 수 있도록 하여 직무 수행 능력을 키워 컴퓨팅 사고력을 함양한다.',
+      '셋째, 운영 체제의 구성, 프로세스 관리, 주기억 장치 관리, 보조 기억 장치 관리, 가상기억 장치 관리, 입출력과 파일 관리에 대한 기본 개념과 원리를 이해하여 컴퓨팅 시스템을 효율적으로 운용하는 문제 해결 능력을 함양한다.',
+      '넷째, 운영 체제 운용에 필요한 기능을 습득함으로써 업무별, 상황별 목적에 맞게 효율적으로 활용할 수 있는 문제 해결 능력과 디지털 역량을 함양한다.',
+    ],
+    hasOfficialPdf: true,
     sourceCitation: SUBJECT_CITATIONS['computer-systems'],
   },
 };
@@ -612,6 +624,65 @@ export const UNIT_META: Record<string, UnitCurriculumMeta> = {
       ],
     },
     sourceCitation: SUBJECT_CITATIONS['info-science'],
+  },
+
+  // 6. 컴퓨터 시스템 일반
+  '6-1': {
+    unitId: '6-1',
+    kind: 'vocational',
+    hasOfficialPdf: true,
+    learningElements: [
+      '수의 체계',
+      '디지털 정보의 연산',
+      '디지털 정보의 표현',
+    ],
+    coreIdeas: [],
+    contentElements: { knowledge: [], process: [], attitude: [] },
+    sourceCitation: SUBJECT_CITATIONS['computer-systems'],
+  },
+  '6-2': {
+    unitId: '6-2',
+    kind: 'vocational',
+    hasOfficialPdf: true,
+    learningElements: [
+      '컴퓨팅 시스템의 구성과 동작',
+      '논리 연산과 논리 회로',
+      '네트워크의 이해',
+    ],
+    coreIdeas: [],
+    contentElements: { knowledge: [], process: [], attitude: [] },
+    sourceCitation: SUBJECT_CITATIONS['computer-systems'],
+  },
+  '6-3': {
+    unitId: '6-3',
+    kind: 'vocational',
+    hasOfficialPdf: true,
+    learningElements: [
+      '운영 체제의 구성',
+      '프로세스 관리',
+      '주기억 장치 관리',
+      '보조 기억 장치 관리',
+      '가상기억 장치 관리',
+      '입출력과 파일 관리',
+    ],
+    coreIdeas: [],
+    contentElements: { knowledge: [], process: [], attitude: [] },
+    sourceCitation: SUBJECT_CITATIONS['computer-systems'],
+  },
+  '6-4': {
+    unitId: '6-4',
+    kind: 'vocational',
+    hasOfficialPdf: true,
+    learningElements: [
+      '리눅스의 이해',
+      '기본 명령어',
+      '사용자 관리와 파일 시스템 관리',
+      '리눅스 관리자 명령어',
+      '네트워크 설정 명령어',
+    ],
+    coreIdeas: [],
+    contentElements: { knowledge: [], process: [], attitude: [] },
+    sourceCitation: SUBJECT_CITATIONS['computer-systems'],
   },
 };
 

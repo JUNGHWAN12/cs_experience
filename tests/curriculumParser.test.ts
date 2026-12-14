@@ -14,7 +14,13 @@ import {
   resolveConceptId,
   searchConcepts,
 } from '../src/data/curriculum';
-import { SUBJECT_CITATIONS, SUBJECT_META, UNIT_META, getUnitMeta } from '../src/data/curriculumMeta';
+import {
+  SUBJECT_CITATIONS,
+  SUBJECT_META,
+  UNIT_META,
+  getCurriculumKind,
+  getUnitMeta,
+} from '../src/data/curriculumMeta';
 import { loadSubjectCommentary } from '../src/data/pdfCommentary';
 import { RELATED_CONCEPT_GROUPS } from '../src/data/relatedConcepts';
 import type { ConceptIdLock, SubjectId } from '../src/types/curriculum';
@@ -27,6 +33,7 @@ const PDF_SUBJECT_IDS: readonly SubjectId[] = [
   'data-science',
   'sw-life',
   'info-science',
+  'computer-systems',
 ];
 
 /**
@@ -529,7 +536,16 @@ describe('curriculum parser, ID lock, official PDF metadata & standard verificat
     expect(() => parseCurriculumMarkdown(unknownStdMd, lockData)).toThrow();
   });
 
-  it('verifies 22 general units and commentary keys (S7)', async () => {
+  it('verifies official metadata and commentary for 22 general and 4 vocational units (S7)', async () => {
+    expect(getCurriculumKind(undefined)).toBe('general');
+    expect(SUBJECT_META['computer-systems'].kind).toBe('vocational');
+    expect(SUBJECT_META['computer-systems'].goals).toHaveLength(4);
+    const vocationalUnits: Record<string, { elements: number; codes: string[] }> = {
+      '6-1': { elements: 3, codes: [] },
+      '6-2': { elements: 3, codes: ['컴시 02-02', '컴시 02-03'] },
+      '6-3': { elements: 6, codes: [] },
+      '6-4': { elements: 5, codes: ['컴시 04-01'] },
+    };
     for (const subjectId of PDF_SUBJECT_IDS) {
       const meta = SUBJECT_META[subjectId];
       expect(meta.hasOfficialPdf).toBe(true);
@@ -558,10 +574,6 @@ describe('curriculum parser, ID lock, official PDF metadata & standard verificat
         expect(UNIT_META[unit.id]).toEqual(unitMeta);
         expect(unitMeta!.hasOfficialPdf).toBe(true);
         expect(unitMeta!.sourceCitation).toBe(SUBJECT_CITATIONS[subjectId]);
-        expect(unitMeta!.coreIdeas.length).toBeGreaterThan(0);
-        expect(unitMeta!.contentElements.knowledge.length).toBeGreaterThan(0);
-        expect(unitMeta!.contentElements.process.length).toBeGreaterThan(0);
-        expect(unitMeta!.contentElements.attitude.length).toBeGreaterThan(0);
 
         // UnitOfficialCommentary checks
         const commentary = commentaryMap[unit.id];
@@ -569,9 +581,30 @@ describe('curriculum parser, ID lock, official PDF metadata & standard verificat
         expect(commentary.unitId).toBe(unit.id);
         expect(commentary.hasOfficialPdf).toBe(true);
         expect(commentary.sourceCitation).toBe(SUBJECT_CITATIONS[subjectId]);
-        expect(commentary.considerations.length).toBeGreaterThan(0);
 
+        const kind = getCurriculumKind(unitMeta);
+        expect(kind).toBe(getCurriculumKind(SUBJECT_META[subjectId]));
+        expect(getCurriculumKind(commentary)).toBe(kind);
+        expect(kind).toBe(subjectId === 'computer-systems' ? 'vocational' : 'general');
         const commentaryCodes = Object.keys(commentary.standards);
+        if (kind === 'vocational') {
+          const { elements, codes } = vocationalUnits[unit.id];
+          expect(unitMeta!.learningElements).toHaveLength(elements);
+          expect(unitMeta!.coreIdeas).toEqual([]);
+          expect(unitMeta!.contentElements).toEqual({ knowledge: [], process: [], attitude: [] });
+          expect(commentaryCodes).toHaveLength(0);
+          expect(commentary.considerations).toHaveLength(codes.length);
+          for (const [i, code] of codes.entries()) {
+            expect(commentary.considerations[i].startsWith(`[${code}]`)).toBe(true);
+          }
+          continue;
+        }
+
+        expect(unitMeta!.coreIdeas.length).toBeGreaterThan(0);
+        expect(unitMeta!.contentElements.knowledge.length).toBeGreaterThan(0);
+        expect(unitMeta!.contentElements.process.length).toBeGreaterThan(0);
+        expect(unitMeta!.contentElements.attitude.length).toBeGreaterThan(0);
+        expect(commentary.considerations.length).toBeGreaterThan(0);
         expect(commentaryCodes.length).toBeGreaterThan(0);
         const unitStandardCodeSet = new Set(unit.standards.map((st) => st.code));
         for (const code of commentaryCodes) {
@@ -582,7 +615,7 @@ describe('curriculum parser, ID lock, official PDF metadata & standard verificat
       }
     }
 
-    expect(verifiedPdfUnitCount).toBe(22);
+    expect(verifiedPdfUnitCount).toBe(26);
   });
 
   it('matches all 115 verbatim PDF standards across six subjects', () => {
