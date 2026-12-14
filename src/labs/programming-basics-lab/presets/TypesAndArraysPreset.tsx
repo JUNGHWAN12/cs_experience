@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLabTabs } from '../../../components/useLabTabs';
 import {
   useStepPlayer,
   type StepPlaybackState,
@@ -333,6 +334,9 @@ export default function TypesAndArraysPreset({
     [curArrayStep.visitedIndices],
   );
   const chIdx = RGB_CHANNEL_INDEX[rgbChannel];
+  const { tabProps, panelProps } = useLabTabs(MODE_TABS, params.mode, (mode) =>
+    updateParams((prev) => ({ ...prev, mode })),
+  );
 
   return (
     <section
@@ -346,15 +350,13 @@ export default function TypesAndArraysPreset({
         aria-label="자료형과 배열 탐구 모드"
         className="grid grid-cols-1 gap-2 rounded-xl border border-[rgba(17,17,17,0.12)] bg-[#f4f4f4] p-2 sm:grid-cols-3"
       >
-        {MODE_TABS.map((tab) => {
+        {MODE_TABS.map((tab, index) => {
           const active = params.mode === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => updateParams((prev) => ({ ...prev, mode: tab.id }))}
+              {...tabProps(index)}
               className={`min-h-[44px] rounded-lg px-3 py-2 text-[14px] font-medium cursor-pointer transition-colors ${
                 active
                   ? 'bg-[#1a4be0] text-[#ffffff]'
@@ -368,8 +370,8 @@ export default function TypesAndArraysPreset({
       </div>
 
       {/* 모드 1: 실수 표현의 오차 */}
-      {params.mode === 'float-precision' && (
-        <div className="space-y-4">
+      <div {...panelProps('float-precision')} className="space-y-4">
+        {params.mode === 'float-precision' && <>
           <div className="rounded-xl border border-[rgba(17,17,17,0.12)] bg-[#f4f4f4] p-4 space-y-3">
             <p className={presentationMode ? 'text-[17px] text-[#595959]' : 'text-base text-[#595959]'}>
               컴퓨터는 실수를 2진 부동소수점(IEEE-754 64비트)으로 저장합니다. 0.1처럼 분모가 2의 거듭제곱이 아닌 소수는 무한소수로 반올림되어 미세한 오차가 생깁니다.
@@ -553,12 +555,12 @@ export default function TypesAndArraysPreset({
               </div>
             ))}
           </div>
-        </div>
-      )}
+        </>}
+      </div>
 
       {/* 모드 2: 변수·기본 자료형·변환·연산자·컬렉션 */}
-      {params.mode === 'types-and-cast' && (
-        <div className="space-y-4">
+      <div {...panelProps('types-and-cast')} className="space-y-4">
+        {params.mode === 'types-and-cast' && <>
           {/* 기본 자료형 4종 */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {BASIC_TYPE_CARDS.map((card) => (
@@ -768,12 +770,12 @@ export default function TypesAndArraysPreset({
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </>}
+      </div>
 
       {/* 모드 3: 1D 선형 메모리 + 2D 순회 + 3D RGB 텐서 */}
-      {params.mode === 'arrays-2d' && (
-        <div className="space-y-4">
+      <div {...panelProps('arrays-2d')} className="space-y-4">
+        {params.mode === 'arrays-2d' && <>
           <div className="rounded-xl border border-[rgba(17,17,17,0.12)] bg-[#f4f4f4] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[16px] font-medium text-[#111111]">
@@ -952,8 +954,8 @@ export default function TypesAndArraysPreset({
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </>}
+      </div>
     </section>
   );
 }

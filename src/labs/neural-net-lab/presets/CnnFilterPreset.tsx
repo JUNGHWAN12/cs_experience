@@ -804,7 +804,6 @@ export default function CnnFilterPreset({
 
         <div className="grid grid-cols-3 gap-2 sm:max-w-[420px]">
           {activeStep.terms.map((term) => {
-            const nonZero = term.product !== 0;
             return (
               <div
                 key={`mac-${term.kRow}-${term.kCol}`}
@@ -819,11 +818,7 @@ export default function CnnFilterPreset({
                 <div>
                   {term.pixel} × ({formatSignedInt(term.weight)})
                 </div>
-                <div
-                  className={`mt-0.5 font-semibold ${
-                    nonZero ? 'text-[#111111]' : 'text-[#8a8a8a]'
-                  }`}
-                >
+                <div className="mt-0.5 font-semibold">
                   = {formatSignedInt(term.product)}
                 </div>
               </div>
