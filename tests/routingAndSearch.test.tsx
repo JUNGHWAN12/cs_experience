@@ -516,8 +516,8 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     )) as HTMLSelectElement;
     const unitSelect = screen.getByLabelText(/^단원/) as HTMLSelectElement;
 
-    // All 22 units + "전체 단원" when subjectId is 'all'
-    expect(unitSelect.options).toHaveLength(23);
+    // All units + "전체 단원" when subjectId is 'all'
+    expect(unitSelect.options).toHaveLength(curriculumStats.unitCount + 1);
     expect(unitSelect.value).toBe('all');
 
     // Selecting 'info' restricts unit options to 1-1..1-5
@@ -547,7 +547,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     fireEvent.click(screen.getByRole('button', { name: '필터 초기화' }));
     expect(subjectSelect.value).toBe('all');
     expect(unitSelect.value).toBe('all');
-    expect(unitSelect.options).toHaveLength(23);
+    expect(unitSelect.options).toHaveLength(curriculumStats.unitCount + 1);
   });
 
   it('renders /unit/1-1 with official PDF coreIdeas, contentElements, async commentary accordion ([12정01-01]), and /unit/5-1 commentary', async () => {

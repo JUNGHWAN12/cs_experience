@@ -492,7 +492,7 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     );
     expect(stats.readyDirectOrGroup).toBe(272);
     expect(stats.plannedDirectOrGroup).toBe(0);
-    expect(stats.none).toBe(115);
+    expect(stats.none).toBe(185);
 
     // Prototype safety in resolveConceptLab
     const protoConcept: Concept = {

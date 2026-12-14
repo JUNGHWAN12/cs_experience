@@ -11,7 +11,7 @@ const SUBJECT_DEFS = {
   '6': { id: 'computer-systems', number: '06', code: 'SYS', short: 'sys' },
 };
 
-export const CURRICULUM_INVARIANTS = { subjects: 5, units: 22, standards: 98 };
+export const CURRICULUM_INVARIANTS = { subjects: 6, units: 26, standards: 115 };
 
 const VALID_BASES = new Set(['명시', '확장']);
 const VALID_LEVELS = new Set(['기본', '심화']);

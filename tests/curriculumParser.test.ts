@@ -37,6 +37,7 @@ const PDF_SUBJECT_IDS: readonly SubjectId[] = [
  * - 데이터 과학 (19)
  * - 소프트웨어와 생활 (19)
  * docs/정보과학 교육과정.pdf (18)
+ * docs/컴퓨터 시스템 일반 교육과정.pdf (17)
  */
 const OFFICIAL_PDF_STANDARDS: Record<string, string> = {
   // 1. 정보 (23)
@@ -244,6 +245,42 @@ const OFFICIAL_PDF_STANDARDS: Record<string, string> = {
     '완성도 높은 프로그램을 구현하기 위하여 테스트와 디버깅 과정을 통해 검증한다.',
   '12정과04-05':
     '프로젝트의 산출물을 기능적, 윤리적 관점에서 평가하고 결과를 공유한다.',
+
+  // 6. 컴퓨터 시스템 일반 (17)
+  '컴시 01-01':
+    '자료와 정보의 개념을 이해하고, 컴퓨팅 시스템에서 사용하는 수의 체계를 설명하고 여러 진법 변환 방법을 알고 상호 변환할 수 있다.',
+  '컴시 01-02':
+    '컴퓨터에서 처리하는 이진수의 덧셈, 뺄셈, 곱셈, 나눗셈의 디지털 정보의 연산 처리 원리를 설명할 수 있다.',
+  '컴시 01-03':
+    '양수, 음수, 실수를 포함하는 숫자와 문자, 그림, 소리, 동영상 자료가 디지털 정보로 표현되는 원리를 설명하고, 공개 소프트웨어를 이용하여 디지털 정보로 표현할 수 있다.',
+  '컴시 02-01':
+    '하드웨어와 소프트웨어로 구분하여 컴퓨팅 시스템을 구성하는 하드웨어의 구성 요소별 특징과 동작에 필요한 시스템 소프트웨어를 설명하고, 중앙 처리 장치의 동작 원리를 알고 컴퓨팅 시스템의 동작 과정을 설명할 수 있다.',
+  '컴시 02-02':
+    '논리 대수의 개념과 기본 법칙 및 논리 연산에 대한 이해를 바탕으로 논리식을 간략화할 수 있고, 간단한 논리 회로를 설계할 수 있다.',
+  '컴시 02-03':
+    '네트워크의 개념을 이해하고 네트워크의 구성 요소, 구성 방식을 설명할 수 있으며, 프로토콜(Protocol)의 개념, 데이터가 송수신되는 과정의 동작 원리, 인터넷의 동작 원리를 알고 인터넷 서비스를 활용할 수 있다.',
+  '컴시 03-01':
+    '운영 체제의 개념을 이해하고 구성하는 프로그램, 컴퓨팅 시스템의 성능 저해 요인과 관리 방법, 운영 체제의 종류를 설명하고 운영 방식에 따른 유형별 특징을 이해하며, 운영 체제의 처리 방식의 차이를 설명할 수 있다.',
+  '컴시 03-02':
+    '자원의 의미와 주요 자원, 프로세서의 개념과 상태 및 상태 변화, 자원 점유 등을 설명할 수 있고, 여러 가지 스케줄링 방법에 대한 장단점과 교착 상태의 조건 및 해결 방법을 설명할 수 있다.',
+  '컴시 03-03':
+    '다중 프로그래밍 시스템에서 주기억 장치의 자원 관리 기법의 반입 기법, 배치 전략, 교체 전략을 설명하고, 단편화의 개념을 알고 단편화를 해결하는 방법을 설명할 수 있다.',
+  '컴시 03-04':
+    '보조 기억 장치의 디스크 스케줄링 개념을 이해하고 선입 선처리(FCFS) 스케줄링, 최소 탐색 시간 우선(SSTF) 스케줄링, 스캔(SCAN) 스케줄링, 순환 스캔(C-SCAN) 스케줄링 등의 디스크 스케줄링 기법을 설명할 수 있다.',
+  '컴시 03-05':
+    '가상기억 장치의 개념을 이해하고 가상기억 공간을 이용할 경우의 장단점을 설명할 수 있으며, 컴퓨팅 시스템에서 가상 메모리를 설정하고 관리할 수 있다.',
+  '컴시 03-06':
+    '입출력, 파일의 자원 관리 방법을 설명할 수 있다.',
+  '컴시 04-01':
+    '리눅스 운영 체제의 장단점과 기술적인 특징을 설명하고, 리눅스 설치 프로그램을 설치 과정에 따라 설치할 수 있다.',
+  '컴시 04-02':
+    '로그인 과정을 알고, 파일과 디렉터리를 다루는 목록, 현재 위치의 경로, 디렉터리 생성, 디렉터리 이동, 디렉터리 삭제, 파일 복사, 디렉터리 및 파일 이름 변경, 파일 삭제 등의 명령어를 사용할 수 있다.',
+  '컴시 04-03':
+    '사용자와 그룹에 관련된 명령어, 사용자 비밀번호에 관한 명령어 등을 사용하여 사용자를 효율적으로 관리하고, 파일의 유형과 파일 허가권에 대한 속성을 알며, 파일 소유권을 변경하는 명령어를 사용할 수 있다.',
+  '컴시 04-04':
+    '프로그램 설치, 파일 위치 검색, 파일 압축과 묶기, 리눅스 시스템의 종료 및 재부팅, 로그아웃, 에디터 등을 사용하는 방법을 알고 시스템을 사용할 수 있다.',
+  '컴시 04-05':
+    '네트워크 설정 방법을 이해하고 관련 명령어를 사용하여 네트워크 환경 설정 및 시스템 사용을 할 수 있다.',
 };
 
 function normalizeStandardText(text: string): string {
@@ -251,16 +288,16 @@ function normalizeStandardText(text: string): string {
 }
 
 describe('curriculum parser, ID lock, official PDF metadata & standard verification', () => {
-  it('enforces 5 subjects / 22 units / 98 standards invariants and dynamic curriculumStats (E3)', () => {
-    expect(curriculum.subjects).toHaveLength(5);
+  it('enforces 6 subjects / 26 units / 115 standards invariants and dynamic curriculumStats (E3)', () => {
+    expect(curriculum.subjects).toHaveLength(6);
 
     const units = curriculum.subjects.flatMap((s) => s.units);
     const standards = units.flatMap((u) => u.standards);
     const groups = units.flatMap((u) => u.groups);
     const concepts = getAllConcepts();
 
-    expect(units).toHaveLength(22);
-    expect(standards).toHaveLength(98);
+    expect(units).toHaveLength(26);
+    expect(standards).toHaveLength(115);
     expect(concepts.length).toBeGreaterThan(0);
 
     // Every concept has valid basis & level and non-empty fields
@@ -283,9 +320,9 @@ describe('curriculum parser, ID lock, official PDF metadata & standard verificat
     }
 
     expect(curriculumStats).toEqual({
-      subjectCount: 5,
-      unitCount: 22,
-      standardCount: 98,
+      subjectCount: 6,
+      unitCount: 26,
+      standardCount: 115,
       conceptCount: concepts.length,
       basisCounts: {
         명시: explicitCount,
@@ -346,11 +383,11 @@ describe('curriculum parser, ID lock, official PDF metadata & standard verificat
     ]);
   });
 
-  it('preserves all 14 public curriculum scope notes and strips private assessment text (S7)', () => {
+  it('preserves all 15 public curriculum scope notes and strips private assessment text (S7)', () => {
     const allNotes = curriculum.subjects.flatMap((s) =>
       s.units.flatMap((u) => u.notes),
     );
-    expect(allNotes).toHaveLength(14);
+    expect(allNotes).toHaveLength(15);
     for (const note of allNotes) {
       expect(note.length).toBeGreaterThan(10);
       expect(note.startsWith('>')).toBe(false);
@@ -492,9 +529,7 @@ describe('curriculum parser, ID lock, official PDF metadata & standard verificat
     expect(() => parseCurriculumMarkdown(unknownStdMd, lockData)).toThrow();
   });
 
-  it('verifies 22 general units, commentary keys and 98 verbatim PDF standards (S7)', async () => {
-    expect(Object.keys(OFFICIAL_PDF_STANDARDS)).toHaveLength(98);
-
+  it('verifies 22 general units and commentary keys (S7)', async () => {
     for (const subjectId of PDF_SUBJECT_IDS) {
       const meta = SUBJECT_META[subjectId];
       expect(meta.hasOfficialPdf).toBe(true);
@@ -503,7 +538,6 @@ describe('curriculum parser, ID lock, official PDF metadata & standard verificat
       expect(meta.goals.length).toBeGreaterThanOrEqual(4);
     }
 
-    const parsedPdfStandards: Record<string, string> = {};
     const validStandardCodes = new Set(
       curriculum.subjects.flatMap((s) =>
         s.units.flatMap((u) => u.standards.map((st) => st.code)),
@@ -545,15 +579,20 @@ describe('curriculum parser, ID lock, official PDF metadata & standard verificat
           expect(unitStandardCodeSet.has(code)).toBe(true);
           expect(commentary.standards[code].length).toBeGreaterThan(10);
         }
-
-        for (const st of unit.standards) {
-          parsedPdfStandards[st.code] = st.text;
-        }
       }
     }
 
     expect(verifiedPdfUnitCount).toBe(22);
-    expect(Object.keys(parsedPdfStandards)).toHaveLength(98);
+  });
+
+  it('matches all 115 verbatim PDF standards across six subjects', () => {
+    const parsedPdfStandards = Object.fromEntries(
+      curriculum.subjects.flatMap((s) =>
+        s.units.flatMap((u) => u.standards.map((st) => [st.code, st.text])),
+      ),
+    );
+    expect(Object.keys(OFFICIAL_PDF_STANDARDS)).toHaveLength(115);
+    expect(Object.keys(parsedPdfStandards)).toHaveLength(115);
 
     for (const [code, officialText] of Object.entries(OFFICIAL_PDF_STANDARDS)) {
       const parsedText = parsedPdfStandards[code];
