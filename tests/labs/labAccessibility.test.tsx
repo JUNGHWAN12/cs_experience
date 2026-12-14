@@ -3,6 +3,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LabShell } from '../../src/components/LabShell';
 import { getLabById } from '../../src/labs/registry';
+import PathfindingLab from '../../src/labs/pathfinding-lab';
+import tokens from '../../src/styles/tokens.css?raw';
 import TypesAndArraysPreset from '../../src/labs/programming-basics-lab/presets/TypesAndArraysPreset';
 
 afterEach(() => {
@@ -88,4 +90,35 @@ it('links all programming mode tabs and moves selection and focus together', () 
   }
   fireEvent.click(tabs[1]);
   checkActive(1);
+});
+
+it('allows swiping a touch maze without painting and fits 15 non-overlapping cells', () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(any-pointer: coarse)' }));
+  render(<PathfindingLab {...runtime} presetId="maze-compare" />);
+  const grid = screen.getByTestId('pathfinding-grid');
+  const scrollTool = screen.getByRole('button', { name: /화면 이동/ });
+  const cell = screen.getByTestId('grid-cell-0-0');
+  expect(grid.parentElement).toHaveClass('overflow-x-auto');
+  expect(grid).toHaveClass('gap-[2px]', 'touch-auto');
+  expect(grid.style.gridTemplateColumns).toBe('repeat(15, minmax(44px, 1fr))');
+  expect(parseFloat(grid.style.minWidth)).toBeGreaterThanOrEqual(15 * 44 + 14 * 2);
+  expect(cell).toHaveClass('min-h-[44px]');
+  expect(scrollTool).toHaveAttribute('aria-pressed', 'true');
+  const initial = cell.getAttribute('aria-label');
+  expect(cell).toBeDisabled();
+  expect(fireEvent.pointerDown(cell)).toBe(true);
+  fireEvent.pointerMove(grid);
+  fireEvent.pointerUp(grid);
+  expect(cell).toHaveAttribute('aria-label', initial);
+
+  fireEvent.click(screen.getByRole('button', { name: /가중치 \(비용 5\)/ }));
+  expect(grid).toHaveClass('touch-canvas');
+  expect(tokens).toMatch(/\.touch-canvas\s*\{\s*touch-action:\s*none;/);
+  expect(cell).toBeEnabled();
+  fireEvent.pointerDown(cell);
+  fireEvent.pointerUp(grid);
+  expect(cell).toHaveAttribute('aria-label', '격자 (0, 0) 가중치 5');
+  fireEvent.click(scrollTool);
+  expect(grid).not.toHaveClass('touch-canvas');
+  expect(cell).toBeDisabled();
 });

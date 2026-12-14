@@ -30,7 +30,11 @@ import {
 } from './engine';
 
 type ActivePresetId = 'maze-compare' | 'astar-heuristic' | 'eight-puzzle';
-type BrushMode = 'wall' | 'weight' | 'empty' | 'start' | 'goal';
+type BrushMode = 'scroll' | 'wall' | 'weight' | 'empty' | 'start' | 'goal';
+
+function defaultBrushMode(): BrushMode {
+  return window.matchMedia?.('(any-pointer: coarse)').matches ? 'scroll' : 'wall';
+}
 
 interface MazeState {
   mazeTemplate: string;
@@ -61,6 +65,7 @@ const ALL_GRID_ALGORITHMS: readonly GridSearchAlgorithm[] = [
 ];
 
 const BRUSH_OPTIONS: readonly { id: BrushMode; label: string }[] = [
+  { id: 'scroll', label: '화면 이동 (스크롤)' },
   { id: 'wall', label: '벽 그리기' },
   { id: 'weight', label: '가중치 (비용 5)' },
   { id: 'empty', label: '지우개' },
@@ -210,7 +215,7 @@ export default function PathfindingLab({
     }),
   );
 
-  const [brushMode, setBrushMode] = useState<BrushMode>('wall');
+  const [brushMode, setBrushMode] = useState<BrushMode>(defaultBrushMode);
   const [scrambleNonce, setScrambleNonce] = useState(0);
 
   const callbacksRef = useRef({
@@ -248,7 +253,7 @@ export default function PathfindingLab({
               data: createMazeState(activePreset, initialParamsRef.current),
             },
       );
-      setBrushMode('wall');
+      setBrushMode(defaultBrushMode());
     }
   }, [activePreset, currentScopeKey]);
 
@@ -568,6 +573,7 @@ export default function PathfindingLab({
 
   const applyBrushAt = useCallback(
     (row: number, col: number) => {
+      if (brushMode === 'scroll') return;
       if (row < 0 || row >= GRID_ROWS || col < 0 || col >= GRID_COLS) {
         return;
       }
@@ -1158,6 +1164,7 @@ export default function PathfindingLab({
 
       {/* Interactive 15x11 Pointer-Drawable Grid */}
       <InteractiveSearchGrid
+        scrolling={brushMode === 'scroll'}
         grid={maze.grid}
         start={maze.start}
         goal={maze.goal}
@@ -1258,6 +1265,7 @@ export default function PathfindingLab({
 }
 
 interface InteractiveSearchGridProps {
+  scrolling: boolean;
   grid: GridCellType[][];
   start: GridPos;
   goal: GridPos;
@@ -1273,6 +1281,7 @@ interface InteractiveSearchGridProps {
 }
 
 function InteractiveSearchGrid({
+  scrolling,
   grid,
   start,
   goal,
@@ -1342,9 +1351,10 @@ function InteractiveSearchGrid({
         data-testid="pathfinding-grid"
         role="group"
         aria-label="15x11 길찾기 격자"
-        className="touch-canvas grid min-w-[630px] select-none gap-[2px]"
+        className={`grid select-none gap-[2px] ${scrolling ? 'touch-auto' : 'touch-canvas'}`}
         style={{
-          gridTemplateColumns: `repeat(${GRID_COLS}, minmax(0, 1fr))`,
+          minWidth: GRID_COLS * 44 + (GRID_COLS - 1) * 2,
+          gridTemplateColumns: `repeat(${GRID_COLS}, minmax(44px, 1fr))`,
         }}
         onPointerMove={handleContainerPointerMove}
         onPointerUp={stopDrawing}
@@ -1405,7 +1415,9 @@ function InteractiveSearchGrid({
                 data-grid-row={r}
                 data-grid-col={c}
                 aria-label={`격자 (${r}, ${c}) ${stateLabel}`}
+                disabled={scrolling}
                 onPointerDown={(e) => {
+                  if (scrolling) return;
                   e.preventDefault();
                   isDrawingRef.current = true;
                   lastKeyRef.current = null;
