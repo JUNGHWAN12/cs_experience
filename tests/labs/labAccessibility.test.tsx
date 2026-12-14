@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LabShell } from '../../src/components/LabShell';
 import { getLabById } from '../../src/labs/registry';
+import TypesAndArraysPreset from '../../src/labs/programming-basics-lab/presets/TypesAndArraysPreset';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -51,4 +52,40 @@ it('uses named desktop regions and preserves the selected mobile tab across resi
   resize(false);
   expect(sidebar.getByRole('tab', { selected: true })).toHaveAccessibleName('관련 개념');
   unmount();
+});
+
+const runtime = {
+  presentationMode: false,
+  seed: 7,
+  resetSignal: 0,
+  onParamsChange: vi.fn(),
+  onSummaryChange: vi.fn(),
+};
+
+it('links all programming mode tabs and moves selection and focus together', () => {
+  render(<TypesAndArraysPreset {...runtime} presetId="types-and-arrays" />);
+  const tabs = within(screen.getByRole('tablist')).getAllByRole('tab');
+  expect(tabs).toHaveLength(3);
+  for (const tab of tabs) {
+    const panel = document.getElementById(tab.getAttribute('aria-controls')!);
+    expect(panel).toHaveAttribute('role', 'tabpanel');
+    expect(panel).toHaveAttribute('aria-labelledby', tab.id);
+  }
+
+  function checkActive(index: number) {
+    expect(tabs.filter(tab => tab.tabIndex === 0)).toEqual([tabs[index]]);
+    expect(screen.getByRole('tab', { selected: true })).toBe(tabs[index]);
+    expect(screen.getByRole('tabpanel').id).toBe(tabs[index].getAttribute('aria-controls'));
+  }
+
+  checkActive(0);
+  for (const [key, index] of [
+    ['ArrowLeft', 2], ['ArrowRight', 0], ['ArrowRight', 1], ['End', 2], ['Home', 0],
+  ] as const) {
+    fireEvent.keyDown(screen.getByRole('tab', { selected: true }), { key });
+    checkActive(index);
+    expect(tabs[index]).toHaveFocus();
+  }
+  fireEvent.click(tabs[1]);
+  checkActive(1);
 });
