@@ -1,4 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLabTabs } from './useLabTabs';
 import { Link } from 'react-router-dom';
 import {
   Check,
@@ -149,41 +150,29 @@ export function LabShell({
   shareUrl,
   children,
 }: LabShellProps) {
-  const tabBaseId = useId();
   const [activeTab, setActiveTab] = useState<SidePanelTab>('missions');
-  const tabRefs = useRef<Record<SidePanelTab, HTMLButtonElement | null>>({
-    controls: null,
-    missions: null,
-    concepts: null,
-  });
+  const { tabProps, panelProps } = useLabTabs(SIDE_TABS, activeTab, setActiveTab);
+  // Match Tailwind's lg breakpoint, including changes to the browser's default font size.
+  const [desktopQuery] = useState(() => window.matchMedia?.('(min-width: 64rem)'));
+  const [stacked, setStacked] = useState(desktopQuery?.matches ?? false);
+
+  useEffect(() => {
+    if (!desktopQuery) return;
+    const sync = () => setStacked(desktopQuery.matches);
+    sync();
+    desktopQuery.addEventListener('change', sync);
+    return () => desktopQuery.removeEventListener('change', sync);
+  }, [desktopQuery]);
+
+  function sectionProps(id: SidePanelTab, label: string) {
+    return stacked ? { 'aria-label': label } : panelProps(id);
+  }
+
   const [completedMissionIds, setCompletedMissionIds] = useState<string[]>(() =>
     getCompletedMissions(lab.id, preset.id),
   );
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
   const mountedRef = useRef(true);
-
-  const handleTabKeyDown = (
-    e: KeyboardEvent<HTMLButtonElement>,
-    currentIndex: number,
-  ) => {
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowRight') {
-      nextIndex = (currentIndex + 1) % SIDE_TABS.length;
-    } else if (e.key === 'ArrowLeft') {
-      nextIndex = (currentIndex - 1 + SIDE_TABS.length) % SIDE_TABS.length;
-    } else if (e.key === 'Home') {
-      nextIndex = 0;
-    } else if (e.key === 'End') {
-      nextIndex = SIDE_TABS.length - 1;
-    }
-
-    if (nextIndex !== null) {
-      e.preventDefault();
-      const nextTabId = SIDE_TABS[nextIndex].id;
-      setActiveTab(nextTabId);
-      tabRefs.current[nextTabId]?.focus();
-    }
-  };
 
   useEffect(() => {
     mountedRef.current = true;
@@ -637,49 +626,37 @@ export function LabShell({
 
         {/* Right/Bottom Side Panel (Tablet portrait tabbed: 안내 · 요약 / 탐구 미션 / 관련 개념; Desktop stacked) */}
         <aside className="min-w-0 space-y-4">
-          <div
-            role="tablist"
-            aria-label="탐구 패널 전환"
-            className="flex gap-1.5 border-b border-[var(--p-line)] pb-2 lg:hidden"
-          >
-            {SIDE_TABS.map((tab, index) => {
-              const selected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  ref={(el) => {
-                    tabRefs.current[tab.id] = el;
-                  }}
-                  id={`${tabBaseId}-tab-${tab.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  aria-controls={`${tabBaseId}-panel-${tab.id}`}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setActiveTab(tab.id)}
-                  onKeyDown={(e) => handleTabKeyDown(e, index)}
-                  className={[
-                    'min-h-[44px] flex-1 rounded-[var(--r-btn)] border px-3 text-[14px] font-medium transition-colors',
-                    selected
-                      ? 'border-[var(--p-accent)] bg-[var(--p-surface)] text-[var(--p-accent)]'
-                      : 'border-[var(--p-line)] bg-[var(--p-bg)] text-[var(--p-muted)]',
-                  ].join(' ')}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          {!stacked && (
+            <div
+              role="tablist"
+              aria-label="탐구 패널 전환"
+              className="flex gap-1.5 border-b border-[var(--p-line)] pb-2"
+            >
+              {SIDE_TABS.map((tab, index) => {
+                const selected = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    {...tabProps(index)}
+                    className={[
+                      'min-h-[44px] flex-1 rounded-[var(--r-btn)] border px-3 text-[14px] font-medium transition-colors',
+                      selected
+                        ? 'border-[var(--p-accent)] bg-[var(--p-surface)] text-[var(--p-accent)]'
+                        : 'border-[var(--p-line)] bg-[var(--p-bg)] text-[var(--p-muted)]',
+                    ].join(' ')}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Panel 1: 안내 · 실험 요약 */}
           <section
-            role="tabpanel"
-            id={`${tabBaseId}-panel-controls`}
-            aria-labelledby={`${tabBaseId}-tab-controls`}
-            className={[
-              'rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4',
-              activeTab === 'controls' ? 'block' : 'hidden lg:block',
-            ].join(' ')}
+            {...sectionProps('controls', '현재 프리셋 안내')}
+            className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4"
           >
             <h2 className="text-[16px] font-medium text-[var(--p-ink)]">
               현재 프리셋 안내
@@ -719,13 +696,8 @@ export function LabShell({
 
           {/* Panel 2: 탐구 미션 */}
           <section
-            role="tabpanel"
-            id={`${tabBaseId}-panel-missions`}
-            aria-labelledby={`${tabBaseId}-tab-missions`}
-            className={[
-              'rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4',
-              activeTab === 'missions' ? 'block' : 'hidden lg:block',
-            ].join(' ')}
+            {...sectionProps('missions', '탐구 미션')}
+            className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4"
           >
             <div className="flex items-center justify-between gap-2 border-b border-[var(--p-line)] pb-2.5">
               <h2 className="text-[16px] font-medium text-[var(--p-ink)]">
@@ -786,13 +758,8 @@ export function LabShell({
 
           {/* Panel 3: 관련 개념 & 단원 */}
           <section
-            role="tabpanel"
-            id={`${tabBaseId}-panel-concepts`}
-            aria-labelledby={`${tabBaseId}-tab-concepts`}
-            className={[
-              'rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4',
-              activeTab === 'concepts' ? 'block' : 'hidden lg:block',
-            ].join(' ')}
+            {...sectionProps('concepts', '관련 단원 · 개념')}
+            className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4"
           >
             <h2 className="text-[16px] font-medium text-[var(--p-ink)]">
               관련 단원 · 개념

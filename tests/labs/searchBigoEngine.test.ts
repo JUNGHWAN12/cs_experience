@@ -418,6 +418,14 @@ describe('SearchBigoLab component (StrictMode)', () => {
     });
     expect(latestPlayback!.currentStep).toBe(2);
 
+    const excluded = screen.getAllByRole('button', { name: /이진 탐색 인덱스 .*제외됨/ });
+    for (const tile of excluded) {
+      expect(tile).toBeEnabled();
+      expect(tile.className).not.toMatch(/opacity-/);
+    }
+    expect(excluded.some(tile => tile.classList.contains('line-through'))).toBe(true);
+    expect(excluded.some(tile => tile.getAttribute('aria-label')?.endsWith(', 제외됨'))).toBe(true);
+
     // Increment resetSignal restores preset defaults and resets playback step to 0
     rerender(
       createElement(
@@ -550,6 +558,13 @@ describe('SearchBigoLab component (StrictMode)', () => {
     const o1Pill = screen.getByRole('button', { name: 'O(1)' });
     fireEvent.click(o1Pill);
     expect(o1Pill).toHaveAttribute('aria-pressed', 'false');
+    const hiddenBadge = screen.getByText('곡선 숨김');
+    expect(hiddenBadge.parentElement).toHaveTextContent('O(1)');
+    expect(hiddenBadge.parentElement?.parentElement).toHaveClass('border-dashed');
+    expect(hiddenBadge.parentElement?.parentElement?.className).not.toMatch(/opacity-/);
+    fireEvent.click(o1Pill);
+    expect(screen.queryByText('곡선 숨김')).toBeNull();
+    fireEvent.click(o1Pill);
 
     // Reset signal restores defaults
     rerender(

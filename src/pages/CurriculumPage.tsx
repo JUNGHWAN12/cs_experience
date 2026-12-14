@@ -5,8 +5,7 @@ import {
   curriculumStats,
   searchConcepts,
 } from '../data/curriculum';
-import { resolveConceptLab } from '../data/conceptLabMap';
-import { getPlannedLabs } from '../labs/registry';
+import { hasPlannedLabConcepts, resolveConceptLab } from '../data/conceptLabMap';
 import { getBookmarks, toggleBookmark } from '../lib/studyStorage';
 import { ConceptRow } from '../components/ConceptRow';
 import { STUDY_DATA_EVENT, notifyStudyDataChanged } from '../components/Layout';
@@ -30,7 +29,7 @@ export function CurriculumPage() {
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [bookmarks, setBookmarks] = useState<string[]>(() => getBookmarks());
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
-  const hasPlannedLabs = useMemo(() => getPlannedLabs().length > 0, []);
+  const showPlannedFilter = useMemo(hasPlannedLabConcepts, []);
 
   useEffect(() => {
     const sync = () => {
@@ -291,7 +290,7 @@ export function CurriculumPage() {
             >
               <option value="all">전체 상태</option>
               <option value="ready">바로 체험</option>
-              {hasPlannedLabs && (
+              {showPlannedFilter && (
                 <option value="planned">체험 추가 예정</option>
               )}
               <option value="reading">읽기·탐구 자료</option>

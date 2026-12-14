@@ -14,6 +14,20 @@ function formatKb(bytes) {
   return (bytes / 1024).toFixed(2);
 }
 
+function checkEntryCurriculum(content) {
+  // Sample each subject from the current build so copy edits don't invalidate the check.
+  const dataPath = path.join(rootDir, 'src/data/generated/curriculum.json');
+  const { subjects } = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+  const hasConcepts = subjects.some((subject) =>
+    content.includes(subject.units[0].groups[0].concepts[0].summary),
+  );
+  const hasMetadata = content.includes('natureSummary') && content.includes('contentElements');
+  if (hasConcepts || hasMetadata) {
+    console.error('Bundle budget FAILED: keep curriculum data and metadata out of the entry JS. Check static imports in the app shell.');
+    process.exit(1);
+  }
+}
+
 function findEntryJsFilename(html) {
   const scriptTagRegex = /<script\b[^>]*>/gi;
   for (const match of html.matchAll(scriptTagRegex)) {
@@ -73,6 +87,7 @@ function main() {
     const rawBytes = content.length;
     const gzipBytes = zlib.gzipSync(content).length;
     const isEntry = filename === entryFilename;
+    if (isEntry) checkEntryCurriculum(content);
     const budgetBytes = isEntry ? ENTRY_BUDGET_BYTES : CHUNK_BUDGET_BYTES;
     const passed = gzipBytes <= budgetBytes;
 

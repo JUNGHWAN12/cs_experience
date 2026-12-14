@@ -18,12 +18,14 @@ import App from '../src/App';
 import { LabShell } from '../src/components/LabShell';
 import { PlannedLabView } from '../src/components/PlannedLabView';
 import {
+  compactStandardCode,
   curriculumStats,
   getConceptById,
   searchConcepts,
 } from '../src/data/curriculum';
 import { getUnitMeta } from '../src/data/curriculumMeta';
-import { getLabById, getPlannedLabs, getReadyLabs } from '../src/labs/registry';
+import * as pdfCommentary from '../src/data/pdfCommentary';
+import * as registry from '../src/labs/registry';
 import { decodeUrlParams, encodeUrlParams } from '../src/lib/prng';
 import {
   clearStudyData,
@@ -242,6 +244,23 @@ function renderApp(initialEntries: string[]) {
   );
 }
 
+function mockPlannedLab(id: string) {
+  const lab: LabModuleMeta = {
+    ...registry.getLabById('network-lab')!,
+    id,
+    status: 'planned',
+    load: undefined,
+  };
+  const ready = registry.getReadyLabs().filter((item) => item.id !== id);
+  const labs = [...ready, lab];
+  vi.spyOn(registry, 'getReadyLabs').mockReturnValue(ready);
+  vi.spyOn(registry, 'getPlannedLabs').mockReturnValue([lab]);
+  vi.spyOn(registry, 'getLabById').mockImplementation((labId) =>
+    labs.find((item) => item.id === labId),
+  );
+  return lab;
+}
+
 describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabShell', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -259,7 +278,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     window.location.hash = '';
   });
 
-  it('renders HomePage (/) with all 5 subjects, dynamic conceptCount, all 23 ready labs, and zero internal milestone codes', async () => {
+  it('renders HomePage (/) with all 6 subjects, dynamic counts, all 23 ready labs, and zero internal milestone codes', async () => {
     renderApp(['/']);
 
     expect(document.querySelector('main#top')).toBeInTheDocument();
@@ -269,13 +288,17 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
       name: '정보과 인터랙티브 개념 탐구실',
     });
 
-    // All 5 subjects rendered
+    expect(screen.getByText(curriculumStats.subjectCount + '개 과목')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: '지금 바로 체험할 수 있는 랩' }))
+      .toHaveTextContent(curriculumStats.subjectCount + '개 과목');
+    expect(document.body).not.toHaveTextContent('5개 과목');
     for (const subjectName of [
       '정보',
       '인공지능 기초',
       '데이터 과학',
       '소프트웨어와 생활',
       '정보과학',
+      '컴퓨터 시스템 일반',
     ]) {
       expect(
         screen.getAllByText(subjectName, { exact: false }).length,
@@ -289,8 +312,8 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     ).toBeGreaterThanOrEqual(1);
 
     // All 23 ready labs rendered
-    expect(getReadyLabs()).toHaveLength(23);
-    for (const lab of getReadyLabs()) {
+    expect(registry.getReadyLabs()).toHaveLength(23);
+    for (const lab of registry.getReadyLabs()) {
       expect(screen.getByText(lab.title)).toBeInTheDocument();
     }
 
@@ -332,7 +355,11 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     await screen.findByRole('heading', { name: '일러두기' });
 
+    expect(screen.queryByText('체험 추가 예정')).not.toBeInTheDocument();
+    expect(screen.queryByText(/향후 공개될 체험 랩/)).not.toBeInTheDocument();
     expect(screen.getAllByText(/명시/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/학습 요소\(전문교과\)/)).toBeInTheDocument();
+    expect(screen.getByText(/운영 체제.*리눅스.*읽기/)).toBeInTheDocument();
     expect(screen.getAllByText(/확장/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/기본/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/심화/).length).toBeGreaterThanOrEqual(1);
@@ -497,8 +524,9 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     )) as HTMLSelectElement;
     const unitSelect = screen.getByLabelText(/^단원/) as HTMLSelectElement;
 
-    // All 22 units + "전체 단원" when subjectId is 'all'
-    expect(unitSelect.options).toHaveLength(23);
+    // All units + "전체 단원" when subjectId is 'all'
+    expect(curriculumStats.unitCount).toBe(26);
+    expect(unitSelect.options).toHaveLength(curriculumStats.unitCount + 1);
     expect(unitSelect.value).toBe('all');
 
     // Selecting 'info' restricts unit options to 1-1..1-5
@@ -528,10 +556,69 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     fireEvent.click(screen.getByRole('button', { name: '필터 초기화' }));
     expect(subjectSelect.value).toBe('all');
     expect(unitSelect.value).toBe('all');
-    expect(unitSelect.options).toHaveLength(23);
+    expect(unitSelect.options).toHaveLength(curriculumStats.unitCount + 1);
   });
 
-  it('renders /unit/1-1 with official PDF coreIdeas, contentElements, async commentary accordion ([12정01-01]), and clean /unit/5-1 notice', async () => {
+  it('finds the same concepts for 컴시01-01 and 컴시 01-01 without changing the displayed code', () => {
+    const expected = searchConcepts('컴시 01-01');
+    expect(expected.length).toBeGreaterThan(0);
+    expect(searchConcepts('컴시01-01')).toEqual(expected);
+    expect(searchConcepts('', { standardCode: '컴시01-01' })).toEqual(expected);
+    expect(searchConcepts('컴시\t01-01')).toEqual(expected);
+    expect(compactStandardCode(' 컴시 01-\t01\n')).toBe('컴시01-01');
+    expect(expected[0].standardRefs).toContainEqual(expect.objectContaining({ code: '컴시 01-01' }));
+  });
+
+  it('uses learning elements on every computer systems subject card', async () => {
+    renderApp(['/subject/computer-systems']);
+    await screen.findByRole('heading', { name: '컴퓨터 시스템 일반' });
+    expect(screen.getByText(/‘컴퓨터 시스템 일반’은 특성화 고등학교/)).toBeInTheDocument();
+    expect(screen.getByText(/첫째, 수의 체계와 디지털 정보의 연산/)).toBeInTheDocument();
+    for (const id of ['6-1', '6-2', '6-3', '6-4']) {
+      const card = screen.getByRole('link', { name: new RegExp('단원 ' + id) });
+      expect(card).toHaveTextContent(getUnitMeta(id)!.learningElements![0]);
+      expect(card).toHaveTextContent('개념 백과 · 학습 요소');
+      expect(card).not.toHaveTextContent('공식 해설');
+    }
+  });
+
+  it.each(['6-1', '6-3'])('shows learning elements and the no-commentary notice on /unit/%s', async (id) => {
+    renderApp(['/unit/' + id]);
+    const section = await screen.findByRole('region', { name: '학습 요소' });
+    const items = within(section).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual(getUnitMeta(id)!.learningElements);
+    if (id === '6-1') {
+      expect(items).toHaveLength(3);
+      const standards = screen.getByRole('region', { name: /^성취기준 \(/ });
+      expect(within(standards).getByText('[컴시 01-01]')).toBeInTheDocument();
+    }
+    expect(await screen.findByText('이 과목 원문에는 이 단원의 성취기준 해설과 적용 시 고려 사항이 없습니다.')).toBeVisible();
+    expect(screen.queryByRole('heading', { name: /핵심 아이디어|내용 요소/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/공식 성취기준 해설|고려 사항 보기/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['6-2', ['[컴시 02-02]', '[컴시 02-03]']],
+    ['6-4', ['[컴시 04-01]']],
+  ] as const)('shows only the available considerations and no standard commentary on /unit/%s', async (id, codes) => {
+    renderApp(['/unit/' + id]);
+    expect(await screen.findByText('이 과목 원문에는 성취기준 해설이 없습니다.')).toBeVisible();
+    expect(screen.queryByText(/공식 성취기준 해설/)).not.toBeInTheDocument();
+    const summary = screen.getByText(/성취기준 적용 시 고려 사항 보기/);
+    fireEvent.click(summary);
+    const notes = within(summary.closest('details')!).getAllByRole('listitem');
+    expect(notes).toHaveLength(codes.length);
+    notes.forEach((note, i) => expect(note.textContent?.startsWith(codes[i])).toBe(true));
+  });
+
+  it('distinguishes a failed vocational commentary load from missing source material', async () => {
+    vi.spyOn(pdfCommentary, 'loadSubjectCommentary').mockRejectedValueOnce(new Error('offline'));
+    renderApp(['/unit/6-2']);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/불러오지 못했습니다/);
+    expect(screen.queryByText(/이 과목 원문에는/)).not.toBeInTheDocument();
+  });
+
+  it('renders /unit/1-1 with official PDF coreIdeas, contentElements, async commentary accordion ([12정01-01]), and /unit/5-1 commentary', async () => {
     const unit11Meta = getUnitMeta('1-1')!;
     const { unmount } = renderApp(['/unit/1-1']);
 
@@ -569,11 +656,15 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     unmount();
 
-    // /unit/5-1 renders official PDF pending notice cleanly without broken accordions
     renderApp(['/unit/5-1']);
     await screen.findByRole('heading', { name: /5-1\. 프로그래밍/ });
     expect(screen.getAllByText(/별책 20/).length).toBeGreaterThanOrEqual(1);
-    expect(screen.queryByText(/공식 성취기준 해설 보기/)).not.toBeInTheDocument();
+    const explanation = await screen.findByText(/\[12정과01-02\].*해설/);
+    fireEvent.click(explanation);
+    expect(screen.getByText(/많은 알고리즘의 코드가 재귀적으로 구성되어/)).toBeVisible();
+    const notes = screen.getByText(/성취기준 적용 시 고려 사항 보기 \(2항목\)/);
+    fireEvent.click(notes);
+    expect(screen.getByText(/수학적 귀납법을 적용할 때/)).toBeVisible();
   });
 
   it('clears previous unit official commentary immediately when navigating from /unit/1-1 to /unit/5-1 without stale content', async () => {
@@ -604,10 +695,8 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
 
     await screen.findByRole('heading', { name: /5-1\. 프로그래밍/ });
     expect(screen.queryByText(/\[12정01-01\].*해설/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/공식 성취기준 해설 보기/)).not.toBeInTheDocument();
-    expect(
-      screen.queryByText(/성취기준 적용 시 고려 사항 보기/),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByText(/\[12정과01-02\].*해설/)).toBeInTheDocument();
+    expect(screen.getByText(/성취기준 적용 시 고려 사항 보기 \(2항목\)/)).toBeInTheDocument();
     expect(
       screen.queryByText(
         /네트워크의 개념과 구성요소, 유·무선 통신의 특성 등을 구체적인 예를 들어 설명/,
@@ -618,10 +707,12 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
   it('renders /labs with all 23 ready labs upfront and omits the planned <details> section without M1~M4 codes', async () => {
     renderApp(['/labs']);
 
-    await screen.findByRole('heading', { name: '인터랙티브 체험 랩' });
+    const title = await screen.findByRole('heading', { name: '인터랙티브 체험 랩' });
+    expect(title.closest('header')).toHaveTextContent(curriculumStats.subjectCount + '개 과목');
+    expect(document.body).not.toHaveTextContent('5개 과목');
 
-    const readyLabs = getReadyLabs();
-    const plannedLabs = getPlannedLabs();
+    const readyLabs = registry.getReadyLabs();
+    const plannedLabs = registry.getPlannedLabs();
     expect(readyLabs).toHaveLength(23);
     expect(plannedLabs).toHaveLength(0);
 
@@ -639,6 +730,46 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     // Zero internal milestone codes
     const text = document.body.textContent ?? '';
     expect(text).not.toMatch(/\bM[1-4]\b/);
+  });
+
+  it('shows the directory preview, guide badge and curriculum links for a mapped planned lab', async () => {
+    const lab = mockPlannedLab('network-lab');
+    const directory = renderApp(['/labs']);
+    const summary = await screen.findByText('앞으로 추가될 체험 랩 보기 (1개)');
+    const details = summary.closest('details')!;
+    expect(details.open).toBe(false);
+    expect(within(details).getByText(lab.title)).toBeInTheDocument();
+    expect(details).not.toHaveTextContent(/\bM[1-4]\b/);
+    directory.unmount();
+
+    const guide = renderApp(['/guide']);
+    expect(await screen.findByText('체험 추가 예정')).toBeInTheDocument();
+    expect(screen.getByText(/향후 공개될 체험 랩/)).toBeInTheDocument();
+    guide.unmount();
+
+    renderApp(['/curriculum']);
+    const filter = await screen.findByLabelText('체험 상태');
+    expect(within(filter).getByText('체험 추가 예정')).toHaveValue('planned');
+    fireEvent.change(filter, { target: { value: 'planned' } });
+    const links = screen.getAllByRole('link', { name: '체험 추가 예정' });
+    expect(links).toHaveLength(screen.getAllByRole('article').length);
+    fireEvent.click(links[0]);
+    expect(
+      await screen.findByRole('heading', { name: lab.title }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('체험 추가 예정')).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/\bM[1-4]\b/);
+  });
+
+  it('omits the curriculum option when the only planned lab has no concept mapping', async () => {
+    mockPlannedLab('future-lab');
+    const guide = renderApp(['/guide']);
+    expect(await screen.findByText('체험 추가 예정')).toBeInTheDocument();
+    guide.unmount();
+
+    renderApp(['/curriculum']);
+    const filter = await screen.findByLabelText('체험 상태');
+    expect(within(filter).queryByText('체험 추가 예정')).not.toBeInTheDocument();
   });
 
   it('recovers cleanly on malformed /lab URL params, renders activated M4 labs & synthetic PlannedLabView, hides empty planned filter, and supports SubjectPage & 404 fallback', async () => {
@@ -761,7 +892,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
       value: { writeText: writeTextMock },
     });
 
-    const lab = getLabById('sorting-lab')!;
+    const lab = registry.getLabById('sorting-lab')!;
     const preset = lab.presets[0];
     const concept = getConceptById('info-1-3-selection-sort')!;
     const onTogglePresentation = vi.fn();

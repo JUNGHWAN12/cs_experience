@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { curriculum, getAllConcepts, getConceptById } from '../src/data/curriculum';
+import { curriculum, getAllConcepts, getConceptById, getRelatedConcepts } from '../src/data/curriculum';
 import {
   DIRECT_CONCEPT_MAP,
   GROUP_LAB_MAP,
@@ -76,7 +76,20 @@ const ALL_SUBJECT_IDS: readonly SubjectId[] = [
   'data-science',
   'sw-life',
   'info-science',
+  'computer-systems',
 ];
+
+const SYSTEMS_MAPPINGS = [
+  ['sys-6-1-silsu-pyohyeongwa-ocha', 'programming-basics-lab', 'types-and-arrays'],
+  ['sys-6-1-munjaui-dijiteol-pyohyeon', 'compression-lab', 'digital-bits'],
+  ['sys-6-1-geurimui-dijiteol-pyohyeon', 'compression-lab', 'digital-bits'],
+  ['sys-6-1-soriui-dijiteol-pyohyeon', 'compression-lab', 'lossless-vs-lossy'],
+  ['sys-6-2-neteuwokeu-guseong-yoso', 'network-lab', 'wired-wireless'],
+  ['sys-6-2-yuseongwa-museon-yeongyeol', 'network-lab', 'wired-wireless'],
+  ['sys-6-2-protocol', 'network-lab', 'packet-routing'],
+  ['sys-6-2-deiteo-songsusin', 'network-lab', 'packet-routing'],
+  ['sys-6-2-paekitgwa-rauting', 'network-lab', 'packet-routing'],
+] as const;
 
 describe('23-lab plugin registry, content separation, honest mapping & study storage', () => {
   beforeEach(() => {
@@ -295,14 +308,65 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     expect(frozenCyclic.fn()).toBe(42);
   });
 
-  it('covers all 5 subjects with at least 1 ready lab (S3)', () => {
+  it('covers every subject with at least 1 ready lab (S3)', () => {
+    expect(curriculum.subjects.map((s) => s.id)).toEqual(ALL_SUBJECT_IDS);
     for (const subjectId of ALL_SUBJECT_IDS) {
       const subjectLabs = getLabsBySubject(subjectId);
       const readyInSubject = subjectLabs.filter((lab) => lab.status === 'ready');
       expect(
         readyInSubject.length,
-        `Subject ${subjectId} must have >= 1 ready lab in M1`,
+        `Subject ${subjectId} must have >= 1 ready lab`,
       ).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it.each(SYSTEMS_MAPPINGS)('maps %s directly to %s / %s', (id, labId, presetId) => {
+    expect(resolveConceptLab(getConceptById(id)!)).toMatchObject({
+      matchLevel: 'direct',
+      labStatus: 'ready',
+      labId,
+      presetId,
+    });
+  });
+
+  it('leaves other computer-systems concepts unmapped, including logic and all of 6-3 and 6-4', () => {
+    const supported = new Set<string>(SYSTEMS_MAPPINGS.map(([id]) => id));
+    for (const concept of getAllConcepts()) {
+      if (concept.subjectId !== 'computer-systems' || supported.has(concept.id)) continue;
+      expect(resolveConceptLab(concept).matchLevel, concept.title).toBe('none');
+    }
+  });
+
+  it('lists computer-systems labs only for the subject and units their concepts map to', () => {
+    const expectedLabs = new Set(SYSTEMS_MAPPINGS.map(([, labId]) => labId));
+    expect(new Set(getLabsBySubject('computer-systems').map((lab) => lab.id))).toEqual(expectedLabs);
+    for (const unit of curriculum.subjects.find((s) => s.id === 'computer-systems')!.units) {
+      const unitLabs = SYSTEMS_MAPPINGS
+        .filter(([id]) => getConceptById(id)!.unitId === unit.id)
+        .map(([, labId]) => labId);
+      expect(new Set(getLabsByUnit(unit.id).map((lab) => lab.id))).toEqual(new Set(unitLabs));
+    }
+  });
+
+  it('links overlapping concepts without associating base conversion or binary arithmetic with 1-2', () => {
+    for (const [systemsId, relatedId] of [
+      ['sys-6-2-neteuwokeu-guseong-yoso', 'info-1-1-neteuwokeuui-gaenyeomgwa-guseongyoso'],
+      ['sys-6-2-yuseongwa-museon-yeongyeol', 'info-1-1-yuseon-tongsin'],
+      ['sys-6-2-yuseongwa-museon-yeongyeol', 'info-1-1-museon-tongsin'],
+      ['sys-6-2-protocol', 'info-1-1-peurotokolgwa-gyecheung-gujo'],
+      ['sys-6-2-paekitgwa-rauting', 'info-1-1-paekit-gyohwangwa-rauting'],
+      ['sys-6-1-munjaui-dijiteol-pyohyeon', 'info-1-2-munja-pyohyeon'],
+      ['sys-6-1-geurimui-dijiteol-pyohyeon', 'info-1-2-imiji-pyohyeon'],
+      ['sys-6-1-soriui-dijiteol-pyohyeon', 'info-1-2-sori-pyohyeon'],
+      ['sys-6-1-silsu-pyohyeongwa-ocha', 'info-1-3-silsu-pyohyeonui-ocha'],
+      ['sys-6-2-nonri-yeonsan', 'ai-2-1-myeongje-nonri'],
+    ]) {
+      expect(getRelatedConcepts(systemsId).map((c) => c.id)).toContain(relatedId);
+      expect(getRelatedConcepts(relatedId).map((c) => c.id)).toContain(systemsId);
+    }
+    for (const concept of getAllConcepts()) {
+      if (concept.unitId !== '6-1' || !['A', 'B'].includes(concept.groupCode)) continue;
+      expect(getRelatedConcepts(concept.id).map((c) => c.unitId)).not.toContain('1-2');
     }
   });
 
@@ -490,9 +554,8 @@ describe('23-lab plugin registry, content separation, honest mapping & study sto
     expect(stats.readyDirectOrGroup + stats.plannedDirectOrGroup).toBe(
       stats.direct + stats.group,
     );
-    expect(stats.readyDirectOrGroup).toBe(272);
+    expect(stats.readyDirectOrGroup + stats.none).toBe(allConcepts.length);
     expect(stats.plannedDirectOrGroup).toBe(0);
-    expect(stats.none).toBe(115);
 
     // Prototype safety in resolveConceptLab
     const protoConcept: Concept = {

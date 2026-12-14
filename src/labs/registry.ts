@@ -5,7 +5,7 @@ import type { LabModuleMeta } from './types';
 
 export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
   // =========================================================================
-  // M1: 전 과목 균형 공개 (status: 'ready', 5개 과목 모두 1개 이상 커버)
+  // M1: 과목별 주요 개념을 다루는 첫 체험 랩 공개 (status: 'ready')
   // =========================================================================
   {
     id: 'iot-physical-lab',
@@ -106,8 +106,8 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     category: 'data',
     status: 'ready',
     milestone: 'M1',
-    subjectIds: ['info'],
-    unitIds: ['1-2'],
+    subjectIds: ['info', 'computer-systems'],
+    unitIds: ['1-2', '6-1'],
     presets: [
       {
         id: 'lossless-rle-huffman',
@@ -342,8 +342,8 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     category: 'system',
     status: 'ready',
     milestone: 'M2',
-    subjectIds: ['info'],
-    unitIds: ['1-1'],
+    subjectIds: ['info', 'computer-systems'],
+    unitIds: ['1-1', '6-2'],
     presets: [
       {
         id: 'wired-wireless',
@@ -375,8 +375,8 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     category: 'algorithm',
     status: 'ready',
     milestone: 'M2',
-    subjectIds: ['info'],
-    unitIds: ['1-3'],
+    subjectIds: ['info', 'computer-systems'],
+    unitIds: ['1-3', '6-1'],
     presets: [
       {
         id: 'control-flow-tracer',

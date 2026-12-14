@@ -1,5 +1,5 @@
 /**
- * Truly identical concepts appearing across multiple units (Appendix D / E5).
+ * Concepts with overlapping content across units (Appendix D / E5).
  * Explicitly excludes name-only collisions:
  * - '구성 요소' (1-1 IoT vs 4-2 웨어러블 장치)
  * - '대표 예제' (5-1 재귀 vs 5-3 상태 공간 전체 탐색)
@@ -31,4 +31,19 @@ export const RELATED_CONCEPT_GROUPS: readonly (readonly string[])[] = [
   ['ai-2-2-bunryu-pyeongga-jipyo', 'data-3-3-bunryu-pyeongga-jipyo'],
   // 결과 공유 (3-4, 5-4)
   ['data-3-4-gyeolgwa-gongyu', 'cs-5-4-gyeolgwa-gongyu'],
+
+  // 문자·그림·소리의 디지털 표현 (1-2, 6-1)
+  ['info-1-2-munja-pyohyeon', 'sys-6-1-munjaui-dijiteol-pyohyeon'],
+  ['info-1-2-imiji-pyohyeon', 'sys-6-1-geurimui-dijiteol-pyohyeon'],
+  ['info-1-2-sori-pyohyeon', 'sys-6-1-soriui-dijiteol-pyohyeon'],
+  // 실수 표현의 오차 (1-3, 6-1)
+  ['info-1-3-silsu-pyohyeonui-ocha', 'sys-6-1-silsu-pyohyeongwa-ocha'],
+  // 네트워크 구성 요소, 유선·무선 통신, 프로토콜, 패킷과 라우팅 (1-1, 6-2)
+  ['info-1-1-neteuwokeuui-gaenyeomgwa-guseongyoso', 'sys-6-2-neteuwokeu-guseong-yoso'],
+  ['info-1-1-yuseon-tongsin', 'sys-6-2-yuseongwa-museon-yeongyeol'],
+  ['info-1-1-museon-tongsin', 'sys-6-2-yuseongwa-museon-yeongyeol'],
+  ['info-1-1-peurotokolgwa-gyecheung-gujo', 'sys-6-2-protocol'],
+  ['info-1-1-paekit-gyohwangwa-rauting', 'sys-6-2-paekitgwa-rauting'],
+  // 명제 논리의 논리 연산 (2-1, 6-2)
+  ['ai-2-1-myeongje-nonri', 'sys-6-2-nonri-yeonsan'],
 ];

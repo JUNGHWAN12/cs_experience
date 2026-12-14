@@ -1548,6 +1548,290 @@
     "cs-5-4-gyeolgwa-gongyu": {
       "unitId": "5-4",
       "title": "결과 공유"
+    },
+    "sys-6-1-jaryowa-jeongbo": {
+      "unitId": "6-1",
+      "title": "자료와 정보"
+    },
+    "sys-6-1-suui-chegye": {
+      "unitId": "6-1",
+      "title": "수의 체계"
+    },
+    "sys-6-1-jinbeop-byeonhwan": {
+      "unitId": "6-1",
+      "title": "진법 변환"
+    },
+    "sys-6-1-2jinsuwa-8jinsu-16jinsu": {
+      "unitId": "6-1",
+      "title": "2진수와 8진수·16진수"
+    },
+    "sys-6-1-ijinsu-deotsem": {
+      "unitId": "6-1",
+      "title": "이진수 덧셈"
+    },
+    "sys-6-1-ijinsu-ppaelsem": {
+      "unitId": "6-1",
+      "title": "이진수 뺄셈"
+    },
+    "sys-6-1-ijinsu-gopsem": {
+      "unitId": "6-1",
+      "title": "이진수 곱셈"
+    },
+    "sys-6-1-ijinsu-nanutsem": {
+      "unitId": "6-1",
+      "title": "이진수 나눗셈"
+    },
+    "sys-6-1-yangsuwa-eumsuui-pyohyeon": {
+      "unitId": "6-1",
+      "title": "양수와 음수의 표현"
+    },
+    "sys-6-1-2ui-bosu": {
+      "unitId": "6-1",
+      "title": "2의 보수"
+    },
+    "sys-6-1-silsu-pyohyeongwa-ocha": {
+      "unitId": "6-1",
+      "title": "실수 표현과 오차"
+    },
+    "sys-6-1-munjaui-dijiteol-pyohyeon": {
+      "unitId": "6-1",
+      "title": "문자의 디지털 표현"
+    },
+    "sys-6-1-geurimui-dijiteol-pyohyeon": {
+      "unitId": "6-1",
+      "title": "그림의 디지털 표현"
+    },
+    "sys-6-1-soriui-dijiteol-pyohyeon": {
+      "unitId": "6-1",
+      "title": "소리의 디지털 표현"
+    },
+    "sys-6-1-dongyeongsangui-dijiteol-pyohyeon": {
+      "unitId": "6-1",
+      "title": "동영상의 디지털 표현"
+    },
+    "sys-6-1-gonggae-sopeuteuweeo-hwalyong": {
+      "unitId": "6-1",
+      "title": "공개 소프트웨어 활용"
+    },
+    "sys-6-2-hadeuweeoui-guseong-yoso": {
+      "unitId": "6-2",
+      "title": "하드웨어의 구성 요소"
+    },
+    "sys-6-2-siseutem-sopeuteuweeo": {
+      "unitId": "6-2",
+      "title": "시스템 소프트웨어"
+    },
+    "sys-6-2-cpu": {
+      "unitId": "6-2",
+      "title": "중앙 처리 장치(CPU)의 동작"
+    },
+    "sys-6-2-nonri-daesuui-gibon-beopchik": {
+      "unitId": "6-2",
+      "title": "논리 대수의 기본 법칙"
+    },
+    "sys-6-2-nonri-yeonsan": {
+      "unitId": "6-2",
+      "title": "논리 연산"
+    },
+    "sys-6-2-jinripyo": {
+      "unitId": "6-2",
+      "title": "진리표"
+    },
+    "sys-6-2-nonrisik-ganryakhwa": {
+      "unitId": "6-2",
+      "title": "논리식 간략화"
+    },
+    "sys-6-2-kareuno-maep": {
+      "unitId": "6-2",
+      "title": "카르노 맵"
+    },
+    "sys-6-2-nonri-hoero-seolgye": {
+      "unitId": "6-2",
+      "title": "논리 회로 설계"
+    },
+    "sys-6-2-neteuwokeu-guseong-yoso": {
+      "unitId": "6-2",
+      "title": "네트워크 구성 요소"
+    },
+    "sys-6-2-neteuwokeu-guseong-bangsik": {
+      "unitId": "6-2",
+      "title": "네트워크 구성 방식"
+    },
+    "sys-6-2-yuseongwa-museon-yeongyeol": {
+      "unitId": "6-2",
+      "title": "유선과 무선 연결"
+    },
+    "sys-6-2-protocol": {
+      "unitId": "6-2",
+      "title": "프로토콜(Protocol)"
+    },
+    "sys-6-2-deiteo-songsusin": {
+      "unitId": "6-2",
+      "title": "데이터 송수신"
+    },
+    "sys-6-2-paekitgwa-rauting": {
+      "unitId": "6-2",
+      "title": "패킷과 라우팅"
+    },
+    "sys-6-2-inteonetui-dongjakgwa-seobiseu": {
+      "unitId": "6-2",
+      "title": "인터넷의 동작과 서비스"
+    },
+    "sys-6-3-unyeong-chejeui-guseong": {
+      "unitId": "6-3",
+      "title": "운영 체제의 구성"
+    },
+    "sys-6-3-unyeong-chejeui-yuhyeonggwa-cheori-bangsik": {
+      "unitId": "6-3",
+      "title": "운영 체제의 유형과 처리 방식"
+    },
+    "sys-6-3-seongneung-jeohae-yoingwa-gwanri": {
+      "unitId": "6-3",
+      "title": "성능 저해 요인과 관리"
+    },
+    "sys-6-3-peuroseseuui-sangtae-byeonhwa": {
+      "unitId": "6-3",
+      "title": "프로세스의 상태 변화"
+    },
+    "sys-6-3-jawon-jeomyuwa-cpu-seukejulring": {
+      "unitId": "6-3",
+      "title": "자원 점유와 CPU 스케줄링"
+    },
+    "sys-6-3-cpu-seukejulring-gibeop": {
+      "unitId": "6-3",
+      "title": "CPU 스케줄링 기법"
+    },
+    "sys-6-3-gyochak-sangtae": {
+      "unitId": "6-3",
+      "title": "교착 상태"
+    },
+    "sys-6-3-banip-gibeopgwa-gyoche-jeonryak": {
+      "unitId": "6-3",
+      "title": "반입 기법과 교체 전략"
+    },
+    "sys-6-3-baechi-jeonryak": {
+      "unitId": "6-3",
+      "title": "배치 전략"
+    },
+    "sys-6-3-danpyeonhwa": {
+      "unitId": "6-3",
+      "title": "단편화"
+    },
+    "sys-6-3-fcfs": {
+      "unitId": "6-3",
+      "title": "선입 선처리(FCFS)"
+    },
+    "sys-6-3-sstf": {
+      "unitId": "6-3",
+      "title": "최소 탐색 시간 우선(SSTF)"
+    },
+    "sys-6-3-scan": {
+      "unitId": "6-3",
+      "title": "스캔(SCAN)"
+    },
+    "sys-6-3-c-scan": {
+      "unitId": "6-3",
+      "title": "순환 스캔(C-SCAN)"
+    },
+    "sys-6-3-gasanggieok-jangchi": {
+      "unitId": "6-3",
+      "title": "가상기억 장치"
+    },
+    "sys-6-3-gasang-memori-seoljeong": {
+      "unitId": "6-3",
+      "title": "가상 메모리 설정"
+    },
+    "sys-6-3-peiji-gyoche-algorijeum": {
+      "unitId": "6-3",
+      "title": "페이지 교체 알고리즘"
+    },
+    "sys-6-3-ipchulryeok-gwanri": {
+      "unitId": "6-3",
+      "title": "입출력 관리"
+    },
+    "sys-6-3-pail-gwanri": {
+      "unitId": "6-3",
+      "title": "파일 관리"
+    },
+    "sys-6-4-rinukseuui-teukjinggwa-seolchi-gwajeong": {
+      "unitId": "6-4",
+      "title": "리눅스의 특징과 설치 과정"
+    },
+    "sys-6-4-dyueol-buting": {
+      "unitId": "6-4",
+      "title": "듀얼 부팅"
+    },
+    "sys-6-4-virtual-machine": {
+      "unitId": "6-4",
+      "title": "가상 머신(Virtual Machine)"
+    },
+    "sys-6-4-wsl": {
+      "unitId": "6-4",
+      "title": "WSL"
+    },
+    "sys-6-4-rogeuin-gwajeong": {
+      "unitId": "6-4",
+      "title": "로그인 과정"
+    },
+    "sys-6-4-mokrokgwa-hyeonjae-gyeongro-hwakin": {
+      "unitId": "6-4",
+      "title": "목록과 현재 경로 확인"
+    },
+    "sys-6-4-direkteori-saengseong-idong-sakje": {
+      "unitId": "6-4",
+      "title": "디렉터리 생성·이동·삭제"
+    },
+    "sys-6-4-pail-boksa-ireum-byeongyeong-sakje": {
+      "unitId": "6-4",
+      "title": "파일 복사·이름 변경·삭제"
+    },
+    "sys-6-4-gibon-myeongryeongeoui-ye": {
+      "unitId": "6-4",
+      "title": "기본 명령어의 예"
+    },
+    "sys-6-4-sayongjawa-geurup-gwanri": {
+      "unitId": "6-4",
+      "title": "사용자와 그룹 관리"
+    },
+    "sys-6-4-sayongja-bimilbeonho-gwanri": {
+      "unitId": "6-4",
+      "title": "사용자 비밀번호 관리"
+    },
+    "sys-6-4-pail-yuhyeonggwa-soyugwon": {
+      "unitId": "6-4",
+      "title": "파일 유형과 소유권"
+    },
+    "sys-6-4-pail-heogagwon": {
+      "unitId": "6-4",
+      "title": "파일 허가권"
+    },
+    "sys-6-4-gwanri-myeongryeongeoui-ye": {
+      "unitId": "6-4",
+      "title": "관리 명령어의 예"
+    },
+    "sys-6-4-peurogeuraem-seolchiwa-pail-wichi-geomsaek": {
+      "unitId": "6-4",
+      "title": "프로그램 설치와 파일 위치 검색"
+    },
+    "sys-6-4-pail-apchukgwa-mukgi": {
+      "unitId": "6-4",
+      "title": "파일 압축과 묶기"
+    },
+    "sys-6-4-rogeuaut-jongryo-jaebuting": {
+      "unitId": "6-4",
+      "title": "로그아웃·종료·재부팅"
+    },
+    "sys-6-4-neteuwokeu-hwangyeong-seoljeong": {
+      "unitId": "6-4",
+      "title": "네트워크 환경 설정"
+    },
+    "sys-6-4-neteuwokeu-myeongryeongeoui-ye": {
+      "unitId": "6-4",
+      "title": "네트워크 명령어의 예"
+    },
+    "sys-6-4-editeo-sayong": {
+      "unitId": "6-4",
+      "title": "에디터 사용"
     }
   },
   "aliases": {}

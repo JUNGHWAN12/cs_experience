@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import { curriculumStats } from '../data/curriculum';
+import { curriculumSources } from '../data/curriculumMeta';
 import { getMappingStats } from '../data/conceptLabMap';
-import { getReadyLabs } from '../labs/registry';
+import { getPlannedLabs, getReadyLabs } from '../labs/registry';
 import { clearStudyData, getBookmarks } from '../lib/studyStorage';
 import { STUDY_DATA_EVENT, notifyStudyDataChanged } from '../components/Layout';
 
@@ -15,6 +16,7 @@ export function GuidePage() {
 
   const mappingStats = getMappingStats();
   const readyLabsCount = getReadyLabs().length;
+  const hasPlannedLabs = getPlannedLabs().length > 0;
 
   useEffect(() => {
     const sync = () => {
@@ -72,7 +74,7 @@ export function GuidePage() {
                   </span>
                 </dt>
                 <dd className="mt-1 leading-relaxed text-[var(--p-muted)]">
-                  2022 개정 교육과정 원문의 성취기준, 내용 요소, 공식 성취기준 해설에 직접 제시된 개념입니다.
+                  2022 개정 교육과정 원문의 성취기준, 내용 요소, 학습 요소(전문교과), 공식 성취기준 해설에 직접 제시된 개념입니다.
                 </dd>
               </div>
 
@@ -153,7 +155,9 @@ export function GuidePage() {
           을 실습할 수 있습니다.
         </p>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div
+          className={`grid grid-cols-1 gap-3 ${hasPlannedLabs ? 'sm:grid-cols-2' : 'md:grid-cols-3'}`}
+        >
           <div className="rounded-[var(--r-md)] border border-[var(--p-line)] p-4">
             <span className="inline-flex rounded-[6px] bg-[var(--p-action)] px-2.5 py-1 text-[13px] font-medium text-[var(--p-action-ink)]">
               맞춤 체험
@@ -170,20 +174,23 @@ export function GuidePage() {
               같은 성취기준 묶음에 속한 관련 체험 랩으로 연결됩니다.
             </p>
           </div>
-          <div className="rounded-[var(--r-md)] border border-[var(--p-line)] p-4">
-            <span className="inline-flex rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2.5 py-1 text-[13px] text-[var(--p-muted)]">
-              체험 추가 예정
-            </span>
-            <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
-              향후 공개될 체험 랩과 연결 예정이며, 예정된 탐구 주제를 미리 확인할 수 있습니다.
-            </p>
-          </div>
+          {hasPlannedLabs && (
+            <div className="rounded-[var(--r-md)] border border-[var(--p-line)] p-4">
+              <span className="inline-flex rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2.5 py-1 text-[13px] text-[var(--p-muted)]">
+                체험 추가 예정
+              </span>
+              <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
+                향후 공개될 체험 랩과 연결 예정이며, 예정된 탐구 주제를 미리 확인할 수 있습니다.
+              </p>
+            </div>
+          )}
           <div className="rounded-[var(--r-md)] border border-[var(--p-line)] p-4">
             <span className="inline-flex rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2.5 py-1 text-[13px] text-[var(--p-muted)]">
               읽기·탐구 자료
             </span>
             <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
               진로 설계, 저작권, 디지털 윤리, 프로젝트 성찰 등 읽기·토의 중심 개념입니다.
+              현재 컴퓨터 시스템 일반의 운영 체제와 리눅스 개념도 읽기 자료로 제공합니다.
             </p>
           </div>
         </div>
@@ -199,14 +206,17 @@ export function GuidePage() {
         </h2>
         <div className="space-y-3 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-5 text-base leading-relaxed text-[var(--p-ink)]">
           <p>
-            <strong>교육부 고시 제2022-33호 별책 10 (정보과 교육과정):</strong>{' '}
-            고등학교 <strong>정보</strong>, <strong>인공지능 기초</strong>,{' '}
-            <strong>데이터 과학</strong>, <strong>소프트웨어와 생활</strong> 4개 과목 18개 단원의 과목 성격·목표, 핵심 아이디어, 내용 요소(지식·이해, 과정·기능, 가치·태도), 공식 성취기준 80개, 성취기준 해설 및 적용 시 고려 사항을 원문 대조해 수록했습니다.
+            {curriculumStats.subjectCount}개 과목 {curriculumStats.unitCount}개 단원의 성취기준{' '}
+            {curriculumStats.standardCount}개를 교육과정 원문과 대조했습니다. 과목별 성격과 목표,
+            단원별 내용 체계, 성취기준 해설과 적용 시 고려 사항은 원문에 있는 항목만 수록합니다.
           </p>
-          <p className="text-[var(--p-muted)]">
-            <strong>정보과학 (별책 20) 안내:</strong> 과학 계열 진로 선택 과목인{' '}
-            <strong>정보과학</strong>은 교육부 고시 제2022-33호 별책 20 원문 PDF가 아직 수록되지 않아, 추후 원문 대조 후 핵심 아이디어·내용 요소·공식 성취기준 해설을 보강할 예정입니다.
-          </p>
+          <ul className="space-y-2">
+            {curriculumSources.map(({ citation, subjects }) => (
+              <li key={citation}>
+                <strong>{subjects.join(', ')}</strong> · {citation}
+              </li>
+            ))}
+          </ul>
           <p className="text-[var(--p-muted)]">
             <strong>실습 데이터 안내:</strong> 체험 랩에 제공되는 표본 데이터는 학생 개인정보가 포함되지 않은 교육용 가상 데이터이거나 출처가 명시된 공개 데이터입니다.
           </p>

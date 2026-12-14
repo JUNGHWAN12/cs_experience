@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
-import { curriculum, getSubjectById } from '../data/curriculum';
+import { curriculum, curriculumStats, getSubjectById } from '../data/curriculum';
 import { getPlannedLabs, getReadyLabs } from '../labs/registry';
 import type { SubjectId } from '../types/curriculum';
 
@@ -43,7 +43,7 @@ export function LabsDirectoryPage() {
           <span className="tabular-nums font-medium text-[var(--p-ink)]">
             {readyLabs.length}개 체험 랩
           </span>
-          을 통해 5개 과목의 핵심 원리를 브라우저에서 직접 실험해 보세요.
+          을 통해 {curriculumStats.subjectCount}개 과목의 핵심 원리를 브라우저에서 직접 실험해 보세요.
         </p>
       </header>
 

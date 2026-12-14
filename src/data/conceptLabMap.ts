@@ -1,5 +1,5 @@
 import { getAllConcepts, resolveConceptId } from './curriculum';
-import { getLabById } from '../labs/registry';
+import { getLabById, getPlannedLabs } from '../labs/registry';
 import { deepFreeze } from '../lib/deepFreeze';
 import type { LabPreset, LabStatus } from '../labs/types';
 import type { Concept } from '../types/curriculum';
@@ -919,6 +919,38 @@ export const DIRECT_CONCEPT_MAP: Record<string, LabTarget> = deepFreeze({
     labId: 'project-canvas-lab',
     presetId: 'rubric-evaluation',
   },
+
+  // === 6-1. 정보의 표현 ===
+  'sys-6-1-silsu-pyohyeongwa-ocha': {
+    labId: 'programming-basics-lab',
+    presetId: 'types-and-arrays',
+  },
+  'sys-6-1-munjaui-dijiteol-pyohyeon': {
+    labId: 'compression-lab',
+    presetId: 'digital-bits',
+  },
+  'sys-6-1-geurimui-dijiteol-pyohyeon': {
+    labId: 'compression-lab',
+    presetId: 'digital-bits',
+  },
+  'sys-6-1-soriui-dijiteol-pyohyeon': {
+    labId: 'compression-lab',
+    presetId: 'lossless-vs-lossy',
+  },
+
+  // === 6-2. 컴퓨팅 시스템 ===
+  // 구성도에서 장치별 역할은 확인할 수 있지만 중심 장치 연결과 직접 연결을 비교할 수는 없다.
+  'sys-6-2-neteuwokeu-guseong-yoso': {
+    labId: 'network-lab',
+    presetId: 'wired-wireless',
+  },
+  'sys-6-2-yuseongwa-museon-yeongyeol': {
+    labId: 'network-lab',
+    presetId: 'wired-wireless',
+  },
+  'sys-6-2-protocol': { labId: 'network-lab', presetId: 'packet-routing' },
+  'sys-6-2-deiteo-songsusin': { labId: 'network-lab', presetId: 'packet-routing' },
+  'sys-6-2-paekitgwa-rauting': { labId: 'network-lab', presetId: 'packet-routing' },
 });
 
 /**
@@ -1017,6 +1049,15 @@ export function resolveConceptLab(concept: Concept): ConceptLabResolution {
   }
 
   return { ...NONE_RESOLUTION };
+}
+
+export function hasPlannedLabConcepts(): boolean {
+  return (
+    getPlannedLabs().length > 0 &&
+    getAllConcepts().some(
+      (concept) => resolveConceptLab(concept).labStatus === 'planned',
+    )
+  );
 }
 
 export function getConceptBadgeMeta(

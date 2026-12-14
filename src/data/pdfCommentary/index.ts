@@ -14,5 +14,7 @@ export async function loadSubjectCommentary(
       return (await import('./sw-life')).SW_LIFE_COMMENTARY;
     case 'info-science':
       return (await import('./info-science')).INFO_SCIENCE_COMMENTARY;
+    case 'computer-systems':
+      return (await import('./computer-systems')).COMPUTER_SYSTEMS_COMMENTARY;
   }
 }

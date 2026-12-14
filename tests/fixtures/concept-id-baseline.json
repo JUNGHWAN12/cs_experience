@@ -1,0 +1,1550 @@
+{
+  "info-1-1-neteuwokeuui-gaenyeomgwa-guseongyoso": {
+    "unitId": "1-1",
+    "title": "네트워크의 개념과 구성요소"
+  },
+  "info-1-1-yuseon-tongsin": {
+    "unitId": "1-1",
+    "title": "유선 통신"
+  },
+  "info-1-1-museon-tongsin": {
+    "unitId": "1-1",
+    "title": "무선 통신"
+  },
+  "info-1-1-juso-chegye": {
+    "unitId": "1-1",
+    "title": "주소 체계"
+  },
+  "info-1-1-paekit-gyohwangwa-rauting": {
+    "unitId": "1-1",
+    "title": "패킷 교환과 라우팅"
+  },
+  "info-1-1-peurotokolgwa-gyecheung-gujo": {
+    "unitId": "1-1",
+    "title": "프로토콜과 계층 구조"
+  },
+  "info-1-1-neteuwokeu-hwangyeong-guseong": {
+    "unitId": "1-1",
+    "title": "네트워크 환경 구성"
+  },
+  "info-1-1-samulinteonetui-gaenyeom": {
+    "unitId": "1-1",
+    "title": "사물인터넷의 개념"
+  },
+  "info-1-1-guseong-yoso": {
+    "unitId": "1-1",
+    "title": "구성 요소"
+  },
+  "info-1-1-dongjak-wonri": {
+    "unitId": "1-1",
+    "title": "동작 원리"
+  },
+  "info-1-1-samulinteonet-tongsin-gisul": {
+    "unitId": "1-1",
+    "title": "사물인터넷 통신 기술"
+  },
+  "info-1-1-hwalyong-bunyawa-sahoe-byeonhwa": {
+    "unitId": "1-1",
+    "title": "활용 분야와 사회 변화"
+  },
+  "info-1-1-pijikeol-keompyuting-siseutem": {
+    "unitId": "1-1",
+    "title": "피지컬 컴퓨팅 시스템"
+  },
+  "info-1-1-ipryeok-jangchi-senseo": {
+    "unitId": "1-1",
+    "title": "입력 장치(센서)"
+  },
+  "info-1-1-chulryeok-gudong-jangchi-aekchueiteo": {
+    "unitId": "1-1",
+    "title": "출력·구동 장치(액추에이터)"
+  },
+  "info-1-1-jeeo-bodeu": {
+    "unitId": "1-1",
+    "title": "제어 보드"
+  },
+  "info-1-1-dijiteol-sinhowa-analrogeu-sinho": {
+    "unitId": "1-1",
+    "title": "디지털 신호와 아날로그 신호"
+  },
+  "info-1-1-samulinteonet-siseutem-seolgye": {
+    "unitId": "1-1",
+    "title": "사물인터넷 시스템 설계"
+  },
+  "info-1-2-biteuwa-baiteu": {
+    "unitId": "1-2",
+    "title": "비트와 바이트"
+  },
+  "info-1-2-munja-pyohyeon": {
+    "unitId": "1-2",
+    "title": "문자 표현"
+  },
+  "info-1-2-imiji-pyohyeon": {
+    "unitId": "1-2",
+    "title": "이미지 표현"
+  },
+  "info-1-2-sori-pyohyeon": {
+    "unitId": "1-2",
+    "title": "소리 표현"
+  },
+  "info-1-2-apchukui-gaenyeomgwa-pilyoseong": {
+    "unitId": "1-2",
+    "title": "압축의 개념과 필요성"
+  },
+  "info-1-2-musonsil-apchukgwa-sonsil-apchuk": {
+    "unitId": "1-2",
+    "title": "무손실 압축과 손실 압축"
+  },
+  "info-1-2-run-length-encoding": {
+    "unitId": "1-2",
+    "title": "런 길이 부호화 (Run-Length Encoding)"
+  },
+  "info-1-2-huffman-coding": {
+    "unitId": "1-2",
+    "title": "허프만 부호화 (Huffman Coding)"
+  },
+  "info-1-2-sajeon-giban-apchuk-lz-gyeyeol": {
+    "unitId": "1-2",
+    "title": "사전 기반 압축 (LZ 계열)"
+  },
+  "info-1-2-imiji-apchuk": {
+    "unitId": "1-2",
+    "title": "이미지 압축"
+  },
+  "info-1-2-sori-apchuk": {
+    "unitId": "1-2",
+    "title": "소리 압축"
+  },
+  "info-1-2-apchuk-hyoyul-bunseok": {
+    "unitId": "1-2",
+    "title": "압축 효율 분석"
+  },
+  "info-1-2-amhohwa-gibon-yongeo": {
+    "unitId": "1-2",
+    "title": "암호화 기본 용어"
+  },
+  "info-1-2-substitution-cipher": {
+    "unitId": "1-2",
+    "title": "치환 암호 (Substitution Cipher)"
+  },
+  "info-1-2-transposition-cipher": {
+    "unitId": "1-2",
+    "title": "전치 암호 (Transposition Cipher)"
+  },
+  "info-1-2-amho-haedok": {
+    "unitId": "1-2",
+    "title": "암호 해독"
+  },
+  "info-1-2-daechingki-amho": {
+    "unitId": "1-2",
+    "title": "대칭키 암호"
+  },
+  "info-1-2-gonggaeki-amho": {
+    "unitId": "1-2",
+    "title": "공개키 암호"
+  },
+  "info-1-2-haesi-hamsu": {
+    "unitId": "1-2",
+    "title": "해시 함수"
+  },
+  "info-1-2-jeonja-seomyeong": {
+    "unitId": "1-2",
+    "title": "전자 서명"
+  },
+  "info-1-2-amhohwa-hwalyong-sarye": {
+    "unitId": "1-2",
+    "title": "암호화 활용 사례"
+  },
+  "info-1-2-bikdeiteoui-gaenyeomgwa-teukjing": {
+    "unitId": "1-2",
+    "title": "빅데이터의 개념과 특징"
+  },
+  "info-1-2-deiteoui-yuhyeong": {
+    "unitId": "1-2",
+    "title": "데이터의 유형"
+  },
+  "info-1-2-deiteo-sujip-bangbeop": {
+    "unitId": "1-2",
+    "title": "데이터 수집 방법"
+  },
+  "info-1-2-deiteo-jeoncheori": {
+    "unitId": "1-2",
+    "title": "데이터 전처리"
+  },
+  "info-1-2-sigakhwa-doguwa-chateu": {
+    "unitId": "1-2",
+    "title": "시각화 도구와 차트"
+  },
+  "info-1-2-chateu-seontaek-gijun": {
+    "unitId": "1-2",
+    "title": "차트 선택 기준"
+  },
+  "info-1-2-uimiwa-gachi-haeseok": {
+    "unitId": "1-2",
+    "title": "의미와 가치 해석"
+  },
+  "info-1-2-sigakhwa-waegok": {
+    "unitId": "1-2",
+    "title": "시각화 왜곡"
+  },
+  "info-1-3-munje-bunhae": {
+    "unitId": "1-3",
+    "title": "문제 분해"
+  },
+  "info-1-3-chusanghwa": {
+    "unitId": "1-3",
+    "title": "추상화"
+  },
+  "info-1-3-modelring": {
+    "unitId": "1-3",
+    "title": "모델링"
+  },
+  "info-1-3-algorijeumui-pyohyeon": {
+    "unitId": "1-3",
+    "title": "알고리즘의 표현"
+  },
+  "info-1-3-algorijeumui-jogeon": {
+    "unitId": "1-3",
+    "title": "알고리즘의 조건"
+  },
+  "info-1-3-selection-sort": {
+    "unitId": "1-3",
+    "title": "선택 정렬 (Selection Sort)"
+  },
+  "info-1-3-bubble-sort": {
+    "unitId": "1-3",
+    "title": "버블 정렬 (Bubble Sort)"
+  },
+  "info-1-3-insertion-sort": {
+    "unitId": "1-3",
+    "title": "삽입 정렬 (Insertion Sort)"
+  },
+  "info-1-3-quick-sort": {
+    "unitId": "1-3",
+    "title": "퀵 정렬 (Quick Sort)"
+  },
+  "info-1-3-merge-sort": {
+    "unitId": "1-3",
+    "title": "병합 정렬 (Merge Sort)"
+  },
+  "info-1-3-jeongryeol-hyoyul-bigyo": {
+    "unitId": "1-3",
+    "title": "정렬 효율 비교"
+  },
+  "info-1-3-linear-search": {
+    "unitId": "1-3",
+    "title": "선형 탐색 (Linear Search)"
+  },
+  "info-1-3-binary-search": {
+    "unitId": "1-3",
+    "title": "이진 탐색 (Binary Search)"
+  },
+  "info-1-3-hashing": {
+    "unitId": "1-3",
+    "title": "해시 탐색 (Hashing)"
+  },
+  "info-1-3-tamsaek-hyoyul-bigyo": {
+    "unitId": "1-3",
+    "title": "탐색 효율 비교"
+  },
+  "info-1-3-byeonsuwa-gibon-jaryohyeong": {
+    "unitId": "1-3",
+    "title": "변수와 기본 자료형"
+  },
+  "info-1-3-yeoreo-gapeul-damneun-jaryohyeong": {
+    "unitId": "1-3",
+    "title": "여러 값을 담는 자료형"
+  },
+  "info-1-3-jaryohyeong-byeonhwan": {
+    "unitId": "1-3",
+    "title": "자료형 변환"
+  },
+  "info-1-3-yeonsanja": {
+    "unitId": "1-3",
+    "title": "연산자"
+  },
+  "info-1-3-silsu-pyohyeonui-ocha": {
+    "unitId": "1-3",
+    "title": "실수 표현의 오차"
+  },
+  "info-1-3-pyojunipchulryeok": {
+    "unitId": "1-3",
+    "title": "표준입출력"
+  },
+  "info-1-3-pailipchulryeok": {
+    "unitId": "1-3",
+    "title": "파일입출력"
+  },
+  "info-1-3-munja-inkoding": {
+    "unitId": "1-3",
+    "title": "문자 인코딩"
+  },
+  "info-1-3-1chawon-baeyeol-riseuteu": {
+    "unitId": "1-3",
+    "title": "1차원 배열·리스트"
+  },
+  "info-1-3-2chawon-baeyeol-riseuteu": {
+    "unitId": "1-3",
+    "title": "2차원 배열·리스트"
+  },
+  "info-1-3-dachawon-deiteo-hwalyong-ye": {
+    "unitId": "1-3",
+    "title": "다차원 데이터 활용 예"
+  },
+  "info-1-3-3chawon-isang-gujo": {
+    "unitId": "1-3",
+    "title": "3차원 이상 구조"
+  },
+  "info-1-3-suncha-gujo": {
+    "unitId": "1-3",
+    "title": "순차 구조"
+  },
+  "info-1-3-seontaek-gujo": {
+    "unitId": "1-3",
+    "title": "선택 구조"
+  },
+  "info-1-3-banbok-gujo": {
+    "unitId": "1-3",
+    "title": "반복 구조"
+  },
+  "info-1-3-jeeo-gujoui-bokhap-hwalyong": {
+    "unitId": "1-3",
+    "title": "제어 구조의 복합 활용"
+  },
+  "info-1-3-gaekche": {
+    "unitId": "1-3",
+    "title": "객체"
+  },
+  "info-1-3-keulraeseuwa-inseuteonseu": {
+    "unitId": "1-3",
+    "title": "클래스와 인스턴스"
+  },
+  "info-1-3-sokseong-meseodeu-saengseongja": {
+    "unitId": "1-3",
+    "title": "속성·메서드·생성자"
+  },
+  "info-1-3-kaepsyulhwa-sangsok-dahyeongseong": {
+    "unitId": "1-3",
+    "title": "캡슐화·상속·다형성"
+  },
+  "info-1-3-munje-haegyeol-jeolcha": {
+    "unitId": "1-3",
+    "title": "문제 해결 절차"
+  },
+  "info-1-3-hyeopryeokjeok-seolgye-guhyeon": {
+    "unitId": "1-3",
+    "title": "협력적 설계·구현"
+  },
+  "info-1-3-dibeoging": {
+    "unitId": "1-3",
+    "title": "디버깅"
+  },
+  "info-1-3-teseuteu": {
+    "unitId": "1-3",
+    "title": "테스트"
+  },
+  "info-1-3-peurogeuraem-seongneung-pyeongga": {
+    "unitId": "1-3",
+    "title": "프로그램 성능 평가"
+  },
+  "info-1-4-ingongjineungui-gaenyeom": {
+    "unitId": "1-4",
+    "title": "인공지능의 개념"
+  },
+  "info-1-4-eijeonteu": {
+    "unitId": "1-4",
+    "title": "에이전트"
+  },
+  "info-1-4-jineung-eijeonteuui-gineung": {
+    "unitId": "1-4",
+    "title": "지능 에이전트의 기능"
+  },
+  "info-1-4-eijeonteuui-yuhyeong": {
+    "unitId": "1-4",
+    "title": "에이전트의 유형"
+  },
+  "info-1-4-ingangwa-ingongjineungui-gwangye": {
+    "unitId": "1-4",
+    "title": "인간과 인공지능의 관계"
+  },
+  "info-1-4-gigyehakseupui-gaenyeom": {
+    "unitId": "1-4",
+    "title": "기계학습의 개념"
+  },
+  "info-1-4-supervised-learning": {
+    "unitId": "1-4",
+    "title": "지도학습 (Supervised Learning)"
+  },
+  "info-1-4-unsupervised-learning": {
+    "unitId": "1-4",
+    "title": "비지도학습 (Unsupervised Learning)"
+  },
+  "info-1-4-hakseup-gwajeong": {
+    "unitId": "1-4",
+    "title": "학습 과정"
+  },
+  "info-1-4-regression": {
+    "unitId": "1-4",
+    "title": "회귀 (Regression)"
+  },
+  "info-1-4-classification": {
+    "unitId": "1-4",
+    "title": "분류 (Classification)"
+  },
+  "info-1-4-clustering": {
+    "unitId": "1-4",
+    "title": "군집 (Clustering)"
+  },
+  "info-1-4-gigyehakseup-jeokyong-ganeungseong-pandan": {
+    "unitId": "1-4",
+    "title": "기계학습 적용 가능성 판단"
+  },
+  "info-1-5-juyo-dijiteol-gisul": {
+    "unitId": "1-5",
+    "title": "주요 디지털 기술"
+  },
+  "info-1-5-sahoee-michineun-yeonghyang": {
+    "unitId": "1-5",
+    "title": "사회에 미치는 영향"
+  },
+  "info-1-5-jinro-seolgye": {
+    "unitId": "1-5",
+    "title": "진로 설계"
+  },
+  "info-1-5-gaeinjeongbo": {
+    "unitId": "1-5",
+    "title": "개인정보"
+  },
+  "info-1-5-bohohal-jeongbowa-gongyuhal-jeongbo": {
+    "unitId": "1-5",
+    "title": "보호할 정보와 공유할 정보"
+  },
+  "info-1-5-gaeinjeongbo-boho-silcheon": {
+    "unitId": "1-5",
+    "title": "개인정보 보호 실천"
+  },
+  "info-1-5-jeojakgwongwa-iyong-heorak": {
+    "unitId": "1-5",
+    "title": "저작권과 이용 허락"
+  },
+  "info-1-5-jeongboboanui-3yoso": {
+    "unitId": "1-5",
+    "title": "정보보안의 3요소"
+  },
+  "info-1-5-boan-wihyeop": {
+    "unitId": "1-5",
+    "title": "보안 위협"
+  },
+  "info-1-5-boan-gisul": {
+    "unitId": "1-5",
+    "title": "보안 기술"
+  },
+  "info-1-5-injeung-bangsik": {
+    "unitId": "1-5",
+    "title": "인증 방식"
+  },
+  "info-1-5-dijiteol-yunri": {
+    "unitId": "1-5",
+    "title": "디지털 윤리"
+  },
+  "ai-2-1-ingongjineungui-gaenyeomgwa-teukseong": {
+    "unitId": "2-1",
+    "title": "인공지능의 개념과 특성"
+  },
+  "ai-2-1-turing-test": {
+    "unitId": "2-1",
+    "title": "튜링 테스트 (Turing Test)"
+  },
+  "ai-2-1-yakhan-ingongjineunggwa-ganghan-ingongjineung": {
+    "unitId": "2-1",
+    "title": "약한 인공지능과 강한 인공지능"
+  },
+  "ai-2-1-ingongjineung-guhyeon-bangsik": {
+    "unitId": "2-1",
+    "title": "인공지능 구현 방식"
+  },
+  "ai-2-1-munje-haegyeol-sarye": {
+    "unitId": "2-1",
+    "title": "문제 해결 사례"
+  },
+  "ai-2-1-sangtae-gonggan": {
+    "unitId": "2-1",
+    "title": "상태 공간"
+  },
+  "ai-2-1-tamsaek-teuri": {
+    "unitId": "2-1",
+    "title": "탐색 트리"
+  },
+  "ai-2-1-tamsaek-munje-ye": {
+    "unitId": "2-1",
+    "title": "탐색 문제 예"
+  },
+  "ai-2-1-maengmokjeok-tamsaekui-gaenyeom": {
+    "unitId": "2-1",
+    "title": "맹목적 탐색의 개념"
+  },
+  "ai-2-1-bfs": {
+    "unitId": "2-1",
+    "title": "너비 우선 탐색 (BFS)"
+  },
+  "ai-2-1-dfs": {
+    "unitId": "2-1",
+    "title": "깊이 우선 탐색 (DFS)"
+  },
+  "ai-2-1-uniform-cost-search": {
+    "unitId": "2-1",
+    "title": "균일 비용 탐색 (Uniform-Cost Search)"
+  },
+  "ai-2-1-jeongbo-iyong-tamsaekui-gaenyeom": {
+    "unitId": "2-1",
+    "title": "정보 이용 탐색의 개념"
+  },
+  "ai-2-1-hyuriseutik-hamsu-h-n": {
+    "unitId": "2-1",
+    "title": "휴리스틱 함수 h(n)"
+  },
+  "ai-2-1-best-first-search": {
+    "unitId": "2-1",
+    "title": "최상 우선 탐색 (Best-First Search)"
+  },
+  "ai-2-1-a-star-algorijeum": {
+    "unitId": "2-1",
+    "title": "A* 알고리즘"
+  },
+  "ai-2-1-hill-climbing": {
+    "unitId": "2-1",
+    "title": "언덕 오르기 탐색 (Hill Climbing)"
+  },
+  "ai-2-1-geim-tamsaek": {
+    "unitId": "2-1",
+    "title": "게임 탐색"
+  },
+  "ai-2-1-tamsaek-bangbeop-bigyo": {
+    "unitId": "2-1",
+    "title": "탐색 방법 비교"
+  },
+  "ai-2-1-sasilgwa-gyuchik": {
+    "unitId": "2-1",
+    "title": "사실과 규칙"
+  },
+  "ai-2-1-gyuchik-giban-siseutem": {
+    "unitId": "2-1",
+    "title": "규칙 기반 시스템"
+  },
+  "ai-2-1-jeonbanghyang-churon": {
+    "unitId": "2-1",
+    "title": "전방향 추론"
+  },
+  "ai-2-1-hubanghyang-churon": {
+    "unitId": "2-1",
+    "title": "후방향 추론"
+  },
+  "ai-2-1-myeongje-nonri": {
+    "unitId": "2-1",
+    "title": "명제 논리"
+  },
+  "ai-2-1-geu-bakui-jisik-pyohyeon": {
+    "unitId": "2-1",
+    "title": "그 밖의 지식 표현"
+  },
+  "ai-2-2-jeontongjeok-peurogeuraeminggwa-gigyehakseup": {
+    "unitId": "2-2",
+    "title": "전통적 프로그래밍과 기계학습"
+  },
+  "ai-2-2-gigyehakseup-jeokyong-munje-pandan": {
+    "unitId": "2-2",
+    "title": "기계학습 적용 문제 판단"
+  },
+  "ai-2-2-deiteo-sujipgwa-pyeonhyang": {
+    "unitId": "2-2",
+    "title": "데이터 수집과 편향"
+  },
+  "ai-2-2-sokseonggwa-reibeul": {
+    "unitId": "2-2",
+    "title": "속성과 레이블"
+  },
+  "ai-2-2-gyeolcheukchi-cheori": {
+    "unitId": "2-2",
+    "title": "결측치 처리"
+  },
+  "ai-2-2-isangchi-cheori": {
+    "unitId": "2-2",
+    "title": "이상치 처리"
+  },
+  "ai-2-2-sokseong-seontaek": {
+    "unitId": "2-2",
+    "title": "속성 선택"
+  },
+  "ai-2-2-jeonggyuhwawa-pyojunhwa": {
+    "unitId": "2-2",
+    "title": "정규화와 표준화"
+  },
+  "ai-2-2-beomjuhyeong-deiteo-byeonhwan": {
+    "unitId": "2-2",
+    "title": "범주형 데이터 변환"
+  },
+  "ai-2-2-jidohakseup": {
+    "unitId": "2-2",
+    "title": "지도학습"
+  },
+  "ai-2-2-bijidohakseup": {
+    "unitId": "2-2",
+    "title": "비지도학습"
+  },
+  "ai-2-2-reinforcement-learning": {
+    "unitId": "2-2",
+    "title": "강화학습 (Reinforcement Learning)"
+  },
+  "ai-2-2-q-reoning": {
+    "unitId": "2-2",
+    "title": "Q-러닝"
+  },
+  "ai-2-2-linear-regression": {
+    "unitId": "2-2",
+    "title": "선형 회귀 (Linear Regression)"
+  },
+  "ai-2-2-gradient-descent": {
+    "unitId": "2-2",
+    "title": "경사 하강법 (Gradient Descent)"
+  },
+  "ai-2-2-polynomial-regression": {
+    "unitId": "2-2",
+    "title": "다항 회귀 (Polynomial Regression)"
+  },
+  "ai-2-2-ridge-lasso": {
+    "unitId": "2-2",
+    "title": "규제 회귀 (Ridge·Lasso)"
+  },
+  "ai-2-2-k-nn": {
+    "unitId": "2-2",
+    "title": "k-최근접 이웃 (k-NN)"
+  },
+  "ai-2-2-decision-tree": {
+    "unitId": "2-2",
+    "title": "결정 트리 (Decision Tree)"
+  },
+  "ai-2-2-logistic-regression": {
+    "unitId": "2-2",
+    "title": "로지스틱 회귀 (Logistic Regression)"
+  },
+  "ai-2-2-naive-bayes": {
+    "unitId": "2-2",
+    "title": "나이브 베이즈 (Naive Bayes)"
+  },
+  "ai-2-2-svm": {
+    "unitId": "2-2",
+    "title": "서포트 벡터 머신 (SVM)"
+  },
+  "ai-2-2-random-forest": {
+    "unitId": "2-2",
+    "title": "랜덤 포레스트 (Random Forest)"
+  },
+  "ai-2-2-k-means": {
+    "unitId": "2-2",
+    "title": "k-평균 (k-Means)"
+  },
+  "ai-2-2-hierarchical-clustering": {
+    "unitId": "2-2",
+    "title": "계층적 군집 (Hierarchical Clustering)"
+  },
+  "ai-2-2-dbscan": {
+    "unitId": "2-2",
+    "title": "DBSCAN"
+  },
+  "ai-2-2-elbo-gibeop": {
+    "unitId": "2-2",
+    "title": "엘보 기법"
+  },
+  "ai-2-2-silruet-gyesu": {
+    "unitId": "2-2",
+    "title": "실루엣 계수"
+  },
+  "ai-2-2-pca": {
+    "unitId": "2-2",
+    "title": "주성분 분석 (PCA)"
+  },
+  "ai-2-2-hunryeon-deiteowa-teseuteu-deiteo": {
+    "unitId": "2-2",
+    "title": "훈련 데이터와 테스트 데이터"
+  },
+  "ai-2-2-maegaebyeonsuwa-haipeoparamiteo": {
+    "unitId": "2-2",
+    "title": "매개변수와 하이퍼파라미터"
+  },
+  "ai-2-2-sonsil-hamsu": {
+    "unitId": "2-2",
+    "title": "손실 함수"
+  },
+  "ai-2-2-gwajeokhapgwa-gwasojeokhap": {
+    "unitId": "2-2",
+    "title": "과적합과 과소적합"
+  },
+  "ai-2-2-hoegwi-pyeongga-jipyo": {
+    "unitId": "2-2",
+    "title": "회귀 평가 지표"
+  },
+  "ai-2-2-bunryu-pyeongga-jipyo": {
+    "unitId": "2-2",
+    "title": "분류 평가 지표"
+  },
+  "ai-2-2-gyocha-geomjeung": {
+    "unitId": "2-2",
+    "title": "교차 검증"
+  },
+  "ai-2-2-perceptron": {
+    "unitId": "2-2",
+    "title": "퍼셉트론 (Perceptron)"
+  },
+  "ai-2-2-ingongsingyeongmangui-gujo": {
+    "unitId": "2-2",
+    "title": "인공신경망의 구조"
+  },
+  "ai-2-2-hwalseonghwa-hamsu": {
+    "unitId": "2-2",
+    "title": "활성화 함수"
+  },
+  "ai-2-2-singyeongmang-hakseup-wonri": {
+    "unitId": "2-2",
+    "title": "신경망 학습 원리"
+  },
+  "ai-2-2-dipreoningui-teukseong": {
+    "unitId": "2-2",
+    "title": "딥러닝의 특성"
+  },
+  "ai-2-2-cnn": {
+    "unitId": "2-2",
+    "title": "합성곱 신경망 (CNN)"
+  },
+  "ai-2-2-rnn": {
+    "unitId": "2-2",
+    "title": "순환 신경망 (RNN)"
+  },
+  "ai-2-2-transformer": {
+    "unitId": "2-2",
+    "title": "트랜스포머 (Transformer)"
+  },
+  "ai-2-2-dipreoning-hwalyong-bunya": {
+    "unitId": "2-2",
+    "title": "딥러닝 활용 분야"
+  },
+  "ai-2-3-ingongjineunggwa-sahoe-byeonhwa": {
+    "unitId": "2-3",
+    "title": "인공지능과 사회 변화"
+  },
+  "ai-2-3-sahoe-munje-haegyeol-sarye": {
+    "unitId": "2-3",
+    "title": "사회 문제 해결 사례"
+  },
+  "ai-2-3-jikeop-yangsangui-byeonhwa": {
+    "unitId": "2-3",
+    "title": "직업 양상의 변화"
+  },
+  "ai-2-3-ingongjineung-gwanryeon-jinro": {
+    "unitId": "2-3",
+    "title": "인공지능 관련 진로"
+  },
+  "ai-2-3-bipanjeok-suyong": {
+    "unitId": "2-3",
+    "title": "비판적 수용"
+  },
+  "ai-2-3-gongjon-bangan": {
+    "unitId": "2-3",
+    "title": "공존 방안"
+  },
+  "ai-2-3-deiteo-pyeonhyanggwa-algorijeum-pyeonhyang": {
+    "unitId": "2-3",
+    "title": "데이터 편향과 알고리즘 편향"
+  },
+  "ai-2-3-yunrijeok-dilrema": {
+    "unitId": "2-3",
+    "title": "윤리적 딜레마"
+  },
+  "ai-2-3-ingongjineung-yunri-wonchik": {
+    "unitId": "2-3",
+    "title": "인공지능 윤리 원칙"
+  },
+  "ai-2-3-juchebyeol-chaekim": {
+    "unitId": "2-3",
+    "title": "주체별 책임"
+  },
+  "ai-2-3-juyo-jaengjeom": {
+    "unitId": "2-3",
+    "title": "주요 쟁점"
+  },
+  "ai-2-4-sdgs": {
+    "unitId": "2-4",
+    "title": "지속가능발전목표 (SDGs)"
+  },
+  "ai-2-4-peurojekteu-juje-dochul": {
+    "unitId": "2-4",
+    "title": "프로젝트 주제 도출"
+  },
+  "ai-2-4-ingongjineung-munje-haegyeol-gwajeong": {
+    "unitId": "2-4",
+    "title": "인공지능 문제 해결 과정"
+  },
+  "ai-2-4-hyeopryeokjeok-gaebal": {
+    "unitId": "2-4",
+    "title": "협력적 개발"
+  },
+  "ai-2-4-sahoejeok-yeonghyang-geomto": {
+    "unitId": "2-4",
+    "title": "사회적 영향 검토"
+  },
+  "ai-2-4-seongneung-pyeonggawa-gaeseon": {
+    "unitId": "2-4",
+    "title": "성능 평가와 개선"
+  },
+  "data-3-1-deiteo-gwahakui-gaenyeom": {
+    "unitId": "3-1",
+    "title": "데이터 과학의 개념"
+  },
+  "data-3-1-deiteo-giban-uisa-gyeoljeong": {
+    "unitId": "3-1",
+    "title": "데이터 기반 의사 결정"
+  },
+  "data-3-1-deiteo-gwahak-munje-haegyeol-gwajeong": {
+    "unitId": "3-1",
+    "title": "데이터 과학 문제 해결 과정"
+  },
+  "data-3-1-jeonghyeong-deiteo": {
+    "unitId": "3-1",
+    "title": "정형 데이터"
+  },
+  "data-3-1-bijeonghyeong-deiteo": {
+    "unitId": "3-1",
+    "title": "비정형 데이터"
+  },
+  "data-3-1-banjeonghyeong-deiteo": {
+    "unitId": "3-1",
+    "title": "반정형 데이터"
+  },
+  "data-3-1-sokseongui-jongryu": {
+    "unitId": "3-1",
+    "title": "속성의 종류"
+  },
+  "data-3-1-deiteoui-jamjaejeok-gachi": {
+    "unitId": "3-1",
+    "title": "데이터의 잠재적 가치"
+  },
+  "data-3-1-deiteosetgwa-deiteobeiseu": {
+    "unitId": "3-1",
+    "title": "데이터셋과 데이터베이스"
+  },
+  "data-3-1-teibeulgwa-ki": {
+    "unitId": "3-1",
+    "title": "테이블과 키"
+  },
+  "data-3-1-deiteo-tonghap-join": {
+    "unitId": "3-1",
+    "title": "데이터 통합(조인)"
+  },
+  "data-3-1-sql": {
+    "unitId": "3-1",
+    "title": "질의어 (SQL)"
+  },
+  "data-3-1-deiteoro-inhan-sahoe-byeonhwa": {
+    "unitId": "3-1",
+    "title": "데이터로 인한 사회 변화"
+  },
+  "data-3-1-deiteo-gwanryeon-jinro": {
+    "unitId": "3-1",
+    "title": "데이터 관련 진로"
+  },
+  "data-3-2-deiteo-sujip-gyeongro": {
+    "unitId": "3-2",
+    "title": "데이터 수집 경로"
+  },
+  "data-3-2-deiteo-pyeonhyang": {
+    "unitId": "3-2",
+    "title": "데이터 편향"
+  },
+  "data-3-2-pyobon-chuchul": {
+    "unitId": "3-2",
+    "title": "표본 추출"
+  },
+  "data-3-2-deiteo-teukseong-paak": {
+    "unitId": "3-2",
+    "title": "데이터 특성 파악"
+  },
+  "data-3-2-gisul-tonggye": {
+    "unitId": "3-2",
+    "title": "기술 통계"
+  },
+  "data-3-2-gyeolcheukchi": {
+    "unitId": "3-2",
+    "title": "결측치"
+  },
+  "data-3-2-isangchi": {
+    "unitId": "3-2",
+    "title": "이상치"
+  },
+  "data-3-2-jeonggyuhwa": {
+    "unitId": "3-2",
+    "title": "정규화"
+  },
+  "data-3-2-bunseokyong-sigakhwa": {
+    "unitId": "3-2",
+    "title": "분석용 시각화"
+  },
+  "data-3-2-sokseong-gan-gwangye-paak": {
+    "unitId": "3-2",
+    "title": "속성 간 관계 파악"
+  },
+  "data-3-2-sanggwangyesu": {
+    "unitId": "3-2",
+    "title": "상관계수"
+  },
+  "data-3-2-sanggwangwa-ingwaui-gubun": {
+    "unitId": "3-2",
+    "title": "상관과 인과의 구분"
+  },
+  "data-3-2-geurupbyeol-jipgye": {
+    "unitId": "3-2",
+    "title": "그룹별 집계"
+  },
+  "data-3-2-deiteo-tonghap": {
+    "unitId": "3-2",
+    "title": "데이터 통합"
+  },
+  "data-3-2-bunseok-bangbeopui-jongryu": {
+    "unitId": "3-2",
+    "title": "분석 방법의 종류"
+  },
+  "data-3-2-gyeolgwaga-dalrajineun-iyu": {
+    "unitId": "3-2",
+    "title": "결과가 달라지는 이유"
+  },
+  "data-3-2-simpsons-paradox": {
+    "unitId": "3-2",
+    "title": "심슨의 역설 (Simpson's Paradox)"
+  },
+  "data-3-3-deiteo-model": {
+    "unitId": "3-3",
+    "title": "데이터 모델"
+  },
+  "data-3-3-bunseok-dogu": {
+    "unitId": "3-3",
+    "title": "분석 도구"
+  },
+  "data-3-3-hunryeon-deiteowa-teseuteu-deiteo": {
+    "unitId": "3-3",
+    "title": "훈련 데이터와 테스트 데이터"
+  },
+  "data-3-3-seonhyeong-hoegwi-model": {
+    "unitId": "3-3",
+    "title": "선형 회귀 모델"
+  },
+  "data-3-3-tonggyejeok-hoegwimodel": {
+    "unitId": "3-3",
+    "title": "통계적 회귀모델"
+  },
+  "data-3-3-gigyehakseup-hoegwimodel": {
+    "unitId": "3-3",
+    "title": "기계학습 회귀모델"
+  },
+  "data-3-3-du-jeopgeunui-bigyo": {
+    "unitId": "3-3",
+    "title": "두 접근의 비교"
+  },
+  "data-3-3-dahang-hoegwi": {
+    "unitId": "3-3",
+    "title": "다항 회귀"
+  },
+  "data-3-3-jancha-bunseok": {
+    "unitId": "3-3",
+    "title": "잔차 분석"
+  },
+  "data-3-3-yusadowa-geori": {
+    "unitId": "3-3",
+    "title": "유사도와 거리"
+  },
+  "data-3-3-k-means": {
+    "unitId": "3-3",
+    "title": "k-평균 (k-Means)"
+  },
+  "data-3-3-hierarchical-clustering": {
+    "unitId": "3-3",
+    "title": "계층적 군집 (Hierarchical Clustering)"
+  },
+  "data-3-3-dbscan": {
+    "unitId": "3-3",
+    "title": "DBSCAN"
+  },
+  "data-3-3-gunjip-nae-yusaseonggwa-gunjip-gan-sangiseong": {
+    "unitId": "3-3",
+    "title": "군집 내 유사성과 군집 간 상이성"
+  },
+  "data-3-3-gunjip-gyeolgwa-haeseok": {
+    "unitId": "3-3",
+    "title": "군집 결과 해석"
+  },
+  "data-3-3-jangbaguni-bunseok": {
+    "unitId": "3-3",
+    "title": "장바구니 분석"
+  },
+  "data-3-3-support": {
+    "unitId": "3-3",
+    "title": "지지도 (Support)"
+  },
+  "data-3-3-confidence": {
+    "unitId": "3-3",
+    "title": "신뢰도 (Confidence)"
+  },
+  "data-3-3-lift": {
+    "unitId": "3-3",
+    "title": "향상도 (Lift)"
+  },
+  "data-3-3-apriori-algorijeum": {
+    "unitId": "3-3",
+    "title": "Apriori 알고리즘"
+  },
+  "data-3-3-pyeongga-bangbeop-seonjeong": {
+    "unitId": "3-3",
+    "title": "평가 방법 선정"
+  },
+  "data-3-3-hoegwi-pyeongga-jipyo": {
+    "unitId": "3-3",
+    "title": "회귀 평가 지표"
+  },
+  "data-3-3-bunryu-pyeongga-jipyo": {
+    "unitId": "3-3",
+    "title": "분류 평가 지표"
+  },
+  "data-3-3-gwajeokhap-hwakin": {
+    "unitId": "3-3",
+    "title": "과적합 확인"
+  },
+  "data-3-3-bunseok-mokjeokbyeol-bangbeop-seontaek": {
+    "unitId": "3-3",
+    "title": "분석 목적별 방법 선택"
+  },
+  "data-3-4-jeokyong-sarye-bunseok": {
+    "unitId": "3-4",
+    "title": "적용 사례 분석"
+  },
+  "data-3-4-juje-jeokhapseong-pandan": {
+    "unitId": "3-4",
+    "title": "주제 적합성 판단"
+  },
+  "data-3-4-eda": {
+    "unitId": "3-4",
+    "title": "탐색적 데이터 분석 (EDA)"
+  },
+  "data-3-4-2gae-isang-bangbeop-bigyo": {
+    "unitId": "3-4",
+    "title": "2개 이상 방법 비교"
+  },
+  "data-3-4-gyeolgwa-haeseok": {
+    "unitId": "3-4",
+    "title": "결과 해석"
+  },
+  "data-3-4-gwajeong-seongchal": {
+    "unitId": "3-4",
+    "title": "과정 성찰"
+  },
+  "data-3-4-sahoejeok-yeonghyanggwa-yunri": {
+    "unitId": "3-4",
+    "title": "사회적 영향과 윤리"
+  },
+  "data-3-4-gyeolgwa-gongyu": {
+    "unitId": "3-4",
+    "title": "결과 공유"
+  },
+  "sw-4-1-sopeuteuweeoga-bakkun-sesang": {
+    "unitId": "4-1",
+    "title": "소프트웨어가 바꾼 세상"
+  },
+  "sw-4-1-doip-jeonhu-bigyo": {
+    "unitId": "4-1",
+    "title": "도입 전후 비교"
+  },
+  "sw-4-1-mirae-sahoe-yecheuk": {
+    "unitId": "4-1",
+    "title": "미래 사회 예측"
+  },
+  "sw-4-1-keompyuting-sagoryeok": {
+    "unitId": "4-1",
+    "title": "컴퓨팅 사고력"
+  },
+  "sw-4-1-bunyabyeol-yunghap-sarye": {
+    "unitId": "4-1",
+    "title": "분야별 융합 사례"
+  },
+  "sw-4-1-yunghap-munje-haegyeolui-jangjeom": {
+    "unitId": "4-1",
+    "title": "융합 문제 해결의 장점"
+  },
+  "sw-4-2-pijikeol-keompyuting-siseutem": {
+    "unitId": "4-2",
+    "title": "피지컬 컴퓨팅 시스템"
+  },
+  "sw-4-2-senseo": {
+    "unitId": "4-2",
+    "title": "센서"
+  },
+  "sw-4-2-aekchueiteo": {
+    "unitId": "4-2",
+    "title": "액추에이터"
+  },
+  "sw-4-2-sinho-cheori": {
+    "unitId": "4-2",
+    "title": "신호 처리"
+  },
+  "sw-4-2-gasang-simyulreiteo": {
+    "unitId": "4-2",
+    "title": "가상 시뮬레이터"
+  },
+  "sw-4-2-midieo-ateuui-gaenyeom": {
+    "unitId": "4-2",
+    "title": "미디어 아트의 개념"
+  },
+  "sw-4-2-inteoraektibeu-ateu": {
+    "unitId": "4-2",
+    "title": "인터랙티브 아트"
+  },
+  "sw-4-2-jeneoreitibeu-ateu": {
+    "unitId": "4-2",
+    "title": "제너레이티브 아트"
+  },
+  "sw-4-2-keurieitibeu-koding": {
+    "unitId": "4-2",
+    "title": "크리에이티브 코딩"
+  },
+  "sw-4-2-weeoreobeul-jangchiui-gaenyeom": {
+    "unitId": "4-2",
+    "title": "웨어러블 장치의 개념"
+  },
+  "sw-4-2-guseong-yoso": {
+    "unitId": "4-2",
+    "title": "구성 요소"
+  },
+  "sw-4-2-jeonja-seomyu": {
+    "unitId": "4-2",
+    "title": "전자 섬유"
+  },
+  "sw-4-2-jakpum-gongyu": {
+    "unitId": "4-2",
+    "title": "작품 공유"
+  },
+  "sw-4-3-deiteoui-jungyoseonggwa-gachi": {
+    "unitId": "4-3",
+    "title": "데이터의 중요성과 가치"
+  },
+  "sw-4-3-deiteo-jegong-peulraetpom": {
+    "unitId": "4-3",
+    "title": "데이터 제공 플랫폼"
+  },
+  "sw-4-3-deiteo-yuhyeong": {
+    "unitId": "4-3",
+    "title": "데이터 유형"
+  },
+  "sw-4-3-sujip-bangbeop": {
+    "unitId": "4-3",
+    "title": "수집 방법"
+  },
+  "sw-4-3-deiteo-jeongje": {
+    "unitId": "4-3",
+    "title": "데이터 정제"
+  },
+  "sw-4-3-deiteo-gagong": {
+    "unitId": "4-3",
+    "title": "데이터 가공"
+  },
+  "sw-4-3-jeojanggwa-gwanri": {
+    "unitId": "4-3",
+    "title": "저장과 관리"
+  },
+  "sw-4-3-gicho-bunseok": {
+    "unitId": "4-3",
+    "title": "기초 분석"
+  },
+  "sw-4-3-sigakhwa-bangbeop-seontaek": {
+    "unitId": "4-3",
+    "title": "시각화 방법 선택"
+  },
+  "sw-4-3-tekseuteu-sigakhwa": {
+    "unitId": "4-3",
+    "title": "텍스트 시각화"
+  },
+  "sw-4-3-hyeonsang-haeseok": {
+    "unitId": "4-3",
+    "title": "현상 해석"
+  },
+  "sw-4-3-gaeinjeongbo-bisikbyeol-cheori": {
+    "unitId": "4-3",
+    "title": "개인정보 비식별 처리"
+  },
+  "sw-4-3-deiteo-pyeonhyang-jeomgeom": {
+    "unitId": "4-3",
+    "title": "데이터 편향 점검"
+  },
+  "sw-4-3-chulcheo-pyosiwa-waegok-bangji": {
+    "unitId": "4-3",
+    "title": "출처 표시와 왜곡 방지"
+  },
+  "sw-4-4-simyulreisyeonui-gaenyeom": {
+    "unitId": "4-4",
+    "title": "시뮬레이션의 개념"
+  },
+  "sw-4-4-pilyoseonggwa-gachi": {
+    "unitId": "4-4",
+    "title": "필요성과 가치"
+  },
+  "sw-4-4-guseongyoso": {
+    "unitId": "4-4",
+    "title": "구성요소"
+  },
+  "sw-4-4-hwalyong-bunya": {
+    "unitId": "4-4",
+    "title": "활용 분야"
+  },
+  "sw-4-4-simyulreisyeon-model-pyohyeon": {
+    "unitId": "4-4",
+    "title": "시뮬레이션 모델 표현"
+  },
+  "sw-4-4-gyeoljeongjeok-modelgwa-hwakryuljeok-model": {
+    "unitId": "4-4",
+    "title": "결정적 모델과 확률적 모델"
+  },
+  "sw-4-4-montekareulro-simyulreisyeon": {
+    "unitId": "4-4",
+    "title": "몬테카를로 시뮬레이션"
+  },
+  "sw-4-4-mulri-simyulreisyeon": {
+    "unitId": "4-4",
+    "title": "물리 시뮬레이션"
+  },
+  "sw-4-4-selrulreo-otomata": {
+    "unitId": "4-4",
+    "title": "셀룰러 오토마타"
+  },
+  "sw-4-4-eijeonteu-giban-model": {
+    "unitId": "4-4",
+    "title": "에이전트 기반 모델"
+  },
+  "sw-4-4-daegi-haengryeol-simyulreisyeon": {
+    "unitId": "4-4",
+    "title": "대기 행렬 시뮬레이션"
+  },
+  "sw-4-4-gaeche-su-byeonhwa-model": {
+    "unitId": "4-4",
+    "title": "개체 수 변화 모델"
+  },
+  "sw-4-4-simyulreisyeon-model-guhyeon": {
+    "unitId": "4-4",
+    "title": "시뮬레이션 모델 구현"
+  },
+  "sw-4-4-maegaebyeonsu-jojeol-silheom": {
+    "unitId": "4-4",
+    "title": "매개변수 조절 실험"
+  },
+  "sw-4-4-geomjeung": {
+    "unitId": "4-4",
+    "title": "검증"
+  },
+  "sw-4-5-seutateueopui-gaenyeom": {
+    "unitId": "4-5",
+    "title": "스타트업의 개념"
+  },
+  "sw-4-5-sarye-bunseok": {
+    "unitId": "4-5",
+    "title": "사례 분석"
+  },
+  "sw-4-5-peurojekteu-suhaeng-gwajeong": {
+    "unitId": "4-5",
+    "title": "프로젝트 수행 과정"
+  },
+  "sw-4-5-sayongja-yogu-bunseok": {
+    "unitId": "4-5",
+    "title": "사용자 요구 분석"
+  },
+  "sw-4-5-dijain-ssingking": {
+    "unitId": "4-5",
+    "title": "디자인 씽킹"
+  },
+  "sw-4-5-mvp": {
+    "unitId": "4-5",
+    "title": "최소 기능 제품 (MVP)"
+  },
+  "sw-4-5-sopeuteuweeo-seolgye": {
+    "unitId": "4-5",
+    "title": "소프트웨어 설계"
+  },
+  "sw-4-5-peurototaip-jejak": {
+    "unitId": "4-5",
+    "title": "프로토타입 제작"
+  },
+  "sw-4-5-hyeopeop": {
+    "unitId": "4-5",
+    "title": "협업"
+  },
+  "sw-4-5-sahoejeok-gwanjeom": {
+    "unitId": "4-5",
+    "title": "사회적 관점"
+  },
+  "sw-4-5-gineungjeok-gwanjeom": {
+    "unitId": "4-5",
+    "title": "기능적 관점"
+  },
+  "sw-4-5-yunrijeok-gwanjeom": {
+    "unitId": "4-5",
+    "title": "윤리적 관점"
+  },
+  "cs-5-1-hamsuui-jeonguiwa-hochul": {
+    "unitId": "5-1",
+    "title": "함수의 정의와 호출"
+  },
+  "cs-5-1-maegaebyeonsuwa-insu": {
+    "unitId": "5-1",
+    "title": "매개변수와 인수"
+  },
+  "cs-5-1-banhwangap": {
+    "unitId": "5-1",
+    "title": "반환값"
+  },
+  "cs-5-1-jiyeok-byeonsuwa-jeonyeok-byeonsu": {
+    "unitId": "5-1",
+    "title": "지역 변수와 전역 변수"
+  },
+  "cs-5-1-hochul-seutaek": {
+    "unitId": "5-1",
+    "title": "호출 스택"
+  },
+  "cs-5-1-jaegwi-hamsu": {
+    "unitId": "5-1",
+    "title": "재귀 함수"
+  },
+  "cs-5-1-gijeo-jogeon": {
+    "unitId": "5-1",
+    "title": "기저 조건"
+  },
+  "cs-5-1-jaegwi-gwangye": {
+    "unitId": "5-1",
+    "title": "재귀 관계"
+  },
+  "cs-5-1-suhakjeok-gwinapbeopgwaui-daeeung": {
+    "unitId": "5-1",
+    "title": "수학적 귀납법과의 대응"
+  },
+  "cs-5-1-daepyo-yeje": {
+    "unitId": "5-1",
+    "title": "대표 예제"
+  },
+  "cs-5-1-pyohyeon-bangsik-bigyo": {
+    "unitId": "5-1",
+    "title": "표현 방식 비교"
+  },
+  "cs-5-1-silhaeng-gwajeong-bigyo": {
+    "unitId": "5-1",
+    "title": "실행 과정 비교"
+  },
+  "cs-5-1-jungbok-hochul-munje": {
+    "unitId": "5-1",
+    "title": "중복 호출 문제"
+  },
+  "cs-5-2-stack": {
+    "unitId": "5-2",
+    "title": "스택 (Stack)"
+  },
+  "cs-5-2-queue": {
+    "unitId": "5-2",
+    "title": "큐 (Queue)"
+  },
+  "cs-5-2-baeyeol-riseuteuro-guhyeon": {
+    "unitId": "5-2",
+    "title": "배열·리스트로 구현"
+  },
+  "cs-5-2-wonhyeong-kyu": {
+    "unitId": "5-2",
+    "title": "원형 큐"
+  },
+  "cs-5-2-dekgwa-useonsunwi-kyu": {
+    "unitId": "5-2",
+    "title": "덱과 우선순위 큐"
+  },
+  "cs-5-2-seutaek-hwalyong": {
+    "unitId": "5-2",
+    "title": "스택 활용"
+  },
+  "cs-5-2-kyu-hwalyong": {
+    "unitId": "5-2",
+    "title": "큐 활용"
+  },
+  "cs-5-2-graph": {
+    "unitId": "5-2",
+    "title": "그래프 (Graph)"
+  },
+  "cs-5-2-tree": {
+    "unitId": "5-2",
+    "title": "트리 (Tree)"
+  },
+  "cs-5-2-injeop-haengryeol": {
+    "unitId": "5-2",
+    "title": "인접 행렬"
+  },
+  "cs-5-2-injeop-riseuteu": {
+    "unitId": "5-2",
+    "title": "인접 리스트"
+  },
+  "cs-5-2-teuri-sunhoe": {
+    "unitId": "5-2",
+    "title": "트리 순회"
+  },
+  "cs-5-2-dfs": {
+    "unitId": "5-2",
+    "title": "깊이 우선 탐색 (DFS)"
+  },
+  "cs-5-2-bfs": {
+    "unitId": "5-2",
+    "title": "너비 우선 탐색 (BFS)"
+  },
+  "cs-5-2-ijin-tamsaek-teuri": {
+    "unitId": "5-2",
+    "title": "이진 탐색 트리"
+  },
+  "cs-5-2-hip": {
+    "unitId": "5-2",
+    "title": "힙"
+  },
+  "cs-5-2-choedan-gyeongro": {
+    "unitId": "5-2",
+    "title": "최단 경로"
+  },
+  "cs-5-2-choeso-sinjang-teuri": {
+    "unitId": "5-2",
+    "title": "최소 신장 트리"
+  },
+  "cs-5-3-sangtae-gonggan": {
+    "unitId": "5-3",
+    "title": "상태 공간"
+  },
+  "cs-5-3-jeonche-tamsaek": {
+    "unitId": "5-3",
+    "title": "전체 탐색"
+  },
+  "cs-5-3-baekteuraeking": {
+    "unitId": "5-3",
+    "title": "백트래킹"
+  },
+  "cs-5-3-gyeongu-saengseong": {
+    "unitId": "5-3",
+    "title": "경우 생성"
+  },
+  "cs-5-3-daepyo-yeje": {
+    "unitId": "5-3",
+    "title": "대표 예제"
+  },
+  "cs-5-3-sangtae-gonggan-baeje-gajichigi": {
+    "unitId": "5-3",
+    "title": "상태 공간 배제(가지치기)"
+  },
+  "cs-5-3-branch-and-bound": {
+    "unitId": "5-3",
+    "title": "분기한정법 (Branch and Bound)"
+  },
+  "cs-5-3-greedy": {
+    "unitId": "5-3",
+    "title": "탐욕법 (Greedy)"
+  },
+  "cs-5-3-tamsaek-giban-algorijeumgwa-bigyo": {
+    "unitId": "5-3",
+    "title": "탐색 기반 알고리즘과 비교"
+  },
+  "cs-5-3-bubun-munjewa-gwangye": {
+    "unitId": "5-3",
+    "title": "부분 문제와 관계"
+  },
+  "cs-5-3-divide-and-conquer": {
+    "unitId": "5-3",
+    "title": "분할정복법 (Divide and Conquer)"
+  },
+  "cs-5-3-hapbyeong-jeongryeol": {
+    "unitId": "5-3",
+    "title": "합병 정렬"
+  },
+  "cs-5-3-kwik-jeongryeol": {
+    "unitId": "5-3",
+    "title": "퀵 정렬"
+  },
+  "cs-5-3-geu-bakui-ye": {
+    "unitId": "5-3",
+    "title": "그 밖의 예"
+  },
+  "cs-5-3-dynamic-programming": {
+    "unitId": "5-3",
+    "title": "동적계획법 (Dynamic Programming)"
+  },
+  "cs-5-3-memoijeisyeongwa-tabyulreisyeon": {
+    "unitId": "5-3",
+    "title": "메모이제이션과 타뷸레이션"
+  },
+  "cs-5-3-gibon-yeje": {
+    "unitId": "5-3",
+    "title": "기본 예제"
+  },
+  "cs-5-3-simhwa-yeje": {
+    "unitId": "5-3",
+    "title": "심화 예제"
+  },
+  "cs-5-3-bunhaljeongbokbeopgwaui-chai": {
+    "unitId": "5-3",
+    "title": "분할정복법과의 차이"
+  },
+  "cs-5-3-sigan-bokjapdowa-gonggan-bokjapdo": {
+    "unitId": "5-3",
+    "title": "시간 복잡도와 공간 복잡도"
+  },
+  "cs-5-3-big-o": {
+    "unitId": "5-3",
+    "title": "빅오 표기법 (Big-O)"
+  },
+  "cs-5-3-juyo-bokjapdo": {
+    "unitId": "5-3",
+    "title": "주요 복잡도"
+  },
+  "cs-5-3-choeseon-pyeonggyun-choeakui-gyeongu": {
+    "unitId": "5-3",
+    "title": "최선·평균·최악의 경우"
+  },
+  "cs-5-4-munje-balgyeon": {
+    "unitId": "5-4",
+    "title": "문제 발견"
+  },
+  "cs-5-4-peurojekteu-suhaeng-gwajeong-seolgye": {
+    "unitId": "5-4",
+    "title": "프로젝트 수행 과정 설계"
+  },
+  "cs-5-4-opeunsoseuwa-raibeureori": {
+    "unitId": "5-4",
+    "title": "오픈소스와 라이브러리"
+  },
+  "cs-5-4-opeunsoseu-raiseonseu": {
+    "unitId": "5-4",
+    "title": "오픈소스 라이선스"
+  },
+  "cs-5-4-hyeopeop-dogu": {
+    "unitId": "5-4",
+    "title": "협업 도구"
+  },
+  "cs-5-4-teseuteu": {
+    "unitId": "5-4",
+    "title": "테스트"
+  },
+  "cs-5-4-dibeoging": {
+    "unitId": "5-4",
+    "title": "디버깅"
+  },
+  "cs-5-4-gineungjeok-gwanjeom-pyeongga": {
+    "unitId": "5-4",
+    "title": "기능적 관점 평가"
+  },
+  "cs-5-4-yunrijeok-gwanjeom-pyeongga": {
+    "unitId": "5-4",
+    "title": "윤리적 관점 평가"
+  },
+  "cs-5-4-gyeolgwa-gongyu": {
+    "unitId": "5-4",
+    "title": "결과 공유"
+  }
+}
