@@ -118,7 +118,7 @@ it('allows swiping a touch maze without painting and fits 15 non-overlapping cel
   expect(cell).toBeEnabled();
   fireEvent.pointerDown(cell);
   fireEvent.pointerUp(grid);
-  expect(cell).toHaveAttribute('aria-label', '격자 (0, 0) 가중치 5');
+  expect(cell).toHaveAttribute('aria-label', '1행 1열, 가중치 5');
   fireEvent.click(scrollTool);
   expect(grid).not.toHaveClass('touch-canvas');
   expect(cell).toBeDisabled();

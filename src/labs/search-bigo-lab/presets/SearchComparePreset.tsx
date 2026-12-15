@@ -217,8 +217,8 @@ export default function SearchComparePreset({
     () => generateSortedDataset(params.size, activeSeed),
     [params.size, activeSeed],
   );
-  const linearTileProps = useRovingFocus(dataset.length);
-  const binaryTileProps = useRovingFocus(dataset.length);
+  const { buttonProps: linearTileProps } = useRovingFocus(dataset.length);
+  const { buttonProps: binaryTileProps } = useRovingFocus(dataset.length);
   const [targetAnnouncement, setTargetAnnouncement] = useState('');
 
   const safeTargetIndex = Math.min(params.targetIndex, dataset.length - 1);
@@ -779,8 +779,8 @@ export default function SearchComparePreset({
           </span>
         </div>
 
-        <p className="m-0 text-[13px] text-[#595959]">
-          좌우 방향키로 이동 · Enter 또는 Space로 목표 선택
+        <p className="m-0 text-[13px] break-keep text-[#595959]">
+          좌우 방향키로 이동 · Space 또는 Enter로 목표 선택
         </p>
         <div
           role="group"
@@ -870,8 +870,8 @@ export default function SearchComparePreset({
           </span>
         </div>
 
-        <p className="m-0 text-[13px] text-[#595959]">
-          좌우 방향키로 이동 · Enter 또는 Space로 목표 선택
+        <p className="m-0 text-[13px] break-keep text-[#595959]">
+          좌우 방향키로 이동 · Space 또는 Enter로 목표 선택
         </p>
         <div
           role="group"

@@ -25,6 +25,7 @@ function focusWidget(name: RegExp, description: string) {
   const widget = screen.getByRole('application', { name });
   expect(widget).toHaveAttribute('aria-roledescription', description);
   expect(widget).toHaveAccessibleName(/방향키.*Space.*Enter/);
+  expect(screen.getByText(/방향키.*Space 또는 Enter/)).toHaveClass('break-keep');
   expect(widget.tabIndex).toBe(0);
   const status = within(widget).getByRole('status');
   expect(status).toHaveClass('sr-only');
@@ -64,10 +65,10 @@ it('announces art focus movement and pinning only from the keyboard', () => {
   render(<CreativeArtLab {...runtime} presetId="interactive-canvas" />);
   const { widget, status } = focusWidget(/미디어 아트 캔버스/, '그리기 캔버스');
   fireEvent.keyDown(widget, { key: 'ArrowRight' });
-  expect(status).toHaveTextContent('51행 56열, 초점 이동');
+  expect(status).toHaveTextContent('가로 55%, 세로 50%, 초점 이동');
   expect(screen.getByTestId('kpi-pointer')).toHaveTextContent('55%, 50%');
   fireEvent.keyDown(widget, { key: 'Enter' });
-  expect(status).toHaveTextContent('51행 56열, 초점 고정');
+  expect(status).toHaveTextContent('가로 55%, 세로 50%, 초점 고정');
   expect(screen.getByRole('button', { name: '초점 해제' })).toHaveAttribute('aria-pressed', 'true');
   expect(widget).toHaveFocus();
 
