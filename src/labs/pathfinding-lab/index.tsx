@@ -6,6 +6,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { useRovingFocus } from '../../lib/rovingFocus';
 import { useStepPlayer, type StepPlaybackState } from '../../lib/useStepPlayer';
 import type { LabExperimentSummary, LabRuntimeProps } from '../types';
 import {
@@ -1160,11 +1161,13 @@ export default function PathfindingLab({
           <span className="inline-block h-3.5 w-3.5 rounded-[3px] border border-[var(--p-line)] bg-[#e0e0e0]" />
           <span>가중치 타일 (비용 5)</span>
         </span>
+        <span>그리기 도구 선택 후 방향키로 이동 · Enter 또는 Space로 적용</span>
       </div>
 
       {/* Interactive 15x11 Pointer-Drawable Grid */}
       <InteractiveSearchGrid
         scrolling={brushMode === 'scroll'}
+        hasPath={activeGridResult.found}
         grid={maze.grid}
         start={maze.start}
         goal={maze.goal}
@@ -1266,6 +1269,7 @@ export default function PathfindingLab({
 
 interface InteractiveSearchGridProps {
   scrolling: boolean;
+  hasPath: boolean;
   grid: GridCellType[][];
   start: GridPos;
   goal: GridPos;
@@ -1282,6 +1286,7 @@ interface InteractiveSearchGridProps {
 
 function InteractiveSearchGrid({
   scrolling,
+  hasPath,
   grid,
   start,
   goal,
@@ -1295,8 +1300,24 @@ function InteractiveSearchGrid({
   showCellScores,
   onPaintCell,
 }: InteractiveSearchGridProps) {
+  const cellProps = useRovingFocus(GRID_COLS, GRID_ROWS);
+  const [keyboardCell, setKeyboardCell] = useState<GridPos | null>(null);
   const isDrawingRef = useRef(false);
   const lastKeyRef = useRef<string | null>(null);
+
+  function cellLabel(row: number, col: number) {
+    const type = grid[row][col];
+    const state = row === start.row && col === start.col
+      ? '시작점'
+      : row === goal.row && col === goal.col
+        ? '목표점'
+        : type === 'wall'
+          ? '벽'
+          : type === 'weight'
+            ? '가중치 5'
+            : '빈 칸';
+    return `격자 (${row}, ${col}) ${state}`;
+  }
 
   useEffect(() => {
     const handleWindowPointerUp = () => {
@@ -1347,10 +1368,15 @@ function InteractiveSearchGrid({
 
   return (
     <div className="overflow-x-auto rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-2">
+      {hasPath && (
+        <span role="status" aria-atomic="true" className="sr-only">
+          {keyboardCell && cellLabel(keyboardCell.row, keyboardCell.col)}
+        </span>
+      )}
       <div
         data-testid="pathfinding-grid"
-        role="group"
-        aria-label="15x11 길찾기 격자"
+        role="grid"
+        aria-label="미로 격자 15×11, 방향키로 이동하고 Enter 또는 Space로 칸을 바꿉니다"
         className={`grid select-none gap-[2px] ${scrolling ? 'touch-auto' : 'touch-canvas'}`}
         style={{
           minWidth: GRID_COLS * 44 + (GRID_COLS - 1) * 2,
@@ -1360,108 +1386,105 @@ function InteractiveSearchGrid({
         onPointerUp={stopDrawing}
         onPointerCancel={stopDrawing}
         onPointerLeave={stopDrawing}
+        onBlur={() => setKeyboardCell(null)}
       >
-        {grid.map((rowCells, r) =>
-          rowCells.map((cellType, c) => {
-            const key = `${r},${c}`;
-            const isStart = r === start.row && c === start.col;
-            const isGoal = r === goal.row && c === goal.col;
-            const isPath = pathSet.has(key);
-            const isCurrent = key === currentKey;
-            const isVisited = visitedSet.has(key);
-            const isFrontier = frontierSet.has(key);
+        {grid.map((rowCells, r) => (
+          <div role="row" key={r} className="col-span-full grid grid-cols-subgrid gap-[2px]">
+            {rowCells.map((cellType, c) => {
+              const key = `${r},${c}`;
+              const isStart = r === start.row && c === start.col;
+              const isGoal = r === goal.row && c === goal.col;
+              const isPath = pathSet.has(key);
+              const isCurrent = key === currentKey;
+              const isVisited = visitedSet.has(key);
+              const isFrontier = frontierSet.has(key);
 
-            let cellStyle =
-              'border-[var(--p-line)] bg-[var(--p-bg)] text-[var(--p-ink)]';
-            if (cellType === 'wall') {
-              cellStyle = 'border-[#111111] bg-[#111111] text-[#ffffff]';
-            } else if (isPath) {
-              cellStyle = 'border-[#1a4be0] bg-[#1a4be0] text-[#ffffff]';
-            } else if (isCurrent) {
-              cellStyle =
-                'border-2 border-[#1a4be0] bg-[#dbe5ff] text-[#111111]';
-            } else if (isVisited) {
-              cellStyle =
-                'border-[rgba(26,75,224,0.28)] bg-[#e9edf7] text-[#111111]';
-            } else if (isFrontier) {
-              cellStyle =
-                'border-2 border-[#1a4be0] bg-[#ffffff] text-[#1a4be0]';
-            } else if (cellType === 'weight') {
-              cellStyle =
-                'border-[var(--p-line)] bg-[#e0e0e0] text-[#111111]';
-            }
+              let cellStyle =
+                'border-[var(--p-line)] bg-[var(--p-bg)] text-[var(--p-ink)]';
+              if (cellType === 'wall') {
+                cellStyle = 'border-[#111111] bg-[#111111] text-[#ffffff]';
+              } else if (isPath) {
+                cellStyle = 'border-[#1a4be0] bg-[#1a4be0] text-[#ffffff]';
+              } else if (isCurrent) {
+                cellStyle =
+                  'border-2 border-[#1a4be0] bg-[#dbe5ff] text-[#111111]';
+              } else if (isVisited) {
+                cellStyle =
+                  'border-[rgba(26,75,224,0.28)] bg-[#e9edf7] text-[#111111]';
+              } else if (isFrontier) {
+                cellStyle =
+                  'border-2 border-[#1a4be0] bg-[#ffffff] text-[#1a4be0]';
+              } else if (cellType === 'weight') {
+                cellStyle =
+                  'border-[var(--p-line)] bg-[#e0e0e0] text-[#111111]';
+              }
 
-            const hasScores =
-              showCellScores &&
-              cellType !== 'wall' &&
-              (isVisited || isFrontier || isPath || isCurrent) &&
-              fScores[key] !== undefined;
+              const hasScores =
+                showCellScores &&
+                cellType !== 'wall' &&
+                (isVisited || isFrontier || isPath || isCurrent) &&
+                fScores[key] !== undefined;
 
-            const stateLabel = isStart
-              ? '시작점'
-              : isGoal
-                ? '목표점'
-                : cellType === 'wall'
-                  ? '벽'
-                  : cellType === 'weight'
-                    ? '가중치 5'
-                    : '빈 칸';
-
-            return (
-              <button
-                key={key}
-                type="button"
-                data-testid={`grid-cell-${r}-${c}`}
-                data-grid-row={r}
-                data-grid-col={c}
-                aria-label={`격자 (${r}, ${c}) ${stateLabel}`}
-                disabled={scrolling}
-                onPointerDown={(e) => {
-                  if (scrolling) return;
-                  e.preventDefault();
-                  isDrawingRef.current = true;
-                  lastKeyRef.current = null;
-                  paintCellOnce(r, c);
-                }}
-                onPointerEnter={() => {
-                  if (isDrawingRef.current) {
-                    paintCellOnce(r, c);
-                  }
-                }}
-                onClick={(e) => {
-                  if (e.detail === 0) {
-                    onPaintCell(r, c);
-                  }
-                }}
-                className={[
-                  'tabular-nums flex min-h-[44px] flex-col items-center justify-center rounded-[4px] border p-0.5 font-mono text-[11px] leading-tight transition-colors',
-                  cellStyle,
-                ].join(' ')}
-              >
-                {isStart ? (
-                  <span className="text-[13px] font-bold">S</span>
-                ) : isGoal ? (
-                  <span className="text-[13px] font-bold">G</span>
-                ) : hasScores ? (
-                  <span className="flex flex-col items-center leading-[1.05]">
-                    <span className="text-[9px]">
-                      {formatScore(gScores[key])}+{formatScore(hScores[key])}
-                    </span>
-                    <span className="text-[10px] font-semibold">
-                      f={formatScore(fScores[key])}
-                    </span>
-                  </span>
-                ) : cellType === 'weight' ? (
-                  <span className="text-[11px] font-semibold">5</span>
-                ) : (
-                  <span aria-hidden="true" className="text-[10px]">
-                    {isPath ? '•' : ''}
-                  </span>
-                )}
-              </button>
-            );
-          }),
-        )}
+              return (
+                <div role="gridcell" key={key} className="grid">
+                  <button
+                    type="button"
+                    {...cellProps(r * GRID_COLS + c)}
+                    data-testid={`grid-cell-${r}-${c}`}
+                    data-grid-row={r}
+                    data-grid-col={c}
+                    aria-label={cellLabel(r, c)}
+                    disabled={scrolling}
+                    onPointerDown={(e) => {
+                      if (scrolling) return;
+                      e.preventDefault();
+                      setKeyboardCell(null);
+                      isDrawingRef.current = true;
+                      lastKeyRef.current = null;
+                      paintCellOnce(r, c);
+                    }}
+                    onPointerEnter={() => {
+                      if (isDrawingRef.current) {
+                        paintCellOnce(r, c);
+                      }
+                    }}
+                    onClick={(e) => {
+                      if (e.detail === 0) {
+                        setKeyboardCell({ row: r, col: c });
+                        onPaintCell(r, c);
+                      }
+                    }}
+                    className={[
+                      'tabular-nums flex min-h-[44px] flex-col items-center justify-center rounded-[4px] border p-0.5 font-mono text-[11px] leading-tight transition-colors focus-visible:outline-offset-0',
+                      cellStyle,
+                    ].join(' ')}
+                  >
+                    {isStart ? (
+                      <span className="text-[13px] font-bold">S</span>
+                    ) : isGoal ? (
+                      <span className="text-[13px] font-bold">G</span>
+                    ) : hasScores ? (
+                      <span className="flex flex-col items-center leading-[1.05]">
+                        <span className="text-[9px]">
+                          {formatScore(gScores[key])}+{formatScore(hScores[key])}
+                        </span>
+                        <span className="text-[10px] font-semibold">
+                          f={formatScore(fScores[key])}
+                        </span>
+                      </span>
+                    ) : cellType === 'weight' ? (
+                      <span className="text-[11px] font-semibold">5</span>
+                    ) : (
+                      <span aria-hidden="true" className="text-[10px]">
+                        {isPath ? '•' : ''}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
     </div>
   );

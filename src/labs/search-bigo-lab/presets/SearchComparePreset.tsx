@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { useRovingFocus } from '../../../lib/rovingFocus';
 import {
   useStepPlayer,
   type StepPlaybackState,
@@ -216,6 +217,9 @@ export default function SearchComparePreset({
     () => generateSortedDataset(params.size, activeSeed),
     [params.size, activeSeed],
   );
+  const linearTileProps = useRovingFocus(dataset.length);
+  const binaryTileProps = useRovingFocus(dataset.length);
+  const [targetAnnouncement, setTargetAnnouncement] = useState('');
 
   const safeTargetIndex = Math.min(params.targetIndex, dataset.length - 1);
   const target = useMemo(
@@ -369,16 +373,16 @@ export default function SearchComparePreset({
     [],
   );
 
-  const handleSelectTile = useCallback(
-    (index: number) => {
-      updateParams((prev) => ({
-        ...prev,
-        targetIndex: Math.max(0, Math.min(prev.size - 1, index)),
-        targetMissing: false,
-      }));
-    },
-    [updateParams],
-  );
+  function handleSelectTile(index: number, detail: number) {
+    setTargetAnnouncement(
+      detail === 0 ? `탐색 목표 선택, 인덱스 ${index}, 값 ${dataset[index]}` : '',
+    );
+    updateParams((prev) => ({
+      ...prev,
+      targetIndex: Math.max(0, Math.min(prev.size - 1, index)),
+      targetMissing: false,
+    }));
+  }
 
   const handleNewSeed = useCallback(() => {
     setState((prev) => ({
@@ -608,6 +612,9 @@ export default function SearchComparePreset({
           아래 정렬된 배열의 아무 타일이나 클릭하면 해당 값을 탐색 목표로 바로
           바꿀 수 있습니다.
         </p>
+        <span role="status" aria-atomic="true" className="sr-only">
+          {targetAnnouncement}
+        </span>
       </div>
 
       {/* Linear probing overflow banner */}
@@ -772,10 +779,14 @@ export default function SearchComparePreset({
           </span>
         </div>
 
+        <p className="m-0 text-[13px] text-[#595959]">
+          좌우 방향키로 이동 · Enter 또는 Space로 목표 선택
+        </p>
         <div
           role="group"
           aria-label="선형 탐색 정렬 배열"
-          className="flex flex-wrap gap-1.5 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] p-2.5"
+          onBlur={() => setTargetAnnouncement('')}
+          className="flex flex-wrap gap-2 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] p-2.5"
         >
           {dataset.map((value, idx) => {
             const isFound = linearStep.foundIndex === idx;
@@ -798,11 +809,12 @@ export default function SearchComparePreset({
               <button
                 key={idx}
                 type="button"
+                {...linearTileProps(idx)}
                 aria-pressed={isTargetTile}
                 aria-label={`인덱스 ${idx}, 값 ${value}${
                   isTargetTile ? ', 현재 목표' : ''
                 }`}
-                onClick={() => handleSelectTile(idx)}
+                onClick={(event) => handleSelectTile(idx, event.detail)}
                 className={[
                   'inline-flex min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-[var(--r-sm)] border px-1.5 py-1 transition-colors',
                   toneClass,
@@ -858,10 +870,14 @@ export default function SearchComparePreset({
           </span>
         </div>
 
+        <p className="m-0 text-[13px] text-[#595959]">
+          좌우 방향키로 이동 · Enter 또는 Space로 목표 선택
+        </p>
         <div
           role="group"
           aria-label="이진 탐색 정렬 배열"
-          className="flex flex-wrap gap-1.5 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] p-2.5"
+          onBlur={() => setTargetAnnouncement('')}
+          className="flex flex-wrap gap-2 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] p-2.5"
         >
           {dataset.map((value, idx) => {
             const isFound = binaryStep.foundIndex === idx;
@@ -903,11 +919,12 @@ export default function SearchComparePreset({
               <button
                 key={idx}
                 type="button"
+                {...binaryTileProps(idx)}
                 aria-pressed={isTargetTile}
                 aria-label={`이진 탐색 인덱스 ${idx}, 값 ${value}${
                   markerText ? `, 포인터 ${markerText}` : ''
                 }${isOutOfBounds ? ', 제외됨' : isNewlyEliminated ? ', 이번 단계에서 제외됨' : ''}`}
-                onClick={() => handleSelectTile(idx)}
+                onClick={(event) => handleSelectTile(idx, event.detail)}
                 className={[
                   'inline-flex min-h-[44px] min-w-[48px] flex-col items-center justify-center rounded-[var(--r-sm)] border px-1.5 py-1 transition-colors',
                   toneClass,
