@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import { curriculumCitations } from '../data/citations';
 import curriculumStats from '../data/generated/curriculum-stats.json';
+import { ConfirmActionButton } from './ConfirmActionButton';
 
 export const STUDY_DATA_EVENT = 'cs-exp-study-data-changed';
 
@@ -25,39 +26,10 @@ const NAV_ITEMS = [
 ] as const;
 
 export function Layout({ hideChrome = false, children }: LayoutProps) {
-  const [resetMessage, setResetMessage] = useState<string | null>(null);
-  const mountedRef = useRef(true);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!resetMessage) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      setResetMessage(null);
-    }, 4000);
-    return () => window.clearTimeout(timer);
-  }, [resetMessage]);
-
   const handleHeaderReset = async () => {
-    try {
-      const { clearStudyData } = await import('../lib/studyStorage');
-      clearStudyData();
-      notifyStudyDataChanged();
-      if (mountedRef.current) {
-        setResetMessage('이 기기의 북마크·탐구 기록을 초기화했습니다.');
-      }
-    } catch {
-      if (mountedRef.current) {
-        setResetMessage('기록을 초기화하지 못했습니다. 다시 시도해 주세요.');
-      }
-    }
+    const { clearStudyData } = await import('../lib/studyStorage');
+    clearStudyData();
+    notifyStudyDataChanged();
   };
 
   const handleSkipToContent = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -129,27 +101,18 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
               <span className="hidden text-[13px] text-[var(--p-muted)] xl:inline">
                 공용 크롬북·PC는 수업 후 기록 초기화
               </span>
-              <button
-                type="button"
-                onClick={handleHeaderReset}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] px-3 text-[13px] font-medium text-[var(--p-ink)] transition-colors hover:border-[rgba(17,17,17,0.3)] hover:bg-[var(--p-surface)]"
+              <ConfirmActionButton
+                label="내 기록 초기화"
+                confirmLabel="한 번 더 누르면 모든 기록이 지워집니다"
+                onConfirm={handleHeaderReset}
+                successMessage="이 기기의 북마크·탐구 기록을 초기화했습니다."
+                errorMessage="기록을 초기화하지 못했습니다. 다시 시도해 주세요."
+                icon={<RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--r-btn)] border border-[#858585] bg-[var(--p-bg)] px-3 text-[13px] font-medium text-[var(--p-ink)] transition-colors hover:bg-[var(--p-surface)]"
                 title="공용 기기에서 이 브라우저에 저장된 북마크와 탐구 체크 기록을 모두 비웁니다."
-              >
-                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>내 기록 초기화</span>
-              </button>
+              />
             </div>
           </div>
-
-          {resetMessage && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="border-t border-[var(--p-line)] bg-[var(--p-surface)] px-4 py-2 text-[13px] text-[var(--p-ink)] sm:px-6 lg:px-8"
-            >
-              <div className="mx-auto max-w-[1440px]">{resetMessage}</div>
-            </div>
-          )}
         </header>
       )}
 

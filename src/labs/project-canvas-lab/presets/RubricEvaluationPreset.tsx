@@ -16,6 +16,7 @@ import {
   Printer,
   Sparkles,
 } from 'lucide-react';
+import { ConfirmActionButton } from '../../../components/ConfirmActionButton';
 import {
   STUDY_DATA_EVENT,
   notifyStudyDataChanged,
@@ -516,7 +517,7 @@ export default function RubricEvaluationPreset({
       saveRevision: 0,
     }));
     notifyStudyDataChanged();
-    setStatusMessage('루브릭 평가 초안을 비웠습니다.');
+    setStatusMessage(null);
   }, []);
 
   const handleCopyMarkdown = useCallback(async () => {
@@ -600,14 +601,16 @@ export default function RubricEvaluationPreset({
             <span>예시 채우기</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleClearDraft}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[8px] bg-[#ffffff] px-3.5 text-[14px] font-medium text-[#111111] ring-1 ring-inset ring-[rgba(17,17,17,0.12)] hover:bg-[#e9edf7]"
-          >
-            <Eraser className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>초안 비우기</span>
-          </button>
+          <ConfirmActionButton
+            key={scopeKey}
+            label="초안 비우기"
+            confirmLabel="한 번 더 누르면 초안이 지워집니다"
+            onConfirm={handleClearDraft}
+            toolbarMessage={statusMessage}
+            successMessage="루브릭 평가 초안을 비웠습니다."
+            icon={<Eraser className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#858585] bg-[#ffffff] px-3.5 text-[14px] font-medium text-[#111111] hover:bg-[#e9edf7]"
+          />
 
           <button
             type="button"
@@ -639,8 +642,6 @@ export default function RubricEvaluationPreset({
 
         {statusMessage && (
           <div
-            role="status"
-            aria-live="polite"
             className="flex items-start gap-2 rounded-[8px] bg-[#ffffff] px-3 py-2 text-[14px] text-[#111111] ring-1 ring-inset ring-[#1a4be0]"
           >
             <Check
