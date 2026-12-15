@@ -69,6 +69,7 @@ interface ScopedCaSirState {
   customLifeGrid: Uint8Array | null;
   lifeModified: boolean;
   cursor: GridCursor;
+  announcement?: string;
 }
 
 interface CaAgentSirPresetProps extends LabRuntimeProps {
@@ -1058,7 +1059,7 @@ export default function CaAgentSirPreset({
         if (nextParams === prev.params) {
           return prev;
         }
-        return { ...prev, params: nextParams };
+        return { ...prev, params: nextParams, announcement: undefined };
       });
     },
     [],
@@ -1086,17 +1087,22 @@ export default function CaAgentSirPreset({
   }, []);
 
   const handleToggleLifeAt = useCallback(
-    (row: number, col: number) => {
+    (row: number, col: number, announce = false) => {
       resetPlayer();
       setState((prev) => {
         const base =
           prev.customLifeGrid ??
           createLifePatternGrid(prev.params.lifePattern, prev.effectiveSeed);
+        const grid = toggleLifeCell(base, row, col);
+        const alive = grid[row * CA_GRID_SIZE + col] === 1;
         return {
           ...prev,
-          customLifeGrid: toggleLifeCell(base, row, col),
+          customLifeGrid: grid,
           lifeModified: true,
           cursor: { row, col },
+          announcement: announce
+            ? `${row + 1}행 ${col + 1}열, 초기 셀 ${alive ? '생존' : '비어 있음'}`
+            : prev.announcement,
         };
       });
     },
@@ -1153,48 +1159,32 @@ export default function CaAgentSirPreset({
       if (params.subMode !== 'life') {
         return;
       }
-      if (event.key === 'ArrowUp') {
+      const { key } = event;
+      if (key === ' ' || key === 'Enter') {
         event.preventDefault();
-        setState((prev) => ({
-          ...prev,
-          cursor: {
-            row: (prev.cursor.row + CA_GRID_SIZE - 1) % CA_GRID_SIZE,
-            col: prev.cursor.col,
-          },
-        }));
-      } else if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        setState((prev) => ({
-          ...prev,
-          cursor: {
-            row: (prev.cursor.row + 1) % CA_GRID_SIZE,
-            col: prev.cursor.col,
-          },
-        }));
-      } else if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        setState((prev) => ({
-          ...prev,
-          cursor: {
-            row: prev.cursor.row,
-            col: (prev.cursor.col + CA_GRID_SIZE - 1) % CA_GRID_SIZE,
-          },
-        }));
-      } else if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        setState((prev) => ({
-          ...prev,
-          cursor: {
-            row: prev.cursor.row,
-            col: (prev.cursor.col + 1) % CA_GRID_SIZE,
-          },
-        }));
-      } else if (event.key === ' ' || event.key === 'Enter') {
-        event.preventDefault();
-        handleToggleLifeAt(cursor.row, cursor.col);
+        handleToggleLifeAt(cursor.row, cursor.col, true);
+        return;
       }
+      const dx = key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0;
+      const dy = key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0;
+      if (!dx && !dy) {
+        return;
+      }
+
+      event.preventDefault();
+      setState((prev) => {
+        const row = (prev.cursor.row + dy + CA_GRID_SIZE) % CA_GRID_SIZE;
+        const col = (prev.cursor.col + dx + CA_GRID_SIZE) % CA_GRID_SIZE;
+        // Read the displayed generation on movement. Edits always reset to t = 0.
+        const alive = lifeFrame.cells[row * CA_GRID_SIZE + col] === 1;
+        return {
+          ...prev,
+          cursor: { row, col },
+          announcement: `${row + 1}행 ${col + 1}열, ${alive ? '생존' : '비어 있음'}`,
+        };
+      });
     },
-    [params.subMode, cursor.row, cursor.col, handleToggleLifeAt],
+    [params.subMode, cursor, handleToggleLifeAt, lifeFrame.cells],
   );
 
   const headingClass = presentationMode
@@ -1827,18 +1817,20 @@ export default function CaAgentSirPreset({
 
           <div
             ref={stageRef}
-            role={params.subMode === 'life' ? 'group' : undefined}
+            role={params.subMode === 'life' ? 'application' : undefined}
+            aria-roledescription={params.subMode === 'life' ? '셀 격자' : undefined}
             tabIndex={params.subMode === 'life' ? 0 : undefined}
             onKeyDown={params.subMode === 'life' ? handleLifeKeyDown : undefined}
             aria-label={
               params.subMode === 'life'
-                ? `16×16 생명 게임 격자. 방향키로 커서 이동, Space 또는 Enter로 ${cursor.row + 1}행 ${cursor.col + 1}열 초기 셀 토글`
+                ? '16×16 생명 게임 격자. 방향키로 이동하고 Space 또는 Enter로 초기 셀 상태를 바꿉니다.'
                 : undefined
             }
             className="mx-auto w-full max-w-[380px] overflow-hidden rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)]"
           >
             <canvas
               ref={canvasRef}
+              role="img"
               onPointerDown={
                 params.subMode === 'life'
                   ? handleLifeCanvasPointerDown
@@ -1857,14 +1849,19 @@ export default function CaAgentSirPreset({
                 params.subMode === 'life' ? 'cursor-pointer' : '',
               ].join(' ')}
             />
+            {params.subMode === 'life' && (
+              <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                {state.announcement}
+              </span>
+            )}
           </div>
 
           {/* Keyboard-accessible row/col cursor controls for Conway's Game of Life (avoids 16x16 button grid overflow) */}
           {params.subMode === 'life' && (
             <div className="space-y-2 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] p-3">
-              <div className="text-[13px] font-medium text-[var(--p-ink)]">
-                키보드 · 정밀 셀 편집 (t = 0 초기 격자)
-              </div>
+              <p className="text-[13px] break-keep text-[#595959]">
+                방향키로 이동 · Space 또는 Enter로 초기 셀 상태 변경 (t = 0)
+              </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <label className="flex flex-col gap-1 text-[13px] text-[var(--p-muted)]">
                   <span>행 (1~16)</span>

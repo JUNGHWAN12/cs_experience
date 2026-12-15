@@ -1068,6 +1068,7 @@ function LosslessVsLossyStage({
     col: 0,
   });
   const [gridFocused, setGridFocused] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
 
   const paintFromPointer = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -1089,46 +1090,39 @@ function LosslessVsLossyStage({
 
   const handleGridKeyDown = useCallback(
     (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      let { row, col } = focusedCell;
+      const paint = event.key === 'Enter' || event.key === ' ';
       if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        setFocusedCell((prev) => ({
-          row: Math.max(0, prev.row - 1),
-          col: prev.col,
-        }));
+        row = Math.max(0, row - 1);
       } else if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        setFocusedCell((prev) => ({
-          row: Math.min(7, prev.row + 1),
-          col: prev.col,
-        }));
+        row = Math.min(7, row + 1);
       } else if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        setFocusedCell((prev) => ({
-          row: prev.row,
-          col: Math.max(0, prev.col - 1),
-        }));
+        col = Math.max(0, col - 1);
       } else if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        setFocusedCell((prev) => ({
-          row: prev.row,
-          col: Math.min(7, prev.col + 1),
-        }));
+        col = Math.min(7, col + 1);
       } else if (event.key === 'Home') {
-        event.preventDefault();
-        setFocusedCell((prev) => ({ row: prev.row, col: 0 }));
+        col = 0;
       } else if (event.key === 'End') {
-        event.preventDefault();
-        setFocusedCell((prev) => ({ row: prev.row, col: 7 }));
-      } else if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        onPaintCell(focusedCell.row, focusedCell.col, brushShade);
+        col = 7;
+      } else if (!paint) {
+        return;
       }
-    },
-    [brushShade, focusedCell.col, focusedCell.row, onPaintCell],
-  );
 
-  const focusedCellValue =
-    pixelGrid[focusedCell.row]?.[focusedCell.col] ?? 0;
+      event.preventDefault();
+      if (paint) {
+        onPaintCell(row, col, brushShade);
+      } else {
+        setFocusedCell({ row, col });
+      }
+      const value = paint ? brushShade : pixelGrid[row][col];
+      const shade =
+        BRUSH_SHADES.find((s) => s.value === value)?.label ?? `명암 ${value}`;
+      setAnnouncement(
+        `${row + 1}행 ${col + 1}열, ${shade}${paint ? ' 브러시로 칠함' : ''}`,
+      );
+    },
+    [brushShade, focusedCell, onPaintCell, pixelGrid],
+  );
 
   // Audio SVG coordinate mapping
   const svgW = 640;
@@ -1288,7 +1282,7 @@ function LosslessVsLossyStage({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[14px]">
               <span className="font-medium text-[var(--p-ink)]">
-                원본 8×8 이미지 (드래그 또는 방향키 + Space)
+                원본 8×8 이미지
               </span>
               <span className="tabular-nums font-mono text-[var(--p-muted)]">
                 8-bit · {quantResult.originalBits} bits
@@ -1297,8 +1291,9 @@ function LosslessVsLossyStage({
             <div
               data-testid="quantize-pixel-grid"
               tabIndex={0}
-              role="group"
-              aria-label={`원본 8×8 픽셀 격자, 현재 칸 (${focusedCell.row}, ${focusedCell.col}) 명암 ${focusedCellValue}. 방향키로 이동하고 Enter 또는 Space로 브러시(${brushShade})를 칠합니다.`}
+              role="application"
+              aria-roledescription="그리기 격자"
+              aria-label={`원본 8×8 픽셀 격자. 방향키로 이동하고 Space 또는 Enter로 칠합니다. 브러시 명암 ${brushShade}.`}
               className="touch-canvas grid aspect-square max-w-[300px] grid-cols-8 overflow-hidden rounded-[var(--r-sm)] border border-[var(--p-line)] select-none"
               onFocus={() => setGridFocused(true)}
               onBlur={() => setGridFocused(false)}
@@ -1331,7 +1326,7 @@ function LosslessVsLossyStage({
                       key={`orig-${rIdx}-${cIdx}`}
                       className={
                         isFocused
-                          ? 'border border-[#1a4be0] ring-2 ring-inset ring-[#1a4be0]'
+                          ? 'border border-[#1a4be0] ring-2 ring-inset ring-[#1a4be0] outline-1 -outline-offset-4 outline-white'
                           : 'border border-[var(--p-line)]'
                       }
                       style={{ backgroundColor: toDisplayShadeRgb(val) }}
@@ -1340,6 +1335,15 @@ function LosslessVsLossyStage({
                   );
                 }),
               )}
+              <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                {announcement}
+              </span>
+            </div>
+            <div className="text-[13px] break-keep text-[#595959]">
+              <p className="tabular-nums">
+                {focusedCell.row + 1}행 {focusedCell.col + 1}열 · 명암 {pixelGrid[focusedCell.row][focusedCell.col]}
+              </p>
+              <p>드래그로 칠하기 · 방향키로 이동 · Space 또는 Enter로 칠하기</p>
             </div>
           </div>
 
