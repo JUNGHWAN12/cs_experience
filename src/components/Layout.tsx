@@ -6,6 +6,12 @@ import curriculumStats from '../data/generated/curriculum-stats.json';
 import { ConfirmActionButton } from './ConfirmActionButton';
 
 export const STUDY_DATA_EVENT = 'cs-exp-study-data-changed';
+export const STUDY_RESET_MESSAGES = {
+  confirmLabel: '한 번 더 누르면 북마크·미션·프로젝트 초안이 모두 지워집니다',
+  successMessage: '북마크·미션 기록·프로젝트 초안을 모두 지웠습니다',
+  errorMessage: '기록을 지우지 못했습니다. 브라우저 저장소 설정을 확인한 뒤 다시 시도하세요.',
+  title: '이 브라우저에 저장된 북마크·미션 기록·프로젝트 초안(기획서와 루브릭)을 모두 지웁니다.',
+};
 
 export function notifyStudyDataChanged(): void {
   if (typeof window !== 'undefined') {
@@ -28,8 +34,9 @@ const NAV_ITEMS = [
 export function Layout({ hideChrome = false, children }: LayoutProps) {
   const handleHeaderReset = async () => {
     const { clearStudyData } = await import('../lib/studyStorage');
-    clearStudyData();
+    if (!clearStudyData()) return false;
     notifyStudyDataChanged();
+    return true;
   };
 
   const handleSkipToContent = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -63,7 +70,7 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
       {!hideChrome && (
         <header className="no-print border-b border-[var(--p-line)] bg-[var(--p-bg)]">
           <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link
                 to="/"
                 className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--p-ink)] no-underline"
@@ -76,7 +83,7 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
                 </span>
               </Link>
 
-              <nav aria-label="주 메뉴" className="flex flex-wrap items-center gap-1">
+              <nav aria-label="주 메뉴" className="flex flex-wrap items-center gap-2">
                 {NAV_ITEMS.map((item) => (
                   <NavLink
                     key={item.to}
@@ -103,13 +110,10 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
               </span>
               <ConfirmActionButton
                 label="내 기록 초기화"
-                confirmLabel="한 번 더 누르면 모든 기록이 지워집니다"
+                {...STUDY_RESET_MESSAGES}
                 onConfirm={handleHeaderReset}
-                successMessage="이 기기의 북마크·탐구 기록을 초기화했습니다."
-                errorMessage="기록을 초기화하지 못했습니다. 다시 시도해 주세요."
                 icon={<RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--r-btn)] border border-[#858585] bg-[var(--p-bg)] px-3 text-[13px] font-medium text-[var(--p-ink)] transition-colors hover:bg-[var(--p-surface)]"
-                title="공용 기기에서 이 브라우저에 저장된 북마크와 탐구 체크 기록을 모두 비웁니다."
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--r-btn)] border border-[#858585] bg-[var(--p-bg)] px-3 text-[13px] font-medium text-[var(--p-ink)] transition-colors hover:bg-[var(--p-surface)] [--confirm-width:15em]"
               />
             </div>
           </div>
@@ -140,7 +144,7 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
                 {curriculumCitations.join(' · ')}
               </p>
               <p>
-                북마크와 탐구 체크 기록은 서버가 아닌 현재 브라우저에만 저장됩니다. 공용 크롬북 사용 후에는 기록을 초기화해 주세요.
+                북마크·미션 기록·프로젝트 초안은 현재 브라우저에만 저장됩니다. 공용 크롬북 사용 후에는 기록을 초기화해 주세요.
               </p>
             </div>
 

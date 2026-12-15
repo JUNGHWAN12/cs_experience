@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 interface ConfirmActionButtonProps {
   label: string;
   confirmLabel: string;
-  onConfirm: () => void | Promise<void>;
+  onConfirm: () => boolean | void | Promise<boolean | void>;
   className?: string;
   icon?: ReactNode;
   timeoutMs?: number;
@@ -50,8 +50,12 @@ export function ConfirmActionButton({
     setState('pending');
     try {
       const completion = onConfirm();
-      if (completion) await completion;
-      setState(successMessage ? 'success' : 'idle');
+      const outcome = typeof completion === 'object' ? await completion : completion;
+      if (outcome === false) {
+        setState(errorMessage ? 'error' : 'idle');
+      } else {
+        setState(successMessage ? 'success' : 'idle');
+      }
     } catch (error) {
       setState(errorMessage ? 'error' : 'idle');
       if (!errorMessage) throw error;
@@ -79,13 +83,13 @@ export function ConfirmActionButton({
         {icon}
         {/* Reserve the warning's space so a second press lands on the same target. */}
         <span
-          className="grid max-w-[11em] text-balance leading-[1.45] break-keep after:invisible after:col-start-1 after:row-start-1 after:content-[attr(data-confirm)]"
+          className="grid max-w-[var(--confirm-width,11em)] text-balance leading-[1.45] break-keep after:invisible after:col-start-1 after:row-start-1 after:content-[attr(data-confirm)]"
           data-confirm={confirmLabel}
         >
           <span className="col-start-1 row-start-1 self-center">
             {armed ? confirmLabel : label}
             {state === 'success' && <span aria-hidden="true"> · 완료</span>}
-            {state === 'error' && <span aria-hidden="true"> · 다시 시도해 주세요</span>}
+            {state === 'error' && <span aria-hidden="true"> · 삭제 실패</span>}
           </span>
         </span>
       </button>

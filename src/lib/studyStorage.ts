@@ -397,47 +397,56 @@ function sanitizeDraftFields(
   return { fields, modified };
 }
 
-function writeProjectDraftState(state: ProjectDraftStorageState): boolean {
+function removeAndVerify(storage: Storage, key: string): boolean {
+  try {
+    storage.removeItem(key);
+    return storage.getItem(key) === null;
+  } catch {
+    return false;
+  }
+}
+
+function writeProjectDraftState(state: ProjectDraftStorageState, verify = false): boolean {
   const storage = getStorage();
   if (!storage) {
     return false;
   }
   try {
     if (Object.keys(state.drafts).length === 0) {
-      storage.removeItem(PROJECT_DRAFT_STORAGE_KEY);
-    } else {
-      storage.setItem(PROJECT_DRAFT_STORAGE_KEY, JSON.stringify(state));
+      return removeAndVerify(storage, PROJECT_DRAFT_STORAGE_KEY);
     }
-    return true;
+    const serialized = JSON.stringify(state);
+    storage.setItem(PROJECT_DRAFT_STORAGE_KEY, serialized);
+    return !verify || storage.getItem(PROJECT_DRAFT_STORAGE_KEY) === serialized;
   } catch {
     // Ignore SecurityError / QuotaExceededError on restricted school devices
     return false;
   }
 }
 
-function readProjectDraftState(): ProjectDraftStorageState {
-  const empty: ProjectDraftStorageState = { version: 1, drafts: {} };
+// An unreadable store must never be mistaken for an empty one during erasure.
+function readProjectDraftState(): ProjectDraftStorageState | null {
   const storage = getStorage();
   if (!storage) {
-    return empty;
+    return null;
   }
 
   let raw: string | null = null;
   try {
     raw = storage.getItem(PROJECT_DRAFT_STORAGE_KEY);
   } catch {
-    return empty;
+    return null;
   }
 
-  if (!raw) {
-    return empty;
+  if (raw === null) {
+    return { version: 1, drafts: {} };
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return empty;
+    return null;
   }
 
   if (
@@ -445,12 +454,12 @@ function readProjectDraftState(): ProjectDraftStorageState {
     parsed === null ||
     Array.isArray(parsed)
   ) {
-    return empty;
+    return null;
   }
 
   const record = parsed as Record<string, unknown>;
   if (record.version !== 1) {
-    return empty;
+    return null;
   }
 
   let needsPersist = false;
@@ -513,7 +522,7 @@ export function getProjectDraft(
     return null;
   }
   const state = readProjectDraftState();
-  if (!Object.hasOwn(state.drafts, cleanKey)) {
+  if (!state || !Object.hasOwn(state.drafts, cleanKey)) {
     return null;
   }
   return { ...state.drafts[cleanKey] };
@@ -533,7 +542,7 @@ export function saveProjectDraft(
   }
   const state = readProjectDraftState();
   const nextDrafts: Record<string, Record<string, string>> = {
-    ...state.drafts,
+    ...state?.drafts,
   };
   if (Object.keys(sanitized.fields).length === 0) {
     delete nextDrafts[cleanKey];
@@ -549,35 +558,26 @@ export function saveProjectDraft(
   return writeProjectDraftState({ version: 1, drafts: nextDrafts });
 }
 
-export function clearProjectDraft(draftKey: string): void {
+export function clearProjectDraft(draftKey: string): boolean {
   const cleanKey = normalizeDraftKey(draftKey);
   if (!cleanKey) {
-    return;
+    return false;
   }
   const state = readProjectDraftState();
-  if (!Object.hasOwn(state.drafts, cleanKey)) {
-    return;
+  if (!state) {
+    return false;
   }
-  const nextDrafts: Record<string, Record<string, string>> = {
-    ...state.drafts,
-  };
-  delete nextDrafts[cleanKey];
-  writeProjectDraftState({ version: 1, drafts: nextDrafts });
+  delete state.drafts[cleanKey];
+  // If other drafts share this key, verify that only the requested draft was removed.
+  return writeProjectDraftState(state, true);
 }
 
-export function clearStudyData(): void {
+export function clearStudyData(): boolean {
   const storage = getStorage();
   if (!storage) {
-    return;
+    return false;
   }
-  try {
-    storage.removeItem(STUDY_STORAGE_KEY);
-  } catch {
-    // Ignore SecurityError
-  }
-  try {
-    storage.removeItem(PROJECT_DRAFT_STORAGE_KEY);
-  } catch {
-    // Ignore SecurityError
-  }
+  const studyCleared = removeAndVerify(storage, STUDY_STORAGE_KEY);
+  const draftsCleared = removeAndVerify(storage, PROJECT_DRAFT_STORAGE_KEY);
+  return studyCleared && draftsCleared;
 }
