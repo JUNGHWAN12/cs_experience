@@ -804,16 +804,15 @@ export default function InteractiveCanvasPreset({
           ? { x: 0.5, y: 0.5 }
           : clampPointer({ x: prev.pointer.x + dx, y: prev.pointer.y + dy });
         const pinned = key === 'Home' ? false : toggle ? !prev.pinned : prev.pinned;
-        // Each 1% slider position is one stop, including both 0% and 100%.
-        const row = Math.round(pointer.y * 100) + 1;
-        const col = Math.round(pointer.x * 100) + 1;
+        const xPct = Math.round(pointer.x * 100);
+        const yPct = Math.round(pointer.y * 100);
         const action = pinned ? '고정' : toggle ? '해제' : '이동';
         return {
           ...prev,
           pointer,
           pinned,
           speed: 0,
-          announcement: `${row}행 ${col}열, 초점 ${action}`,
+          announcement: `가로 ${xPct}%, 세로 ${yPct}%, 초점 ${action}`,
         };
       });
     },

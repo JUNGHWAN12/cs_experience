@@ -1343,7 +1343,7 @@ function LosslessVsLossyStage({
               <p className="tabular-nums">
                 {focusedCell.row + 1}행 {focusedCell.col + 1}열 · 명암 {pixelGrid[focusedCell.row][focusedCell.col]}
               </p>
-              <p>드래그로 칠하기 · 방향키로 이동 · Space 또는 Enter로 칠하기</p>
+              <p className="break-keep">드래그로 칠하기 · 방향키로 이동 · Space 또는 Enter로 칠하기</p>
             </div>
           </div>
 

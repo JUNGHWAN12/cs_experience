@@ -151,6 +151,10 @@ function createPuzzleState(
   return { board, heuristic };
 }
 
+function formatCellPosition(row: number, col: number) {
+  return `${row + 1}행 ${col + 1}열`;
+}
+
 function formatScore(value: number | undefined): string {
   if (value === undefined || !Number.isFinite(value)) {
     return '-';
@@ -364,7 +368,11 @@ export default function PathfindingLab({
         : `단계 ${idx + 1}/${puzzleSolution.states.length} · h1=${evalStep.misplaced}, h2=${evalStep.manhattan}`;
     }
     const idx = Math.min(player.currentStep, activeGridResult.steps.length - 1);
-    return activeGridResult.steps[idx]?.message ?? '';
+    const step = activeGridResult.steps[idx];
+    if (!step) return '';
+    // Only expansion messages include the engine's zero-based position.
+    const { row, col } = step.current;
+    return step.message.replace(`(${row}, ${col})`, `(${formatCellPosition(row, col)})`);
   }, [activePreset, player.currentStep, puzzleSolution, activeGridResult]);
 
   const stepPlayback = useMemo<StepPlaybackState>(
@@ -989,8 +997,8 @@ export default function PathfindingLab({
                 A* 휴리스틱 검사기
               </span>
               <span className="tabular-nums text-[14px] text-[var(--p-ink)]">
-                f(n) = g(n) + h(n) · 현재 단계 ({currentStep?.current.row ?? 0},{' '}
-                {currentStep?.current.col ?? 0})
+                f(n) = g(n) + h(n) · 현재 단계 (
+                {formatCellPosition(currentStep?.current.row ?? 0, currentStep?.current.col ?? 0)})
               </span>
             </div>
           )}
@@ -1124,18 +1132,6 @@ export default function PathfindingLab({
         </div>
       </div>
 
-      {/* Unreachable Goal Banner */}
-      {!activeGridResult.found && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="rounded-[var(--r-md)] border border-[#111111] bg-[var(--p-surface)] px-4 py-3 text-base font-medium text-[#111111]"
-        >
-          도달할 수 있는 경로가 없습니다 — 시작점(S) 또는 목표점(G) 주변의 벽을
-          지워 경로를 열어 보세요.
-        </div>
-      )}
-
       {/* Legend */}
       <div
         aria-label="격자 상태 범례"
@@ -1161,7 +1157,7 @@ export default function PathfindingLab({
           <span className="inline-block h-3.5 w-3.5 rounded-[3px] border border-[var(--p-line)] bg-[#e0e0e0]" />
           <span>가중치 타일 (비용 5)</span>
         </span>
-        <span>그리기 도구 선택 후 방향키로 이동 · Enter 또는 Space로 적용</span>
+        <span className="break-keep">그리기 도구 선택 후 방향키로 이동 · Space 또는 Enter로 적용</span>
       </div>
 
       {/* Interactive 15x11 Pointer-Drawable Grid */}
@@ -1181,6 +1177,13 @@ export default function PathfindingLab({
         showCellScores={showCellScores}
         onPaintCell={applyBrushAt}
       />
+
+      {!activeGridResult.found && (
+        <div className="rounded-[var(--r-md)] border border-[#111111] bg-[var(--p-surface)] px-4 py-3 text-base font-medium break-keep text-[#111111]">
+          도달할 수 있는 경로가 없습니다 — 시작점(S) 또는 목표점(G) 주변의 벽을
+          지워 경로를 열어 보세요.
+        </div>
+      )}
 
       {/* A* Heuristic Inspector Summary (astar-heuristic preset) */}
       {activePreset === 'astar-heuristic' && (
@@ -1300,8 +1303,10 @@ function InteractiveSearchGrid({
   showCellScores,
   onPaintCell,
 }: InteractiveSearchGridProps) {
-  const cellProps = useRovingFocus(GRID_COLS, GRID_ROWS);
-  const [keyboardCell, setKeyboardCell] = useState<GridPos | null>(null);
+  const { buttonProps: cellProps, activateFromPointer } = useRovingFocus(GRID_COLS, GRID_ROWS);
+  const [announcement, setAnnouncement] = useState('');
+  const pendingEdit = useRef<(GridPos & { before: string }) | 'pointer' | null>(null);
+  const previousHasPath = useRef(hasPath);
   const isDrawingRef = useRef(false);
   const lastKeyRef = useRef<string | null>(null);
 
@@ -1316,8 +1321,27 @@ function InteractiveSearchGrid({
           : type === 'weight'
             ? '가중치 5'
             : '빈 칸';
-    return `격자 (${row}, ${col}) ${state}`;
+    return `${formatCellPosition(row, col)}, ${state}`;
   }
+
+  // Read the committed cell and path together so a blocking edit is one message.
+  useEffect(() => {
+    const edit = pendingEdit.current;
+    pendingEdit.current = null;
+    const pathChanged = previousHasPath.current !== hasPath;
+    previousHasPath.current = hasPath;
+    if (edit === 'pointer' || (!edit && !pathChanged)) return;
+
+    const messages = [];
+    if (edit) {
+      const after = cellLabel(edit.row, edit.col);
+      if (after !== edit.before) messages.push(after);
+    }
+    if (pathChanged) {
+      messages.push(hasPath ? '경로가 다시 열렸습니다' : '경로가 막혔습니다');
+    }
+    if (messages.length) setAnnouncement(messages.join('. '));
+  });
 
   useEffect(() => {
     const handleWindowPointerUp = () => {
@@ -1339,9 +1363,11 @@ function InteractiveSearchGrid({
         return;
       }
       lastKeyRef.current = key;
+      pendingEdit.current = 'pointer';
+      activateFromPointer(row * GRID_COLS + col);
       onPaintCell(row, col);
     },
-    [onPaintCell],
+    [activateFromPointer, onPaintCell],
   );
 
   const handleContainerPointerMove = useCallback(
@@ -1368,15 +1394,13 @@ function InteractiveSearchGrid({
 
   return (
     <div className="overflow-x-auto rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-2">
-      {hasPath && (
-        <span role="status" aria-atomic="true" className="sr-only">
-          {keyboardCell && cellLabel(keyboardCell.row, keyboardCell.col)}
-        </span>
-      )}
+      <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {announcement}
+      </span>
       <div
         data-testid="pathfinding-grid"
         role="grid"
-        aria-label="미로 격자 15×11, 방향키로 이동하고 Enter 또는 Space로 칸을 바꿉니다"
+        aria-label="미로 격자 15×11, 방향키로 이동하고 Space 또는 Enter로 칸을 바꿉니다"
         className={`grid select-none gap-[2px] ${scrolling ? 'touch-auto' : 'touch-canvas'}`}
         style={{
           minWidth: GRID_COLS * 44 + (GRID_COLS - 1) * 2,
@@ -1386,7 +1410,6 @@ function InteractiveSearchGrid({
         onPointerUp={stopDrawing}
         onPointerCancel={stopDrawing}
         onPointerLeave={stopDrawing}
-        onBlur={() => setKeyboardCell(null)}
       >
         {grid.map((rowCells, r) => (
           <div role="row" key={r} className="col-span-full grid grid-cols-subgrid gap-[2px]">
@@ -1438,7 +1461,7 @@ function InteractiveSearchGrid({
                     onPointerDown={(e) => {
                       if (scrolling) return;
                       e.preventDefault();
-                      setKeyboardCell(null);
+                      setAnnouncement('');
                       isDrawingRef.current = true;
                       lastKeyRef.current = null;
                       paintCellOnce(r, c);
@@ -1450,7 +1473,7 @@ function InteractiveSearchGrid({
                     }}
                     onClick={(e) => {
                       if (e.detail === 0) {
-                        setKeyboardCell({ row: r, col: c });
+                        pendingEdit.current = { row: r, col: c, before: cellLabel(r, c) };
                         onPaintCell(r, c);
                       }
                     }}
