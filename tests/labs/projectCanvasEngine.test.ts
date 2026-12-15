@@ -539,6 +539,8 @@ describe('project-canvas-lab React StrictMode integration', () => {
 
     // Explicit "초안 비우기" removes current template draft from localStorage
     fireEvent.click(screen.getByRole('button', { name: '초안 비우기' }));
+    expect(getProjectDraft(PROJECT_DRAFT_KEYS['startup-mvp'])).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '한 번 더 누르면 초안이 지워집니다' }));
     expect(
       (screen.getByLabelText('프로젝트 제목') as HTMLInputElement).value,
     ).toBe('');
@@ -626,6 +628,8 @@ describe('project-canvas-lab React StrictMode integration', () => {
     fireEvent.click(within(accuracyGroup).getByRole('button', { name: /4/ }));
     expect(getProjectDraft(RUBRIC_DRAFT_KEY)).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '초안 비우기' }));
+    expect(getProjectDraft(RUBRIC_DRAFT_KEY)).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '한 번 더 누르면 초안이 지워집니다' }));
     expect(getProjectDraft(RUBRIC_DRAFT_KEY)).toBeNull();
     expect(screen.getByTestId('rubric-weighted-score')).toHaveTextContent('0.00');
 
