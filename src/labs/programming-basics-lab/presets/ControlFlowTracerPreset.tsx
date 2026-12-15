@@ -332,22 +332,26 @@ export default function ControlFlowTracerPreset({
               className="mt-1 w-full min-h-[44px] accent-[#1a4be0] cursor-pointer"
             />
             <div className="flex flex-wrap gap-2">
-              {[95, 82, 75, 50].map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() =>
-                    updateParams((prev) => ({ ...prev, score: preset }))
-                  }
-                  className={`min-h-[44px] rounded-lg px-3 text-[13px] font-medium tabular-nums cursor-pointer ${
-                    params.score === preset
-                      ? 'bg-[#dbe5ff] text-[#1a4be0] ring-2 ring-inset ring-[#1a4be0]'
-                      : 'bg-[#f4f4f4] text-[#111111] border border-[rgba(17,17,17,0.12)]'
-                  }`}
-                >
-                  {preset}점
-                </button>
-              ))}
+              {[95, 82, 75, 50].map((preset) => {
+                const active = params.score === preset;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      updateParams((prev) => ({ ...prev, score: preset }))
+                    }
+                    className={`min-h-[44px] rounded-lg border px-3 text-[13px] font-medium tabular-nums cursor-pointer ${
+                      active
+                        ? 'bg-[#dbe5ff] text-[#1a4be0] ring-2 ring-inset ring-[#1a4be0] border-[#1a4be0] underline underline-offset-4'
+                        : 'bg-[#f4f4f4] text-[#111111] border-[#737373]'
+                    }`}
+                  >
+                    {preset}점
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

@@ -959,6 +959,7 @@ export default function DecisionBoundariesPreset({
           <div className="mx-auto w-full max-w-[460px] overflow-x-auto rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[#ffffff]">
             <canvas
               ref={canvasRef}
+              role="img"
               onPointerDown={handleCanvasPointerDown}
               aria-label={`${dataset.title} ${MODEL_LABELS[params.model]} 결정 경계 캔버스. 현재 훈련 정확도 ${formatPercent(
                 evaluation.accuracy,

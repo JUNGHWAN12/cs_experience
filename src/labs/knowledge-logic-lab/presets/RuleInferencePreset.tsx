@@ -1897,6 +1897,7 @@ export default function RuleInferencePreset({
                 </button>
                 <button
                   type="button"
+                  aria-label={`좌항 명제 변수 전환, 현재 ${builder.leftVar}`}
                   onClick={() =>
                     setState((prev) => ({
                       ...prev,
@@ -1907,7 +1908,7 @@ export default function RuleInferencePreset({
                       },
                     }))
                   }
-                  className="min-h-[44px] min-w-[48px] rounded-lg border border-[rgba(17,17,17,0.12)] bg-[#ffffff] px-3 py-2 text-sm font-bold text-[#111111]"
+                  className="min-h-[44px] min-w-[48px] rounded-lg border border-[#737373] bg-[#ffffff] px-3 py-2 text-sm font-bold text-[#111111]"
                 >
                   {builder.leftVar}
                 </button>
@@ -1964,6 +1965,7 @@ export default function RuleInferencePreset({
                 </button>
                 <button
                   type="button"
+                  aria-label={`우항 명제 변수 전환, 현재 ${builder.rightVar}`}
                   onClick={() =>
                     setState((prev) => ({
                       ...prev,
@@ -1974,7 +1976,7 @@ export default function RuleInferencePreset({
                       },
                     }))
                   }
-                  className="min-h-[44px] min-w-[48px] rounded-lg border border-[rgba(17,17,17,0.12)] bg-[#ffffff] px-3 py-2 text-sm font-bold text-[#111111]"
+                  className="min-h-[44px] min-w-[48px] rounded-lg border border-[#737373] bg-[#ffffff] px-3 py-2 text-sm font-bold text-[#111111]"
                 >
                   {builder.rightVar}
                 </button>
