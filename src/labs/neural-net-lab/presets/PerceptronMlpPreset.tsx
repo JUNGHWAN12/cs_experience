@@ -2111,6 +2111,7 @@ export default function PerceptronMlpPreset({
           <div className="mx-auto w-full max-w-[380px]">
             <canvas
               ref={canvasRef}
+              role="img"
               width={CANVAS_SIZE}
               height={CANVAS_SIZE}
               aria-label={`${params.gate} 게이트 2차원 결정 경계. 클릭하거나 아래 좌표 조절기로 임의의 (x1, x2) 출력 확률을 탐색할 수 있습니다.`}
@@ -2343,8 +2344,9 @@ export default function PerceptronMlpPreset({
                       <td className="px-3 py-1.5">
                         <button
                           type="button"
+                          aria-label={`입력 ${row.label} 좌표로 이동해 보기`}
                           onClick={() => setProbe({ x1: row.x1, x2: row.x2 })}
-                          className="min-h-[44px] rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[#ffffff] px-3 py-1 text-[13px] text-[#111111] hover:border-[#1a4be0]"
+                          className="min-h-[44px] whitespace-nowrap rounded-[var(--r-btn)] border border-[#737373] bg-[#ffffff] px-3 py-1 text-[13px] text-[#111111] hover:border-[#1a4be0]"
                         >
                           보기
                         </button>
@@ -2390,8 +2392,9 @@ export default function PerceptronMlpPreset({
                       <td className="px-3 py-1.5">
                         <button
                           type="button"
+                          aria-label={`입력 ${row.label} 좌표로 이동해 보기`}
                           onClick={() => setProbe({ x1: row.x1, x2: row.x2 })}
-                          className="min-h-[44px] rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[#ffffff] px-3 py-1 text-[13px] text-[#111111] hover:border-[#1a4be0]"
+                          className="min-h-[44px] whitespace-nowrap rounded-[var(--r-btn)] border border-[#737373] bg-[#ffffff] px-3 py-1 text-[13px] text-[#111111] hover:border-[#1a4be0]"
                         >
                           보기
                         </button>

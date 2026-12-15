@@ -869,7 +869,7 @@ export default function AprioriBasketPreset({
                                       className={`h-full ${
                                         isFrequent
                                           ? 'bg-[#1a4be0]'
-                                          : 'bg-[#595959]/45'
+                                          : 'bg-[#737373]'
                                       }`}
                                       style={{ width: `${barWidth}%` }}
                                     />

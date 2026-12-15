@@ -383,13 +383,14 @@ export default function TypesAndArraysPreset({
                   <button
                     key={p.label}
                     type="button"
+                    aria-pressed={active}
                     onClick={() =>
                       updateParams((prev) => ({ ...prev, floatA: p.a, floatB: p.b }))
                     }
-                    className={`min-h-[44px] rounded-lg px-3 py-1.5 text-[13px] font-medium tabular-nums cursor-pointer ${
+                    className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-[13px] font-medium tabular-nums cursor-pointer ${
                       active
-                        ? 'bg-[#1a4be0] text-[#ffffff]'
-                        : 'bg-[#ffffff] text-[#111111] border border-[rgba(17,17,17,0.12)] hover:bg-[#e9edf7]'
+                        ? 'bg-[#1a4be0] text-[#ffffff] border-[#1a4be0] underline underline-offset-4'
+                        : 'bg-[#ffffff] text-[#111111] border-[#737373] hover:bg-[#e9edf7]'
                     }`}
                   >
                     {p.label} ({p.tag})
