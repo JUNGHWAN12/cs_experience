@@ -489,14 +489,15 @@ export default function ProjectSdgsMvpPreset({
 
   const handleClearDraft = useCallback(() => {
     const draftKey = PROJECT_DRAFT_KEYS[state.params.template];
-    clearProjectDraft(draftKey);
+    setStatusMessage(null);
+    if (!clearProjectDraft(draftKey)) return false;
     setState((prev) => ({
       ...prev,
       draft: createEmptyProjectDraft(),
       saveRevision: 0,
     }));
     notifyStudyDataChanged();
-    setStatusMessage(null);
+    return true;
   }, [state.params.template]);
 
   const handleCopyMarkdown = useCallback(async () => {
@@ -597,6 +598,7 @@ export default function ProjectSdgsMvpPreset({
             confirmLabel="한 번 더 누르면 초안이 지워집니다"
             onConfirm={handleClearDraft}
             toolbarMessage={statusMessage}
+            errorMessage="초안을 지우지 못했습니다. 브라우저 저장소 설정을 확인한 뒤 다시 시도하세요."
             successMessage="현재 템플릿의 로컬 초안을 비웠습니다."
             icon={<Eraser className="h-4 w-4 shrink-0" aria-hidden="true" />}
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#858585] bg-[#ffffff] px-3.5 text-[14px] font-medium text-[#111111] hover:bg-[#e9edf7]"

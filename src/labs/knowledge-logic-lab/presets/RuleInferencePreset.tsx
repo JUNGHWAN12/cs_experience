@@ -1916,7 +1916,7 @@ export default function RuleInferencePreset({
                 <div
                   role="group"
                   aria-label="논리 연산자 선택"
-                  className="flex flex-wrap gap-1.5"
+                  className="flex flex-wrap gap-2"
                 >
                   {CONNECTIVE_OPTIONS.map((op) => (
                     <button
@@ -1931,10 +1931,10 @@ export default function RuleInferencePreset({
                           builder: { ...prev.builder, op },
                         }))
                       }
-                      className={`min-h-[44px] min-w-[48px] rounded-lg border border-[rgba(17,17,17,0.12)] px-3 py-2 text-base font-bold ${
+                      className={`min-h-[44px] min-w-[48px] rounded-lg border px-3 py-2 text-base font-bold ${
                         builder.op === op
-                          ? 'bg-[#1a4be0] text-[#ffffff]'
-                          : 'bg-[#f4f4f4] text-[#111111] hover:bg-[#e9edf7]'
+                          ? 'border-[#1a4be0] bg-[#1a4be0] text-[#ffffff] underline underline-offset-4'
+                          : 'border-[#737373] bg-[#f4f4f4] text-[#111111] hover:bg-[#e9edf7]'
                       }`}
                     >
                       {CONNECTIVE_SYMBOL[op]}

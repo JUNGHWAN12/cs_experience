@@ -510,14 +510,15 @@ export default function RubricEvaluationPreset({
   }, []);
 
   const handleClearDraft = useCallback(() => {
-    clearProjectDraft(RUBRIC_DRAFT_KEY);
+    setStatusMessage(null);
+    if (!clearProjectDraft(RUBRIC_DRAFT_KEY)) return false;
     setState((prev) => ({
       ...prev,
       draft: createEmptyRubricDraft(),
       saveRevision: 0,
     }));
     notifyStudyDataChanged();
-    setStatusMessage(null);
+    return true;
   }, []);
 
   const handleCopyMarkdown = useCallback(async () => {
@@ -607,6 +608,7 @@ export default function RubricEvaluationPreset({
             confirmLabel="한 번 더 누르면 초안이 지워집니다"
             onConfirm={handleClearDraft}
             toolbarMessage={statusMessage}
+            errorMessage="초안을 지우지 못했습니다. 브라우저 저장소 설정을 확인한 뒤 다시 시도하세요."
             successMessage="루브릭 평가 초안을 비웠습니다."
             icon={<Eraser className="h-4 w-4 shrink-0" aria-hidden="true" />}
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#858585] bg-[#ffffff] px-3.5 text-[14px] font-medium text-[#111111] hover:bg-[#e9edf7]"
