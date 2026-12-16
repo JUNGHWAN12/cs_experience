@@ -305,11 +305,16 @@ describe('neural-net-lab pure engine: CNN 3x3 convolution & 2x2 max pooling', ()
 });
 
 describe('neural-net-lab prototype-safe param parsers', () => {
+  it('starts XOR with a single line and respects a saved multilayer choice', () => {
+    expect(parsePerceptronMlpParams(undefined)).toMatchObject({ gate: 'XOR', arch: 'single' });
+    expect(parsePerceptronMlpParams({ arch: 'mlp' })).toMatchObject({ gate: 'XOR', arch: 'mlp' });
+  });
+
   it('ignores inherited prototype properties and clamps invalid values for perceptron-mlp', () => {
     const inherited = Object.create({
       gate: 'AND',
       hiddenUnits: 4,
-      arch: 'single',
+      arch: 'mlp',
       activation: 'tanh',
       learningRate: 1.2,
       w1: -2,
@@ -398,6 +403,7 @@ describe('neural-net-lab React StrictMode contract & runtime behavior', () => {
           presentationMode: false,
           resetSignal: 0,
           seed: 1,
+          initialParams: { arch: 'mlp' },
           onParamsChange,
           onPlaybackChange,
           onSummaryChange,
@@ -462,6 +468,7 @@ describe('neural-net-lab React StrictMode contract & runtime behavior', () => {
           presentationMode: false,
           resetSignal: 1,
           seed: 1,
+          initialParams: { arch: 'mlp' },
           onParamsChange,
           onPlaybackChange,
           onSummaryChange,
@@ -484,6 +491,7 @@ describe('neural-net-lab React StrictMode contract & runtime behavior', () => {
           presentationMode: false,
           resetSignal: 2,
           seed: 1,
+          initialParams: { arch: 'mlp' },
           onParamsChange,
           onPlaybackChange,
           onSummaryChange,

@@ -22,6 +22,8 @@ import {
   normalizeSeed,
 } from '../lib/prng';
 import { LabShell } from '../components/LabShell';
+import { FirstExperiment } from '../labs/explore/FirstExperiment';
+import { lessons } from '../labs/explore/lessons';
 import { PlannedLabView } from '../components/PlannedLabView';
 import type {
   LabExperimentSummary,
@@ -659,6 +661,8 @@ export function LabWorkspacePage({
   }
 
   const LazyLab = getLazyLabComponent(lab);
+  const lesson = lessons[preset.id];
+  const experimentKey = `${lab.id}:${preset.id}:${activeResetSignal}`;
 
   return (
     <LabShell
@@ -672,9 +676,17 @@ export function LabWorkspacePage({
       playback={activePlayback}
       summary={effectiveSummary}
       shareUrl={shareUrl}
+      intro={lesson && {
+        task: lesson.task,
+        render: goToMain => (
+          <LabErrorBoundary resetKey={experimentKey} onReset={handleReset}>
+            <FirstExperiment key={experimentKey} preset={preset} goToMain={goToMain} />
+          </LabErrorBoundary>
+        ),
+      }}
     >
       <LabErrorBoundary
-        resetKey={`${lab.id}:${preset.id}:${activeResetSignal}`}
+        resetKey={experimentKey}
         onReset={handleReset}
       >
         <Suspense

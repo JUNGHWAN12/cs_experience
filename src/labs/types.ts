@@ -64,5 +64,7 @@ export interface LabModuleMeta {
   subjectIds: SubjectId[];
   unitIds: string[];
   presets: LabPreset[];
+  /** Give the experiment the full row, with the supporting panels below. */
+  fullWidthStage?: boolean;
   load?: () => Promise<{ default: ComponentType<LabRuntimeProps> }>;
 }

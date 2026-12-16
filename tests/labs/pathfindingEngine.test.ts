@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import PathfindingLab from '../../src/labs/pathfinding-lab';
 import type { StepPlaybackState } from '../../src/labs/types';
 import {
+  EIGHT_PUZZLE_PRESETS,
   MAZE_PRESETS,
   evaluateEightPuzzle,
   getEightPuzzleNeighbors,
@@ -149,6 +150,19 @@ describe('pathfinding-lab pure engine', () => {
       expect(result.pathCost).toBe(0);
       expect(result.steps.length).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it.each([
+    { id: 'medium-6', moves: 6, misplaced: 12, manhattan: 6 },
+    { id: 'hard-12', moves: 12, misplaced: 132, manhattan: 37 },
+  ])('solves $id in the advertised number of moves with both clues', ({ id, moves, misplaced, manhattan }) => {
+    const { board } = EIGHT_PUZZLE_PRESETS.find(preset => preset.id === id)!;
+    expect(solveEightPuzzleAStar(board, 5000, 'misplaced')).toMatchObject({
+      solved: true, moves, expanded: misplaced,
+    });
+    expect(solveEightPuzzleAStar(board, 5000, 'manhattan')).toMatchObject({
+      solved: true, moves, expanded: manhattan,
+    });
   });
 
   it('evaluates 8-puzzle heuristics, neighbors, and solves or rejects boards with A*', () => {

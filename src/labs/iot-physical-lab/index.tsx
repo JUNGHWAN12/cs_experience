@@ -21,11 +21,13 @@ import {
   type IoTRule,
   type SensorReadings,
 } from './engine';
+import { FarmExperiment } from './FarmExperiment';
+import { LightExperiment, Signal } from './LightExperiment';
 
 type ScenarioId = 'smart-farm' | 'smart-classroom';
 type InputMode = 'analog' | 'digital';
 
-type Iot4StageParams = {
+export type Iot4StageParams = {
   scenario: ScenarioId;
   soilMoisture: number;
   temperature: number;
@@ -40,7 +42,7 @@ type Iot4StageParams = {
   lightThreshold: number;
 };
 
-type PhysicalPwmParams = {
+export type PhysicalPwmParams = {
   scenario: 'pwm-physical';
   inputMode: InputMode;
   sensorPercent: number;
@@ -58,12 +60,14 @@ interface CloudLogPoint {
 type Iot4RuntimeState = {
   scopeKey: string;
   params: Iot4StageParams;
+  previous?: Iot4StageParams;
   cloudHistory: CloudLogPoint[];
 };
 
 type PwmRuntimeState = {
   scopeKey: string;
   params: PhysicalPwmParams;
+  previous?: PhysicalPwmParams;
 };
 
 const DEFAULT_IOT4_PARAMS: Iot4StageParams = {
@@ -258,7 +262,7 @@ function buildIot4Summary(
 
   return {
     labTitle: '가상 피지컬 & IoT 시스템 랩',
-    presetLabel: 'IoT 4단계 흐름 (스마트 팜·교실)',
+    presetLabel: '스마트 팜',
     seed,
     params: [
       { label: '① 시나리오·구성요소', value: `${scenarioLabel} (센서→네트워크→클라우드→액추에이터)` },
@@ -296,13 +300,16 @@ function buildIot4Summary(
   };
 }
 
+function pwmOutput(p: PhysicalPwmParams) {
+  const value = p.inputMode === 'digital' ? (p.digitalHigh ? 100 : 0) : p.sensorPercent;
+  return mapAnalogToPwm(value, 100);
+}
+
 function buildPwmSummary(
   p: PhysicalPwmParams,
   seed: number,
 ): LabExperimentSummary {
-  const effectivePercent =
-    p.inputMode === 'digital' ? (p.digitalHigh ? 100 : 0) : p.sensorPercent;
-  const mapped = mapAnalogToPwm(effectivePercent, 100);
+  const mapped = pwmOutput(p);
   const voltage = ((mapped.adc10Bit / 1023) * 5).toFixed(2);
   const inputLabel =
     p.inputMode === 'digital'
@@ -311,7 +318,7 @@ function buildPwmSummary(
 
   return {
     labTitle: '가상 피지컬 & IoT 시스템 랩',
-    presetLabel: '가상 피지컬 PWM · 입출력 제어',
+    presetLabel: '교실 조명과 PWM',
     seed,
     params: [
       { label: '① 입력 신호 모드', value: inputLabel },
@@ -319,8 +326,10 @@ function buildPwmSummary(
     ],
     metrics: [
       {
-        label: 'ADC 10비트 변환값',
-        value: `${mapped.adc10Bit} / 1023 (${voltage}V)`,
+        label: p.inputMode === 'analog' ? 'ADC 10비트 변환값' : '디지털 입력',
+        value: p.inputMode === 'analog'
+          ? `${mapped.adc10Bit} / 1023 (${voltage}V)`
+          : `${p.digitalHigh ? 1 : 0} (${voltage}V)`,
       },
       { label: 'PWM 듀티 사이클', value: `${mapped.pwmPercent}%` },
       {
@@ -329,9 +338,8 @@ function buildPwmSummary(
       },
     ],
     observationNote:
-      `[① 구성요소·동작 원리] 마이크로컨트롤러가 ${p.inputMode === 'digital' ? '이산 디지털(0/1)' : '연속 아날로그(ADC 0~1023)'} 신호를 읽어 ${p.pwmFrequencyHz}Hz PWM 사각파로 변환. ` +
-      `[② 입출력 장치 구성] 입력(${p.inputMode === 'digital' ? '버튼 스위치 D2' : '가변/조도 센서 A0'}) → 출력(PWM LED D9 · 서보모터 D10). ` +
-      `[③ 제어 규칙 및 실행 결과] 듀티 사이클 ${mapped.pwmPercent}% 적용으로 LED 밝기 ${mapped.pwmPercent}%, 서보 혼 각도 ${mapped.servoAngleDeg}° 출력.`,
+      `입력(${p.inputMode === 'digital' ? '스위치 D2' : '가변 센서 A0'})에 따라 LED(D9)가 한 주기의 ${mapped.pwmPercent}% 동안 켜집니다. ` +
+      `같은 입력 비율을 서보 모터(D10)의 목표 각도 ${mapped.servoAngleDeg}°로 따로 변환합니다.`,
     reproduceUrl: '',
   };
 }
@@ -488,6 +496,7 @@ export default function IotPhysicalLab({
         return {
           scopeKey: prev.scopeKey,
           params: nextParams,
+          previous: prev.params,
           cloudHistory: [...prev.cloudHistory, nextPoint].slice(-12),
         };
       });
@@ -500,6 +509,7 @@ export default function IotPhysicalLab({
       setPwmState((prev) => ({
         scopeKey: prev.scopeKey,
         params: updater(prev.params),
+        previous: prev.params,
       }));
     },
     [],
@@ -533,25 +543,50 @@ export default function IotPhysicalLab({
     [iotParams, iotRules],
   );
 
-  if (isPwmPreset) {
-    return (
-      <PhysicalPwmStage
-        params={pwmParams}
-        presentationMode={presentationMode}
-        onUpdate={updatePwmParams}
-      />
-    );
-  }
-
   return (
-    <Iot4StageView
-      params={iotParams}
-      rules={iotRules}
-      pipeline={iotPipeline}
-      cloudHistory={cloudHistory}
-      presentationMode={presentationMode}
-      onUpdate={updateIotParams}
-    />
+    <div key={currentScopeKey} data-lab-id="iot-physical-lab" data-preset-id={presetId}>
+      {isPwmPreset ? (
+        <LightExperiment
+          params={pwmParams}
+          previous={pwmState.previous}
+          percent={pwmOutput(pwmParams).pwmPercent}
+          onChange={patch => updatePwmParams(prev => ({ ...prev, ...patch }))}
+        />
+      ) : (
+        <FarmExperiment
+          params={iotParams}
+          previous={iotState.previous}
+          pipeline={iotPipeline}
+          onChange={patch => updateIotParams(prev => ({ ...prev, ...patch }))}
+        />
+      )}
+      <details className="iot-advanced">
+        <summary>
+          {isPwmPreset
+            ? '심화 실험 · 입력 전압, ADC와 서보 모터'
+            : '심화 실험 · 스마트 교실, 센서와 통신 규칙'}
+        </summary>
+        {isPwmPreset ? (
+          <PhysicalPwmStage
+            params={pwmParams}
+            presentationMode={presentationMode}
+            onUpdate={updatePwmParams}
+          />
+        ) : (
+          <Iot4StageView
+            params={iotParams}
+            rules={iotRules}
+            pipeline={iotPipeline}
+            cloudHistory={cloudHistory}
+            presentationMode={presentationMode}
+            onUpdate={updateIotParams}
+          />
+        )}
+      </details>
+      <p className="mt-3 text-[13px] text-[var(--p-muted)]">
+        가상 실험입니다. 실제 기기를 작동시키거나 휴대폰으로 알림을 보내지 않습니다.
+      </p>
+    </div>
   );
 }
 
@@ -566,10 +601,8 @@ function VirtualDesignNotice() {
         aria-hidden="true"
       />
       <p className="m-0 leading-relaxed">
-        <strong className="font-medium text-[var(--p-ink)]">
-          설계·연습용 가상 시뮬레이터:
-        </strong>{' '}
-        실물 센서와 마이크로컨트롤러를 배선하기 전에 구성요소, 제어 규칙, 네트워크 단절 상황을 미리 설계하고 검증하는 단계 도구입니다.
+        <strong className="font-medium text-[var(--p-ink)]">설계·연습용 가상 시뮬레이터</strong>
+        에서 입력값에 따라 실제 장치가 어떻게 반응할지 미리 시험해 보세요.
       </p>
     </div>
   );
@@ -597,8 +630,6 @@ function Iot4StageView({
 
   return (
     <section
-      data-lab-id="iot-physical-lab"
-      data-preset-id="iot-4stage"
       aria-label="IoT 4단계 흐름 시뮬레이터"
       className="space-y-5"
     >
@@ -682,213 +713,32 @@ function Iot4StageView({
         </button>
       </div>
 
-      {/* 4-Stage Interactive SVG Architecture Diagram */}
-      <div className="rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-3 sm:p-4">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2
-            className={
-              presentationMode
-                ? 'text-[18px] font-medium text-[var(--p-ink)]'
-                : 'text-[16px] font-medium text-[var(--p-ink)]'
-            }
-          >
-            IoT 4단계 아키텍처 흐름도
-          </h2>
-          <span className="tabular-nums font-mono text-[13px] text-[var(--p-muted)]">
-            {isOnline
-              ? `전송 성공 · ${pipeline.networkPacket.latencyMs}ms · ${pipeline.networkPacket.bytes}B`
-              : '오프라인 단절 · 패킷 손실 (dropped)'}
-          </span>
-        </div>
-
-        <svg
-          viewBox="0 0 760 154"
-          className="h-auto w-full"
-          role="img"
-          aria-label="감지, 네트워크 전송, 클라우드 저장·분석, 액추에이터 제어 4단계 IoT 흐름도"
-        >
-          {/* Stage 1: Sensing */}
-          <rect
-            x="8"
-            y="18"
-            width="160"
-            height="118"
-            rx="10"
-            fill="#ffffff"
-            stroke="#1a4be0"
-            strokeWidth="1.5"
-          />
-          <text x="20" y="42" fontSize="13" fontWeight="600" fill="#1a4be0">
-            1. 감지 (센서)
-          </text>
-          <text x="20" y="64" fontSize="12" fill="#111111">
-            {isClassroom ? '화분 수분' : '토양 수분'}: {pipeline.sensing.soilMoisture}%
-          </text>
-          <text x="20" y="84" fontSize="12" fill="#111111">
-            온도: {pipeline.sensing.temperature}°C
-          </text>
-          <text x="20" y="104" fontSize="12" fill="#111111">
-            조도: {pipeline.sensing.light} lx
-          </text>
-          <text x="20" y="124" fontSize="11" fill="#595959">
-            항상 보드에서 측정됨
-          </text>
-
-          {/* Arrow 1 -> 2 */}
-          <line
-            x1="168"
-            y1="77"
-            x2="198"
-            y2="77"
-            stroke="#1a4be0"
-            strokeWidth="2"
-          />
-          <polygon points="198,72 206,77 198,82" fill="#1a4be0" />
-
-          {/* Stage 2: Network */}
-          <rect
-            x="206"
-            y="18"
-            width="162"
-            height="118"
-            rx="10"
-            fill="#ffffff"
-            stroke={isOnline ? '#1a4be0' : '#111111'}
-            strokeWidth="1.5"
-            strokeDasharray={isOnline ? undefined : '5 4'}
-          />
-          <text
-            x="218"
-            y="42"
-            fontSize="13"
-            fontWeight="600"
-            fill={isOnline ? '#1a4be0' : '#111111'}
-          >
-            2. 네트워크 전송
-          </text>
-          <text x="218" y="64" fontSize="12" fill="#111111">
-            방식: {pipeline.networkPacket.protocol}
-          </text>
-          <text x="218" y="84" fontSize="12" fill="#111111">
-            상태: {isOnline ? '전송 성공' : '패킷 손실'}
-          </text>
-          <text x="218" y="104" fontSize="12" fill="#595959">
-            크기: {pipeline.networkPacket.bytes} Bytes
-          </text>
-          <text x="218" y="124" fontSize="11" fill="#595959">
-            지연: {isOnline ? `${pipeline.networkPacket.latencyMs}ms` : '연결 끊김'}
-          </text>
-
-          {/* Arrow 2 -> 3 */}
-          <line
-            x1="368"
-            y1="77"
-            x2="398"
-            y2="77"
-            stroke={isOnline ? '#1a4be0' : '#595959'}
-            strokeWidth="2"
-            strokeDasharray={isOnline ? undefined : '4 4'}
-          />
-          {isOnline ? (
-            <polygon points="398,72 406,77 398,82" fill="#1a4be0" />
-          ) : (
-            <text x="381" y="70" fontSize="15" fontWeight="700" fill="#111111">
-              ×
-            </text>
-          )}
-
-          {/* Stage 3: Cloud */}
-          <rect
-            x="406"
-            y="18"
-            width="162"
-            height="118"
-            rx="10"
-            fill={isOnline ? '#ffffff' : '#f4f4f4'}
-            stroke={isOnline ? '#1a4be0' : 'rgba(17,17,17,0.35)'}
-            strokeWidth="1.5"
-            strokeDasharray={isOnline ? undefined : '5 4'}
-          />
-          <text
-            x="418"
-            y="42"
-            fontSize="13"
-            fontWeight="600"
-            fill={isOnline ? '#1a4be0' : '#595959'}
-          >
-            3. 클라우드 저장·분석
-          </text>
-          <text x="418" y="64" fontSize="12" fill={isOnline ? '#111111' : '#595959'}>
-            로그: {pipeline.cloudAnalysis.logged ? '기록 중' : '중단 (미수신)'}
-          </text>
-          <text x="418" y="84" fontSize="12" fill={isOnline ? '#111111' : '#595959'}>
-            충족 규칙: {pipeline.cloudAnalysis.triggeredRuleIds.length}건
-          </text>
-          <text x="418" y="104" fontSize="11" fill="#595959">
-            {isOnline ? '원격 명령 전달 가능' : '클라우드 규칙 중단'}
-          </text>
-
-          {/* Arrow 3 -> 4 */}
-          <line
-            x1="568"
-            y1="77"
-            x2="598"
-            y2="77"
-            stroke={isOnline ? '#1a4be0' : '#595959'}
-            strokeWidth="2"
-            strokeDasharray={isOnline ? undefined : '4 4'}
-          />
-          {isOnline ? (
-            <polygon points="598,72 606,77 598,82" fill="#1a4be0" />
-          ) : (
-            <text x="581" y="70" fontSize="15" fontWeight="700" fill="#111111">
-              ×
-            </text>
-          )}
-
-          {/* Stage 4: Actuator */}
-          <rect
-            x="606"
-            y="18"
-            width="146"
-            height="118"
-            rx="10"
-            fill="#ffffff"
-            stroke={
-              isOnline || pipeline.actuatorOutput.localFallbackActive
-                ? '#1a4be0'
-                : 'rgba(17,17,17,0.35)'
-            }
-            strokeWidth="1.5"
-          />
-          <text x="618" y="42" fontSize="13" fontWeight="600" fill="#111111">
-            4. 제어 (액추에이터)
-          </text>
-          <text x="618" y="64" fontSize="12" fill="#111111">
-            밸브: {pipeline.actuatorOutput.servoAngleDeg}° · 팬{' '}
-            {pipeline.actuatorOutput.coolingFanOn ? 'ON' : 'OFF'}
-          </text>
-          <text x="618" y="84" fontSize="12" fill="#111111">
-            보조 LED: {pipeline.actuatorOutput.ledPwmPercent}%
-          </text>
-          <text
-            x="618"
-            y="104"
-            fontSize="12"
-            fontWeight="600"
-            fill={pipeline.actuatorOutput.cloudAlertActive ? '#1a4be0' : '#595959'}
-          >
-            원격 알림: {pipeline.actuatorOutput.cloudAlertActive ? '발송' : '중단/대기'}
-          </text>
-          <text x="618" y="124" fontSize="11" fill="#595959">
-            {pipeline.actuatorOutput.localFallbackActive
-              ? '로컬 비상 폴백 중'
-              : isOnline
-                ? '클라우드 연동 제어'
-                : '원격 제어 불가'}
-          </text>
-        </svg>
-      </div>
+      <ol aria-label="IoT 4단계 흐름" className={presentationMode ? 'iot-flow enlarged' : 'iot-flow'}>
+        <li>
+          <h3>1. 센서로 감지</h3>
+          <p>{isClassroom ? '화분' : '토양'} 수분 {pipeline.sensing.soilMoisture}% · 온도 {pipeline.sensing.temperature}°C</p>
+          <p>조도 {pipeline.sensing.light} lx · 거리 {pipeline.sensing.distanceCm} cm</p>
+          <b>장치에서 측정 중</b>
+        </li>
+        <li className={isOnline ? '' : 'interrupted'}>
+          <h3>2. 네트워크 전송</h3>
+          <p>{pipeline.networkPacket.protocol} · {pipeline.networkPacket.bytes}바이트</p>
+          <p>{isOnline ? `전송 지연 ${pipeline.networkPacket.latencyMs}ms` : '연결 끊김'}</p>
+          <b>{isOnline ? '전송 성공' : '전송 중단'}</b>
+        </li>
+        <li className={isOnline ? '' : 'interrupted'}>
+          <h3>3. 클라우드 저장·분석</h3>
+          <p>{pipeline.cloudAnalysis.logged ? '측정값 저장 중' : '새 기록 저장 중단'}</p>
+          <p>{isOnline ? `규칙 ${pipeline.cloudAnalysis.triggeredRuleIds.length}건 충족` : '규칙 판단 중단'}</p>
+          <b>{isOnline ? '원격 명령 전달 가능' : '원격 명령 전달 불가'}</b>
+        </li>
+        <li>
+          <h3>4. 장치 제어와 알림</h3>
+          <p>밸브 {pipeline.actuatorOutput.servoAngleDeg}° · 팬 {pipeline.actuatorOutput.coolingFanOn ? '켜짐' : '꺼짐'}</p>
+          <p>보조 LED {pipeline.actuatorOutput.ledPwmPercent}% · 알림 {!isOnline ? '불가' : pipeline.actuatorOutput.cloudAlertActive ? '발송' : '대기'}</p>
+          <b>{isOnline ? '클라우드 연동' : '장치에서 직접 제어'}</b>
+        </li>
+      </ol>
 
       {/* Offline Misconception Banner (C4) */}
       {!isOnline && (
@@ -906,13 +756,8 @@ function Iot4StageView({
                 네트워크 단절 상태 — 단순 피지컬 컴퓨팅 vs IoT 차이 확인
               </p>
               <p className="m-0 text-[var(--p-muted)]">
-                센서 감지는 보드에서 계속 작동하지만 네트워크 패킷이 손실되어{' '}
-                <strong className="font-medium text-[var(--p-ink)]">
-                  클라우드 기록·원격 알림은 동작하지 않습니다.
-                </strong>{' '}
-                {pipeline.actuatorOutput.localFallbackActive
-                  ? '현재 급수 밸브 등 로컬 비상 제어 규칙만 보드 내부에서 폴백 실행 중입니다.'
-                  : '현재 충족된 로컬 비상 제어 규칙이 없어 액추에이터가 대기 중입니다.'}
+                1단계 센서가 읽은 값을 4단계 장치에서 바로 사용해요.
+                새 기록은 클라우드에 저장되지 않고 원격 알림도 전송되지 않아요.
               </p>
             </div>
           </div>
@@ -983,6 +828,9 @@ function Iot4StageView({
                 onUpdate((prev) => ({ ...prev, distanceCm: val }))
               }
             />
+            <p className="text-sm text-[var(--p-muted)]">
+              거리는 전송할 데이터에만 담겨요. 아래 제어 규칙은 수분, 온도, 조도만 사용해요.
+            </p>
           </div>
         </section>
 
@@ -1417,46 +1265,11 @@ function PhysicalPwmStage({
   presentationMode,
   onUpdate,
 }: PhysicalPwmStageProps) {
-  const effectivePercent =
-    params.inputMode === 'digital'
-      ? params.digitalHigh
-        ? 100
-        : 0
-      : params.sensorPercent;
-  const mapped = mapAnalogToPwm(effectivePercent, 100);
+  const mapped = pwmOutput(params);
   const voltage = ((mapped.adc10Bit / 1023) * 5).toFixed(2);
-  const cycles = params.pwmFrequencyHz === 980 ? 6 : 4;
-
-  // Build SVG PWM square wave path for `cycles` periods
-  const waveW = 540;
-  const waveH = 110;
-  const startX = 40;
-  const highY = 24;
-  const lowY = 104;
-  const periodW = waveW / cycles;
-  const dutyRatio = mapped.pwmPercent / 100;
-
-  let wavePath = '';
-  for (let i = 0; i < cycles; i += 1) {
-    const x0 = startX + i * periodW;
-    const xEnd = x0 + periodW;
-    if (mapped.pwmPercent <= 0) {
-      wavePath += i === 0 ? `M ${x0} ${lowY} L ${xEnd} ${lowY}` : ` L ${xEnd} ${lowY}`;
-    } else if (mapped.pwmPercent >= 100) {
-      wavePath += i === 0 ? `M ${x0} ${highY} L ${xEnd} ${highY}` : ` L ${xEnd} ${highY}`;
-    } else {
-      const xFall = x0 + periodW * dutyRatio;
-      wavePath +=
-        i === 0
-          ? `M ${x0} ${lowY} L ${x0} ${highY} L ${xFall.toFixed(1)} ${highY} L ${xFall.toFixed(1)} ${lowY} L ${xEnd.toFixed(1)} ${lowY}`
-          : ` L ${x0} ${highY} L ${xFall.toFixed(1)} ${highY} L ${xFall.toFixed(1)} ${lowY} L ${xEnd.toFixed(1)} ${lowY}`;
-    }
-  }
 
   return (
     <section
-      data-lab-id="iot-physical-lab"
-      data-preset-id="physical-pwm"
       aria-label="가상 피지컬 PWM 입출력 제어 실험"
       className="space-y-5"
     >
@@ -1524,7 +1337,7 @@ function PhysicalPwmStage({
                     : 'border-[var(--p-line)] bg-[var(--p-surface)] text-[var(--p-ink)]',
                 ].join(' ')}
               >
-                {freq}Hz
+                {freq} Hz
               </button>
             );
           })}
@@ -1553,32 +1366,6 @@ function PhysicalPwmStage({
                   onUpdate((prev) => ({ ...prev, sensorPercent: val }))
                 }
               />
-              <div className="flex flex-wrap gap-2">
-                {[0, 25, 50, 75, 100].map((presetVal) => {
-                  const isActive = params.sensorPercent === presetVal;
-                  return (
-                    <button
-                      key={presetVal}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() =>
-                        onUpdate((prev) => ({
-                          ...prev,
-                          sensorPercent: presetVal,
-                        }))
-                      }
-                      className={[
-                        'min-h-[44px] min-w-[48px] flex-1 rounded-[var(--r-btn)] border px-2 font-mono text-[13px] font-medium',
-                        isActive
-                          ? 'border-[var(--p-accent)] bg-[var(--p-surface)] text-[var(--p-accent)] underline underline-offset-4'
-                          : 'border-[#737373] bg-[var(--p-bg)] text-[var(--p-ink)]',
-                      ].join(' ')}
-                    >
-                      {presetVal}%
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -1615,9 +1402,9 @@ function PhysicalPwmStage({
             sub="0.00V ~ 5.00V"
           />
           <MetricBox
-            label="10비트 ADC 값"
-            value={`${mapped.adc10Bit}`}
-            sub="0 ~ 1023 단계"
+            label={params.inputMode === 'analog' ? '10비트 ADC 값' : '디지털 핀 D2'}
+            value={params.inputMode === 'analog' ? String(mapped.adc10Bit) : (params.digitalHigh ? '1' : '0')}
+            sub={params.inputMode === 'analog' ? '0 ~ 1023 단계' : 'LOW / HIGH'}
           />
           <MetricBox
             label="PWM 듀티 사이클"
@@ -1650,69 +1437,12 @@ function PhysicalPwmStage({
           </span>
         </div>
 
-        <svg
-          viewBox={`0 0 600 ${waveH + 26}`}
-          className="h-auto w-full"
-          role="img"
-          aria-label={`듀티 사이클 ${mapped.pwmPercent}% PWM 사각파 그래프`}
-        >
-          {/* Reference voltage lines */}
-          <line
-            x1="40"
-            y1={highY}
-            x2="580"
-            y2={highY}
-            stroke="rgba(17,17,17,0.14)"
-            strokeDasharray="4 4"
-          />
-          <line
-            x1="40"
-            y1={lowY}
-            x2="580"
-            y2={lowY}
-            stroke="rgba(17,17,17,0.22)"
-          />
-          <text x="6" y={highY + 4} fontSize="11" fill="#595959">
-            5V
-          </text>
-          <text x="6" y={lowY + 4} fontSize="11" fill="#595959">
-            0V
-          </text>
-
-          {/* Highlight HIGH intervals */}
-          {Array.from({ length: cycles }, (_, i) => {
-            const x0 = startX + i * periodW;
-            const highW = periodW * dutyRatio;
-            if (highW <= 0) {
-              return null;
-            }
-            return (
-              <rect
-                key={i}
-                x={x0}
-                y={highY}
-                width={highW}
-                height={lowY - highY}
-                fill="#1a4be0"
-                fillOpacity="0.1"
-              />
-            );
-          })}
-
-          {/* Square wave path */}
-          <path
-            d={wavePath}
-            fill="none"
-            stroke="#1a4be0"
-            strokeWidth="2.5"
-            strokeLinejoin="miter"
-          />
-          <text x="40" y={lowY + 20} fontSize="11" fill="#595959">
-            시간 축 ({cycles}주기 · {params.pwmFrequencyHz}Hz)
-          </text>
-        </svg>
+        <Signal detailed hz={params.pwmFrequencyHz} percent={mapped.pwmPercent} />
       </div>
 
+      <p className="text-sm text-[var(--p-muted)]">
+        위 파형은 LED로 보내는 신호입니다. 서보 모터는 같은 입력 비율을 0°에서 180° 사이의 목표 각도로 따로 변환해 표시합니다.
+      </p>
       {/* LED Brightness & Servo Horn Output Visualizers */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex items-center justify-between gap-4 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4">

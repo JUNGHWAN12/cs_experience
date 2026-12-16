@@ -800,13 +800,13 @@ export const EIGHT_PUZZLE_PRESETS: readonly EightPuzzlePreset[] = [
   {
     id: 'medium-6',
     label: '보통 (6수)',
-    board: [1, 3, 6, 4, 2, 0, 7, 5, 8],
+    board: [1, 3, 6, 4, 0, 2, 7, 5, 8],
     note: 'h1(제자리 아닌 타일 수)과 h2(맨해튼 거리)의 확장 상태 수 차이가 나타납니다.',
   },
   {
     id: 'hard-12',
     label: '도전 (12수)',
-    board: [4, 1, 2, 7, 6, 3, 0, 5, 8],
+    board: [1, 2, 6, 3, 0, 4, 7, 5, 8],
     note: '여러 타일이 어긋나 있어 휴리스틱 정확도에 따라 탐색 효율이 크게 달라집니다.',
   },
   {

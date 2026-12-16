@@ -11,28 +11,28 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
       {
         id: 'iot-4stage-m1',
         question:
-          '네트워크 연결을 끄고(오프라인) 토양 수분을 임계값 아래로 낮추면, 센서 감지와 클라우드 로그·원격 알림은 각각 어떻게 달라지나요?',
-        hint: '센서 값은 보드에서 계속 읽히지만, 네트워크 전송 단계가 끊기면 클라우드 저장·분석과 원격 알림이 동작하지 않는 흐름을 확인해 보세요.',
+          '흙의 수분을 32%로 두고 인터넷만 끊어 보세요. 밸브, 클라우드 기록, 휴대폰 알림 중 계속 작동하는 것은 무엇인가요?',
+        hint: '물방울과 휴대폰 그림을 비교하세요. 어떤 일에 인터넷이 필요한지 생각해 보세요.',
       },
       {
         id: 'iot-4stage-m2',
         question:
-          '네트워크를 다시 연결한 뒤 임계값 규칙을 수정해 감지→전송→저장·분석→제어 4단계가 순환하도록 만들고, 단순 피지컬 컴퓨팅과 IoT의 차이를 설명해 보세요.',
-        hint: '센서와 LED만 연결한 피지컬 컴퓨팅과 달리, IoT는 네트워크 전송과 클라우드 저장·분석을 거쳐 원격 제어와 데이터 축적이 이뤄집니다.',
+          '기본 급수 기준 40%에서 인터넷을 끊고 수분을 40%에서 39%로 바꿔 보세요. 그다음 다시 연결하면 무엇이 달라지나요?',
+        hint: '수분이 기준과 같을 때도 물이 나왔나요? 장치가 직접 판단한 일과 클라우드를 거친 일을 나눠 보세요.',
       },
     ],
     'physical-pwm': [
       {
         id: 'physical-pwm-m1',
         question:
-          '아날로그 센서 입력을 0%, 50%, 100%로 바꿀 때 PWM 사각파의 HIGH 구간 비율(듀티 사이클)과 LED 밝기·서보 각도는 어떻게 변하나요?',
-        hint: '디지털 핀은 0과 1만 출력하지만, 매우 빠르게 켜고 끄는 비율(듀티 사이클)을 조절하면 아날로그처럼 밝기와 각도를 세밀하게 제어할 수 있습니다.',
+          '조명 조절기에서 25%와 75%를 번갈아 눌러 보세요. 더 밝을 때 파란 띠의 폭은 어떻게 달라지나요?',
+        hint: '한 번 켜졌다 꺼지는 구간에서 파란 띠와 흰 빈칸이 각각 얼마나 긴지 비교하세요.',
       },
       {
         id: 'physical-pwm-m2',
         question:
-          '디지털 입력(스위치 ON/OFF)과 아날로그 입력(조도·거리 연속값)을 비교하고, 교실 자동 조명 제어에 어느 입력이 더 적합한지 근거를 들어 말해 보세요.',
-        hint: '아날로그 신호는 ADC를 거쳐 여러 단계의 수치로 변환되므로, 어두워지는 정도에 따라 단계별 밝기를 조절할 수 있습니다.',
+          '조절기를 50%에 맞추고 ‘더 해 보기’에서 스위치 입력을 사용해 보세요. 같은 밝기를 만들 수 있나요? 그 이유를 신호로 설명해 보세요.',
+        hint: '스위치를 켰을 때와 껐을 때의 파란 띠를 50%일 때와 비교하세요.',
       },
     ],
   },
@@ -41,9 +41,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'basic-compare': [
       {
         id: 'basic-compare-m1',
-        question:
-          '배열 상태를 "이미 정렬됨"과 "거의 정렬됨"으로 바꾸어 선택 정렬과 삽입 정렬을 비교해 보세요. 두 알고리즘 모두 O(n²)인데 비교 횟수가 크게 다른 이유는 무엇인가요?',
-        hint: '삽입 정렬은 앞 원소가 이미 작으면 비교를 즉시 멈추어 O(n)에 가깝게 끝나지만, 선택 정렬은 매 회전마다 남은 구간 전체를 끝까지 검사합니다.',
+        question: '거의 다 정리돼 있어도 끝까지 훑은 쪽은 왜 그랬을까?',
+        hint: '옆자리만 확인하고 멈출 수 있는 경우를 찾아보세요.',
       },
       {
         id: 'basic-compare-m2',
@@ -55,9 +54,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'divide-conquer': [
       {
         id: 'divide-conquer-m1',
-        question:
-          '무작위 배열의 크기를 12에서 36으로 늘렸을 때 병합·퀵 정렬과 삽입 정렬의 비교 횟수 증가 폭이 어떻게 벌어지는지 관찰해 보세요.',
-        hint: '배열 크기가 3배 커질 때 O(n²) 정렬은 비교 횟수가 약 9배 늘어나지만, O(n log n) 분할정복 정렬은 훨씬 완만하게 증가합니다.',
+        question: '처음부터 크기가 다른 두 묶음이 생긴 까닭은 뭘까?',
+        hint: '첫 방법에서는 카드의 값, 다음 방법에서는 카드의 위치를 눈여겨보세요.',
       },
       {
         id: 'divide-conquer-m2',
@@ -72,9 +70,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'lossless-rle-huffman': [
       {
         id: 'lossless-rle-huffman-m1',
-        question:
-          '반복이 많은 문자열("AAAAABBBCC")과 반복이 없는 문자열("ABCDEFGH")에 RLE를 적용해 보고, 압축을 했는데도 크기가 오히려 커지는 이유를 찾아보세요.',
-        hint: 'RLE는 문자와 반복 횟수를 함께 기록하므로, 같은 문자가 연속되지 않으면 횟수 표시 때문에 원본보다 길어질 수 있습니다.',
+        question: '어떤 문자열은 압축하고 나서 왜 더 길어질까?',
+        hint: '글자를 적을 때 반복 횟수도 같이 저장한다는 점에 주목하세요.',
       },
       {
         id: 'lossless-rle-huffman-m2',
@@ -86,9 +83,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'lossless-vs-lossy': [
       {
         id: 'lossless-vs-lossy-m1',
-        question:
-          '8×8 이미지의 색 양자화 비트 깊이를 8비트에서 2비트로 낮추며 용량 감소와 MSE 왜곡도를 확인하고, 손실 압축이 원본으로 완벽히 복원되지 않는 이유를 말해 보세요.',
-        hint: '양자화는 여러 비슷한 밝기·색 값을 하나의 대표 단계로 묶어 버리기 때문에 버려진 세부 차이는 되돌릴 수 없습니다.',
+        question: '결과만 보고 원래 어느 쪽이 더 밝았는지 알 수 있을까?',
+        hint: '숫자가 달랐던 두 칸이 같은 밝기 구간에 들어가는지 살펴보세요.',
       },
       {
         id: 'lossless-vs-lossy-m2',
@@ -100,9 +96,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'digital-bits': [
       {
         id: 'digital-bits-m1',
-        question:
-          '영문("AI")과 한글("정보")을 입력해 UTF-8 바이트 수와 2진수 비트 길이를 비교하고, 문자 인코딩에 따라 저장 공간이 달라지는 이유를 설명해 보세요.',
-        hint: 'UTF-8에서 기본 영문 ASCII 문자는 1바이트(8비트)지만, 한글 음절은 3바이트(24비트)로 표현됩니다.',
+        question: '글자 수만 세면 저장 공간을 알 수 있을까?',
+        hint: '글자 옆에 표시된 바이트 칸을 세어 보세요.',
       },
       {
         id: 'digital-bits-m2',
@@ -117,9 +112,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'maze-compare': [
       {
         id: 'maze-compare-m1',
-        question:
-          '목표 앞에 ㄷ자 장애물이나 가중치 타일(비용 5)을 배치한 뒤 BFS, 균일 비용 탐색(UCS), 탐욕적 최상 우선 탐색, A*의 방문 노드 수와 경로 비용을 비교해 보세요.',
-        hint: '탐욕적 탐색은 목표와의 직선 추정 거리 h(n)만 보기 때문에 빠를 수 있지만, 장애물이나 가중치 구간에서 최단·최소 비용 경로를 놓칠 수 있습니다.',
+        question: '더 돌아간 길이 어떻게 더 저렴할까?',
+        hint: '한 칸 들어갈 때 드는 비용이 특별히 큰 곳을 찾아보세요.',
       },
       {
         id: 'maze-compare-m2',
@@ -131,9 +125,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'astar-heuristic': [
       {
         id: 'astar-heuristic-m1',
-        question:
-          'A* 탐색 중 각 격자 칸에 표시되는 g(n), h(n), f(n) 값을 살펴보고, 시작점에서의 실제 비용 g(n)을 함께 더해야 하는 이유를 설명해 보세요.',
-        hint: 'h(n)만 사용하면 탐욕적 탐색이 되어 우회 비용을 무시하게 됩니다. f(n) = g(n) + h(n)은 지금까지 온 실제 비용과 남은 추정 비용을 균형 있게 반영합니다.',
+        question: '목표까지 남은 거리만 보면 어떤 비용을 놓칠까?',
+        hint: '지금까지 쓴 비용에 앞으로 들 것 같은 비용을 더해 보세요.',
       },
       {
         id: 'astar-heuristic-m2',
@@ -145,9 +138,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'eight-puzzle': [
       {
         id: 'eight-puzzle-m1',
-        question:
-          '8-퍼즐 타일을 2~3회 움직여 섞은 뒤 h1(제자리에 없는 타일 수)과 h2(맨해튼 거리 합) 값을 비교하고, A* 풀이가 확장하는 상태 수 차이를 관찰해 보세요.',
-        hint: 'h2는 각 타일이 목표 칸까지 이동해야 하는 최소 칸 수를 모두 반영하므로 항상 h1 이상이며, 더 정확한 정보로 불필요한 상태 확장을 줄입니다.',
+        question: '같은 길이의 풀이인데 왜 한쪽은 덜 살펴봤을까?',
+        hint: '풀이에 필요한 이동 수와 푸는 도중 펼친 상태 수를 따로 세어 보세요.',
       },
     ],
   },
@@ -156,9 +148,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'preprocess-iqr': [
       {
         id: 'preprocess-iqr-m1',
-        question:
-          '이상치 제거(IQR 기준) 전후의 평균과 중앙값을 비교해 보고, 극단값 1개가 평균은 크게 흔들지만 중앙값은 거의 바꾸지 않는 이유를 설명해 보세요.',
-        hint: '평균은 모든 값의 합을 개수로 나누므로 극단값에 민감하지만, 중앙값은 크기순 정렬에서 가운데 위치만 보므로 극단값 영향이 매우 작습니다.',
+        question: '긴 기록 하나가 평균과 중앙값에 미친 영향은 왜 다를까?',
+        hint: '모든 값의 합과 크기순 가운데 자리 중 무엇이 더 달라졌나요?',
       },
       {
         id: 'preprocess-iqr-m2',
@@ -170,9 +161,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'viz-distortion-corr': [
       {
         id: 'viz-distortion-corr-m1',
-        question:
-          '막대/선 그래프의 Y축 시작값을 0에서 최솟값 근처로 잘라 보며 같은 데이터의 기울기와 높이 차이가 얼마나 과장되는지 확인해 보세요.',
-        hint: '실제 변화 폭은 몇 %에 불과해도 Y축 하단을 잘라 내면 시각적 막대 높이 비율이 몇 배 차이처럼 왜곡되어 오해를 부를 수 있습니다.',
+        question: '두 배처럼 보이면 실제 값도 두 배일까?',
+        hint: '막대가 시작하는 눈금과 꼭대기 숫자를 따로 읽어 보세요.',
       },
       {
         id: 'viz-distortion-corr-m2',
@@ -184,9 +174,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'table-join': [
       {
         id: 'table-join-m1',
-        question:
-          '학생 기본 정보 테이블과 동아리 활동 테이블을 Inner Join과 Left Join으로 각각 통합해 보고, 결과 행 수와 null 값이 생기는 이유를 설명해 보세요.',
-        hint: 'Inner Join은 양쪽 테이블의 키(학번)가 모두 일치하는 행만 남기지만, Left Join은 왼쪽 학생 테이블의 모든 행을 유지하고 미가입 학생의 동아리 칸을 null로 채웁니다.',
+        question: '어느 명단의 누구를 남기는 규칙일까?',
+        hint: '그 학생의 이름과 동아리 칸을 따로 확인하세요.',
       },
     ],
   },
@@ -195,9 +184,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'search-compare': [
       {
         id: 'search-compare-m1',
-        question:
-          '배열 크기를 16에서 32로 2배 늘린 뒤 "없는 값 탐색(최악)"을 켜고, 선형 탐색과 이진 탐색의 비교 횟수 증가 폭을 비교해 보세요. 이진 탐색은 왜 1회만 더 늘어날까요?',
-        hint: '이진 탐색은 매 비교마다 남은 탐색 구간을 절반으로 줄이므로, 데이터가 2배가 되어도 추가로 필요한 비교는 최대 1회(log₂ 2 = 1)입니다.',
+        question: '카드를 두 배로 늘려도 한쪽은 왜 몇 번만 더 볼까?',
+        hint: '한 장씩 넘길 때와 가운데에서 절반씩 지울 때 남는 장수를 보세요.',
       },
       {
         id: 'search-compare-m2',
@@ -209,9 +197,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'bigo-growth': [
       {
         id: 'bigo-growth-m1',
-        question:
-          '관찰 지점 n을 8에서 32, 64로 늘리며 선형 축과 로그(log₁₀) 축을 전환해 보고, O(n log n) · O(n²) · O(2ⁿ)의 연산량 격차가 어떻게 벌어지는지 정리해 보세요.',
-        hint: 'n이 작을 때는 차이가 작아 보이지만, n이 40만 되어도 O(2ⁿ)은 1조(10¹²)를 넘어 현실적인 시간 안에 계산하기 어려워집니다.',
+        question: '작은 입력에서 빨라 보였던 방법을 계속 써도 될까?',
+        hint: '늘리기 전과 후를 나눠 몇 배인지 확인하세요.',
       },
       {
         id: 'bigo-growth-m2',
@@ -226,9 +213,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'classical-ciphers': [
       {
         id: 'classical-ciphers-m1',
-        question:
-          '영문 빈도 분석용 문장을 시저 암호(이동값 k)로 암호화한 뒤, 빈도 분석 해독기의 상위 후보 키를 적용해 원문이 복원되는 원리를 설명해 보세요.',
-        hint: '단일 치환 암호는 문자만 일대일로 바꿀 뿐 각 문자의 등장 빈도 분포(영어에서는 E, T, A 등이 높음)를 그대로 남깁니다.',
+        question: '글자가 달라도 반복된 모양이 남는 이유는 뭘까?',
+        hint: '가장 자주 나온 글자가 무엇인지, 그 글자가 몇 번 나왔는지 비교하세요.',
       },
       {
         id: 'classical-ciphers-m2',
@@ -240,9 +226,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'modern-crypto-hash': [
       {
         id: 'modern-crypto-hash-m1',
-        question:
-          '대칭키(XOR)와 공개키(RSA) 암호화를 비교해 보고, 처음 통신하는 두 사람이 암호화 키를 안전하게 주고받기 위해 왜 공개키 방식이 필요한지 설명해 보세요.',
-        hint: '대칭키는 같은 키를 미리 공유해야 하는 키 배송 문제가 있지만, 공개키 암호는 암호화용 공개키(e, n)를 공개해도 개인키(d, n) 없이는 복호화하기 어렵습니다.',
+        question: '어떤 열쇠를 다른 사람에게 줘도 받는 사람의 비밀 열쇠는 그대로 남을까?',
+        hint: '누가 원문을 열어야 하는지, 전달 경로에 무엇이 있었는지 살펴보세요.',
       },
       {
         id: 'modern-crypto-hash-m2',
@@ -257,9 +242,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'wired-wireless': [
       {
         id: 'wired-wireless-m1',
-        question:
-          '전송 거리를 15m에서 45m로, 콘크리트 벽 장애물을 0개에서 3개로 늘리며 유선(광케이블·UTP)과 무선(Wi-Fi·BLE)의 유효 속도·지연·패킷 손실률 변화를 비교해 보세요.',
-        hint: '무선 전파는 거리 감쇠·벽체 차폐·전파 간섭에 크게 영향을 받지만, 광케이블은 전자기 간섭과 벽 장애물의 영향을 받지 않고 안정적인 속도를 유지합니다.',
+        question: '벽을 바꾼 효과가 두 방식에서 같았을까?',
+        hint: '전송 방식별로 벽을 바꾸기 전후의 손실률 한 가지만 비교하세요.',
       },
       {
         id: 'wired-wireless-m2',
@@ -271,9 +255,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'packet-routing': [
       {
         id: 'packet-routing-m1',
-        question:
-          '단계별 재생으로 패킷이 라우터 R1→R2/R3→R4를 지날 때, 헤더 검사기의 출발·도착 IP 주소와 MAC 주소 중 무엇이 유지되고 무엇이 매 홉 바뀌는지 관찰해 보세요.',
-        hint: 'IP 주소는 최종 송신자와 수신자를 가리키는 논리 주소라 변하지 않지만, MAC 주소는 바로 인접한 다음 장비로 건너갈 때마다 매 구간 새로 교체됩니다.',
+        question: '마지막 목적지가 같은데 왜 전달할 때마다 받는 장비가 바뀔까?',
+        hint: '주소가 같은 부분과 달라진 부분을 한 줄씩 짚어 보세요.',
       },
       {
         id: 'packet-routing-m2',
@@ -288,9 +271,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'control-flow-tracer': [
       {
         id: 'control-flow-tracer-m1',
-        question:
-          '선택 구조 템플릿에서 점수를 92, 78, 55로 바꾸어 단계별로 추적해 보고, if·elif·else 중 조건이 참(True)이 된 분기만 실행되는 흐름을 확인해 보세요.',
-        hint: '위쪽 조건식이 True로 평가되면 해당 블록을 실행한 뒤 나머지 elif/else 조건은 검사하지 않고 건너뜁니다.',
+        question: '점수 하나가 어떤 갈림길을 바꿨을까?',
+        hint: '각 점수에서 처음으로 맞는 조건을 찾아보세요.',
       },
       {
         id: 'control-flow-tracer-m2',
@@ -302,9 +284,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'types-and-arrays': [
       {
         id: 'types-and-arrays-m1',
-        question:
-          '실수 오차 보기에서 0.1 + 0.2와 0.25 + 0.5의 IEEE-754 64비트 표현 및 오차를 비교해 보고, 왜 0.1 + 0.2 == 0.3이 거짓(False)이 되는지 설명해 보세요.',
-        hint: '0.25(2⁻²)와 0.5(2⁻¹)는 2진수로 유한하게 표현되지만, 0.1과 0.2는 2진 순환소수라 52비트 가수부에서 반올림 오차가 누적됩니다. 따라서 허용 오차(ε) 비교가 필요합니다.',
+        question: '어떤 소수는 왜 끝자리까지 정확히 저장되지 않을까?',
+        hint: '0.25와 0.5를 각각 2의 거듭제곱을 분모로 하는 분수로 써 보세요.',
       },
       {
         id: 'types-and-arrays-m2',
@@ -316,9 +297,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'oop-instances': [
       {
         id: 'oop-instances-m1',
-        question:
-          '같은 클래스 설계도에서 인스턴스 2개를 만든 뒤 1번 인스턴스의 메서드만 호출해 보세요. 또 참조 별칭(b = a) 모드를 켰을 때와 어떤 차이가 생기는지 설명해 보세요.',
-        hint: '생성자로 만든 독립 인스턴스는 서로 다른 메모리 공간(#0x101, #0x102)을 가지지만, 별칭 대입(b = a)은 두 변수가 같은 객체를 가리켜 함께 바뀝니다.',
+        question: '이름이 두 개면 안에 든 물건도 항상 두 개일까?',
+        hint: '이름이 가리키는 카드와 그 안의 대출 수를 구별해 보세요.',
       },
       {
         id: 'oop-instances-m2',
@@ -333,9 +313,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'call-stack-trace': [
       {
         id: 'call-stack-trace-m1',
-        question:
-          'factorial(5)를 단계별로 재생하며 호출 스택 프레임이 쌓이는 순서(push)와 반환값을 돌려주며 해제되는 순서(pop)를 기록해 보세요. 왜 가장 먼저 호출된 fact(5)가 마지막에 끝날까요?',
-        hint: '호출 스택은 후입선출(LIFO) 구조이므로 fact(5)는 fact(4)의 반환을 기다린 채 대기하고, 기저 조건 fact(0)=1이 반환된 뒤에야 역순으로 곱셈이 마무리됩니다.',
+        question: '먼저 시작했는데 왜 마지막까지 기다렸을까?',
+        hint: '지금 기다리는 값은 어느 함수가 돌려주나요?',
       },
       {
         id: 'call-stack-trace-m2',
@@ -347,9 +326,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'recursion-vs-iteration': [
       {
         id: 'recursion-vs-iteration-m1',
-        question:
-          '피보나치 n = 6에서 단순 재귀와 메모이제이션의 호출 트리를 비교해 보세요. 중복 재계산되는 노드는 무엇이며, 총 호출 횟수(신규 계산 + 캐시 적중)는 어떻게 줄어드나요?',
-        hint: '단순 재귀는 f(4), f(3), f(2) 등을 여러 번 다시 계산해 총 25회 호출하지만, 메모이제이션은 계산한 값을 캐시에 저장해 재사용하므로 총 11회(신규 7 + 적중 4)로 줄어듭니다.',
+        question: '답이 같은데 계산이 줄어든 까닭은 뭘까?',
+        hint: '4번째 수가 두 번째로 필요할 때, 다시 더하는지 저장한 값을 읽는지 살펴보세요.',
       },
       {
         id: 'recursion-vs-iteration-m2',
@@ -364,9 +342,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'stack-queue': [
       {
         id: 'stack-queue-m1',
-        question:
-          '선형 큐에서 "거짓 포화 재현"을 실행한 뒤, 같은 용량의 원형 큐에서 삽입·삭제를 반복해 보세요. 원형 큐는 나머지 연산(%)으로 앞쪽 빈 공간을 어떻게 재사용하나요?',
-        hint: '선형 큐는 rear가 배열 끝에 닿으면 앞쪽(front 이전)이 비어도 더 넣지 못하지만, 원형 큐는 (rear + 1) % capacity로 인덱스를 0번으로 순환시킵니다.',
+        question: '맨 끝 다음 자리를 어떻게 정하면 빈칸을 다시 쓸까?',
+        hint: '마지막 칸 다음에 넣을 위치를 각 줄에서 찾아보세요.',
       },
       {
         id: 'stack-queue-m2',
@@ -378,9 +355,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'tree-graph': [
       {
         id: 'tree-graph-m1',
-        question:
-          '인접 행렬 셀을 클릭해 간선을 추가·삭제하며 그래프와 인접 리스트의 실시간 동기화를 확인하고, 무방향 그래프의 인접 행렬이 왜 대칭 행렬이 되는지 설명해 보세요.',
-        hint: '무방향 간선 (u, v)는 양방향 연결을 뜻하므로 matrix[u][v]와 matrix[v][u]가 항상 같고, 간선이 적은 희소 그래프에서는 인접 리스트가 메모리를 절약합니다.',
+        question: '한 번 연결했는데 왜 표의 두 곳이 달라질까?',
+        hint: '행을 출발점, 열을 도착점으로 읽고 반대 방향도 확인하세요.',
       },
       {
         id: 'tree-graph-m2',
@@ -395,9 +371,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'backtracking-bnb': [
       {
         id: 'backtracking-bnb-m1',
-        question:
-          'N-퀸 백트래킹에서 n을 4, 5, 6으로 늘리며 전체 탐색 경우 수(nⁿ)와 실제 방문 노드·가지치기 배제 수를 비교하고, 백트래킹이 불필요한 탐색을 줄이는 기준을 설명해 보세요.',
-        hint: '백트래킹은 같은 열이나 대각선에 퀸이 놓이는 등 제약 조건을 위반하는 즉시 하위 상태 공간 전체를 탐색하지 않고 되돌아갑니다.',
+        question: '끝까지 놓아 보지 않아도 멈출 수 있는 이유는 뭘까?',
+        hint: '앞서 놓은 퀸과 같은 열이나 대각선에 놓이는 칸을 살펴보세요.',
       },
       {
         id: 'backtracking-bnb-m2',
@@ -409,9 +384,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'greedy-vs-dp': [
       {
         id: 'greedy-vs-dp-m1',
-        question:
-          '거스름돈 문제에서 반례 동전 [1, 4, 6] · 금액 8일 때 탐욕법과 동적계획법(DP)의 동전 개수 및 구성을 비교하고, 탐욕적 선택이 항상 최적해를 보장하지 못하는 이유를 설명해 보세요.',
-        hint: '탐욕법은 당장 가장 큰 동전 6을 고르므로 6+1+1(3개)이 되지만, DP는 모든 하위 금액의 최적해를 저장·조합해 4+4(2개)를 찾아냅니다.',
+        question: '처음에 가장 큰 것을 골랐는데 왜 동전이 더 필요했을까?',
+        hint: '첫 동전을 고른 뒤 얼마가 남고 몇 개로 채울 수 있는지 보세요.',
       },
       {
         id: 'greedy-vs-dp-m2',
@@ -426,9 +400,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'stat-vs-ml-regression': [
       {
         id: 'stat-vs-ml-regression-m1',
-        question:
-          '같은 데이터에 대해 통계적 회귀(전체 데이터 적합)와 기계학습 회귀(훈련/테스트 분할)의 목적과 핵심 지표를 비교해 보세요. 두 접근의 차이를 "최소제곱법 대 경사하강법"으로 보면 왜 오개념일까요?',
-        hint: '최소제곱법과 경사하강법은 둘 다 매개변수를 구하는 최적화 수단입니다. 핵심 차이는 전체 데이터로 관계·설명력(R²)·잔차를 해석하느냐, 미관측 테스트 데이터의 예측 오차(RMSE·MAE)를 최소화하느냐입니다.',
+        question: '자료가 같은데 새 값을 맞힌 점수는 왜 바뀔까?',
+        hint: '어떤 점이 훈련에 쓰였는지, 어느 점으로 시험했는지 확인하세요.',
       },
       {
         id: 'stat-vs-ml-regression-m2',
@@ -440,9 +413,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'gradient-descent-poly': [
       {
         id: 'gradient-descent-poly-m1',
-        question:
-          '경사 하강법 보기에서 학습률(α)을 느림(0.03), 적정(0.25), 진동(0.92), 발산(1.08)으로 바꾸어 재생해 보고, 학습률이 너무 작거나 너무 클 때 발생하는 문제를 정리해 보세요.',
-        hint: '학습률이 너무 작으면 최솟값까지 느리게 이동하고, 임계값(α=1.0)을 넘기면 최솟값을 지나쳐 오차가 오히려 커지며 발산합니다.',
+        question: '한 걸음을 크게 떼면 항상 더 빨리 도착할까?',
+        hint: '가장 낮은 곳을 지나 반대편으로 건너뛰는지 살펴보세요.',
       },
       {
         id: 'gradient-descent-poly-m2',
@@ -457,9 +429,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'decision-boundaries': [
       {
         id: 'decision-boundaries-m1',
-        question:
-          '비선형 초승달 데이터에서 로지스틱 회귀, k-NN, 결정 트리의 결정 경계 모양과 훈련 정확도를 비교하고, 로지스틱 회귀가 초승달을 깔끔히 나누기 어려운 이유를 설명해 보세요.',
-        hint: '기본 로지스틱 회귀는 하나의 직선 경계(선형 분류기)만 만들 수 있지만, k-NN과 결정 트리는 곡선·계단 형태의 비선형 경계를 형성합니다.',
+        question: '이 그림에서 직선으로 모두 가르기 어려운 이유는 뭘까?',
+        hint: '경계의 모양과 함께 엉뚱한 쪽에 놓인 점을 찾아보세요.',
       },
       {
         id: 'decision-boundaries-m2',
@@ -471,9 +442,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'confusion-metrics': [
       {
         id: 'confusion-metrics-m1',
-        question:
-          '불균형 데이터(양성 10%, 선별 검사)에서 임계값을 0.95로 올려 보세요. 정확도는 90%인데 재현율과 정밀도·F1은 어떻게 나타나며, 왜 정확도만 보고 모델을 평가하면 위험할까요?',
-        hint: '모두 음성으로 예측해도 전체의 90%가 음성이므로 정확도는 90%가 되지만, 실제 양성을 하나도 찾지 못해 재현율은 0%, 정밀도는 0/0(정의 불가)이 됩니다.',
+        question: '많이 맞혔는데도 정작 찾을 대상을 놓칠 수 있을까?',
+        hint: '전체에서 맞힌 수와 실제 대상 중 맞힌 수의 분모가 어떻게 다른가요?',
       },
       {
         id: 'confusion-metrics-m2',
@@ -488,9 +458,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'kmeans-dendrogram': [
       {
         id: 'kmeans-dendrogram-m1',
-        question:
-          'k-평균 보기에서 3개 구형 군집을 k=3으로 단계 재생하며 "할당 → 중심 이동"이 반복될 때 WCSS(군집 내 거리 제곱합)가 어떻게 변하는지 확인하고, "새 초기 중심 (시드)"에 따른 결과 차이도 비교해 보세요.',
-        hint: '각 점을 가장 가까운 중심에 배정하고 평균 좌표로 중심을 옮길 때마다 군집 내 응집도(WCSS)가 줄어들며, 초기 중심 위치에 따라 수렴 속도나 결과가 달라질 수 있습니다.',
+        question: '중심을 옮긴 뒤 점마다 가까운 중심을 다시 찾아야 하는 이유는 뭘까?',
+        hint: '옮기기 전후의 중심과 같은 모둠의 점들을 비교하세요.',
       },
       {
         id: 'kmeans-dendrogram-m2',
@@ -502,9 +471,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'dbscan-pca': [
       {
         id: 'dbscan-pca-m1',
-        question:
-          'DBSCAN 보기에서 비선형 초승달 + 잡음점 데이터를 선택하고 반경(ε)과 최소 이웃 수(minPts)를 조절해 핵심점·경계점·잡음점(Z01, Z02)이 어떻게 구분되는지 확인해 보세요.',
-        hint: 'ε 반경 안에 minPts개 이상 이웃이 모인 핵심점을 따라 밀집 영역을 확장하므로, 휘어진 군집을 잘 찾고 외딴 점을 잡음(×)으로 분리할 수 있습니다.',
+        question: '처음에는 혼자였던 점이 언제 무리에 들어갈까?',
+        hint: '원 안의 개수뿐 아니라 주변에 이웃이 많은 점이 있는지 보세요.',
       },
       {
         id: 'dbscan-pca-m2',
@@ -519,9 +487,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'apriori-basket': [
       {
         id: 'apriori-basket-m1',
-        question:
-          '학교 매점 데이터(12거래)에서 "컵라면 → 삼각김밥"과 "삼각김밥 → 컵라면"의 지지도·신뢰도·향상도(Lift)를 비교해 보고, 왜 신뢰도는 방향에 따라 다른데 향상도는 같은지 식으로 확인해 보세요.',
-        hint: '신뢰도는 조건부 확률 P(B|A)라 기준 품목 수(분모)가 바뀌면 달라지지만, 향상도 P(A∩B) / (P(A)·P(B))는 A와 B에 대해 대칭입니다.',
+        question: '두 상품을 함께 산 건수가 같은데 기준 상품을 바꾸면 왜 비율이 달라질까?',
+        hint: '두 상품이 모두 있는 영수증 수와 선택한 영수증 전체 수를 나눠 보세요.',
       },
       {
         id: 'apriori-basket-m2',
@@ -536,9 +503,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'gridworld-qlearning': [
       {
         id: 'gridworld-qlearning-m1',
-        question:
-          '기본 미로에서 탐험률 ε=0.2로 +10, +50 에피소드를 학습시킨 뒤 셀을 클릭해 4방향 Q값과 벨만 갱신식을 확인하고, 목표(+10) 보상이 인접 칸으로 어떻게 거꾸로 전파되는지 설명해 보세요.',
-        hint: '에피소드를 반복할수록 목표 바로 옆 칸의 Q값이 먼저 높아지고, γ·max Q(s′) 항을 통해 시작 칸 방향으로 가치가 점차 전달됩니다.',
+        question: 'B에서 A로 가는 행동은 목표에 닿지 않았는데 왜 값이 달라졌을까?',
+        hint: '두 화살표 중 어느 쪽이 먼저 바뀌는지 보세요. 일반 이동 한 번에는 0.2를 써요.',
       },
       {
         id: 'gridworld-qlearning-m2',
@@ -554,9 +520,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'perceptron-mlp': [
       {
         id: 'perceptron-mlp-m1',
-        question:
-          '단층 퍼셉트론에서 AND·OR 게이트는 직선 경계 하나로 4/4(100%) 분리되는 반면, XOR 게이트는 가중치 w₁·w₂와 편향 b를 어떻게 조절해도 최대 3/4(75%)를 넘지 못하는 이유를 결정 경계와 부등식으로 설명해 보세요.',
-        hint: 'XOR에서는 (0,0)·(1,1)이 0이고 (0,1)·(1,0)이 1로 대각선 방향에 놓여 있어 단일 직선(선형 분리)으로 두 집단을 나눌 수 없습니다.',
+        question: '어느 쪽으로 선을 옮겨도 색이 섞이는 이유는 뭘까?',
+        hint: '대각선 양 끝을 같은 쪽에 두면 나머지 두 점은 어디에 놓이나요?',
       },
       {
         id: 'perceptron-mlp-m2',
@@ -568,9 +533,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'cnn-filter': [
       {
         id: 'cnn-filter-m1',
-        question:
-          '십자(+) 또는 사각 테두리 6×6 격자에서 가장자리·세로선·가로선 3×3 커널을 번갈아 적용하고, 슬라이딩 단계의 9항 곱셈·합산 수식이 어떤 픽셀 패턴에서 큰 값을 출력하는지 비교해 보세요.',
-        hint: '밝기가 균일한 영역에서는 양수·음수 커널 가중치가 상쇄되어 0에 가까워지고, 밝기가 급변하는 경계에서 큰 특징값이 나타납니다.',
+        question: '같은 그림에서도 필터를 바꾸면 왜 다른 부분이 보일까?',
+        hint: '출력에서 두드러지는 칸을 원래 그림의 같은 위치와 비교하세요.',
       },
       {
         id: 'cnn-filter-m2',
@@ -585,9 +549,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'rule-inference': [
       {
         id: 'rule-inference-m1',
-        question:
-          '동물 분류 또는 우천 대응 지식 베이스에서 같은 초기 사실로 전방향 추론과 후방향 추론을 각각 단계 재생하고, 출발점(사실 vs 목표 가설)과 점화되는 규칙 수의 차이를 비교해 보세요.',
-        hint: '전방향 추론은 알려진 사실에서 도달 가능한 결론을 넓혀 가고, 후방향 추론은 목표 결론을 증명하는 데 필요한 하위 조건만 역추적합니다.',
+        question: '같은 질문에 답할 때도 왜 다른 순서로 찾을까?',
+        hint: '이미 아는 것과 증명하려는 것 중 무엇을 먼저 확인했나요?',
       },
       {
         id: 'rule-inference-m2',
@@ -599,9 +562,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'turing-dialogue': [
       {
         id: 'turing-dialogue-m1',
-        question:
-          '사전 작성된 5개 블라인드 대화 로그의 턴을 순서대로 열어보며 사람과 규칙 기반 봇을 판별하고, 정답 공개 전 선택한 근거 태그(키워드 반사·맥락 누락·상식 추론 등)가 실제 단서와 얼마나 일치했는지 비교해 보세요.',
-        hint: '은유 표현, 대명사가 가리키는 대상, 이전 턴에서 수정된 맥락을 얼마나 자연스럽게 이어가는지가 핵심 판별 단서입니다.',
+        question: '그 단서 하나만으로 상대를 확실히 알 수 있을까?',
+        hint: '앞 문장의 상황을 기억했는지, 같은 말만 반복하는지 찾아보세요.',
       },
       {
         id: 'turing-dialogue-m2',
@@ -616,9 +578,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'interactive-canvas': [
       {
         id: 'interactive-canvas-m1',
-        question:
-          '방사 대칭 만다라·파동 격자·재귀 분할 타일 모드에서 대칭(symmetry)과 밀도(density) 슬라이더를 바꾸고, 실시간 의사코드의 반복 횟수와 캔버스 도형 수가 어떻게 동기화되는지 확인해 보세요.',
-        hint: '같은 규칙이라도 난수 시드를 바꾸거나 포인터(또는 키보드 방향키) 좌표를 옮기면 제너레이티브·인터랙티브 출력이 달라집니다.',
+        question: '한 곳만 정했는데 여러 방향에 무늬가 생긴 까닭은 뭘까?',
+        hint: '중심을 기준으로 한 바퀴에 같은 모양이 몇 번 등장하나요?',
       },
       {
         id: 'interactive-canvas-m2',
@@ -633,9 +594,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'monte-carlo-physics': [
       {
         id: 'monte-carlo-physics-m1',
-        question:
-          '몬테카를로 π 추정에서 표본 수를 100에서 5,000으로 늘리고 새 시드로 반복 실행해 추정값과 오차(|π̂ - π|)의 수렴 경향을 관찰한 뒤, 물리 포물선(결정적 모델)과 결과 재현성 차이를 비교해 보세요.',
-        hint: '확률적 모델은 시드에 따라 표본마다 오차가 흔들리지만 표본이 커질수록 참값에 가까워지고, 결정적 모델은 같은 조건에서 항상 같은 궤적을 얻습니다.',
+        question: '더 많이 찍으면 매번 더 정확할까, 흔들림이 줄어들까?',
+        hint: '가장 정확한 한 번만 고르지 말고 다섯 번의 결과를 모두 보세요.',
       },
       {
         id: 'monte-carlo-physics-m2',
@@ -647,9 +607,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'ca-agent-sir': [
       {
         id: 'ca-agent-sir-m1',
-        question:
-          'SIR 에이전트 모델에서 감염률·회복률과 초기 백신(면역) 비율을 조절하며 매 틱 S+I+R=100이 보존되는지 확인하고, 정점 감염자 수(곡선 평탄화)가 어떻게 달라지는지 비교해 보세요.',
-        hint: '초기 면역 비율을 높이거나 감염률을 낮추면 연쇄 접촉이 줄어들어 정점 감염률이 낮아지고 확산 시점이 늦춰집니다.',
+        question: '칸마다 같은 규칙을 쓰는데 전체 무늬는 왜 움직일까?',
+        hint: '살아 있는 이웃을 가운데와 끝에서 각각 세어 보세요.',
       },
       {
         id: 'ca-agent-sir-m2',
@@ -664,9 +623,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'bias-deid-sim': [
       {
         id: 'bias-deid-sim-m1',
-        question:
-          '표본 편향 시뮬레이션에서 소수 집단 표본 비율을 낮추고 라벨 편향을 높였을 때 다수·소수 집단의 정확도·오탐률(FPR)·미탐률(FNR) 격차가 어떻게 커지는지 관찰하고, 완화 전략 적용 전후를 비교해 보세요.',
-        hint: '전체 정확도만 보면 편향이 가려질 수 있으므로 집단별 FPR·FNR·양성 예측률 격차를 함께 점검해야 합니다.',
+        question: '평균만 보고 불리한 집단을 알 수 있을까?',
+        hint: '각 집단에서 놓친 건수와 실제 대상 수를 나란히 살펴보세요.',
       },
       {
         id: 'bias-deid-sim-m2',
@@ -678,9 +636,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'ethics-security-cases': [
       {
         id: 'ethics-security-cases-m1',
-        question:
-          '자율주행 또는 추천 알고리즘 윤리 시나리오의 단계별 선택을 마친 뒤, 이해관계자 영향 표를 참고해 상충하는 가치(안전성·공정성·투명성·책임성 등)와 자신의 판단 근거를 메모에 정리해 보세요.',
-        hint: '모든 이해관계자에게 완벽한 정답보다 트레이드오프를 인식하고 보완 대책을 함께 제시하는 것이 중요합니다.',
+        question: '어떤 가치를 지켰고 무엇을 양보했나?',
+        hint: '같은 추천을 보는 사람과 작품을 올린 사람이 각각 얻거나 잃는 것을 찾아보세요.',
       },
       {
         id: 'ethics-security-cases-m2',
@@ -695,9 +652,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'project-sdgs-mvp': [
       {
         id: 'project-sdgs-mvp-m1',
-        question:
-          '관심 교과 템플릿을 고르고 연계 UN SDGs 목표(최대 3개)와 문제 상황을 작성한 뒤, 주제 적합성 4요소(데이터·기술·윤리·사회적 가치) 중 보완이 필요한 항목과 해결 방안을 정리해 보세요.',
-        hint: '막막할 때는 ‘예시 채우기’로 구조를 먼저 살펴본 뒤, 실제 학교·지역사회 문제로 내용을 바꾸어 보세요.',
+        question: '딱 한 가지를 되살린다면 무엇을 근거로 고를까?',
+        hint: '무엇을 입력하고 무엇을 확인해야 목적을 이룰 수 있는지 살펴보세요.',
       },
       {
         id: 'project-sdgs-mvp-m2',
@@ -709,9 +665,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'rubric-evaluation': [
       {
         id: 'rubric-evaluation-m1',
-        question:
-          '기능적·사회적·윤리적 관점 12개 루브릭 항목을 직접 채점하고, 강조 관점 가중치(균형·기능·사회·윤리)를 바꾸었을 때 종합 점수와 최우선 개선 제안이 어떻게 달라지는지 비교해 보세요.',
-        hint: '동일한 프로젝트라도 어떤 가치를 우선순위에 두느냐에 따라 평가 점수와 개선 방향이 달라집니다.',
+        question: '작품을 고치지 않았는데 왜 평가가 달라질 수 있을까?',
+        hint: '달라진 점수 옆에서 더 큰 비중을 받은 항목을 확인하세요.',
       },
       {
         id: 'rubric-evaluation-m2',
@@ -726,9 +681,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'base-arithmetic': [
       {
         id: 'base-arithmetic-m1',
-        question:
-          '8비트로 5를 나타낸 뒤 맨 앞 비트만 바꾸면 −5가 될까요? 2의 보수로 구한 −5와 비교해 보세요.',
-        hint: '5를 2진수로 바꿔 8자리를 채우세요. 모든 비트를 뒤집고 1을 더한 결과와 맨 앞 비트만 바꾼 결과를 나란히 놓아 보세요.',
+        question: '부호만 뒤집으려면 왜 한 비트를 바꾸는 것으로는 부족할까?',
+        hint: '맨 앞의 1은 −128을 뜻해요. 나머지 1의 자릿값을 더해 보세요.',
       },
       {
         id: 'base-arithmetic-m2',
@@ -740,9 +694,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'logic-circuit': [
       {
         id: 'logic-circuit-m1',
-        question:
-          '카르노 맵에서 1, 3, 5, 7번 칸을 묶으면 어떤 변수만 남나요? 간략화 전후의 게이트 수를 비교해 보세요.',
-        hint: '세 변수 A, B, C 중 네 칸에서 값이 한 번도 바뀌지 않는 변수를 찾아보세요.',
+        question: '연결선만으로도 같은 답을 낼 수 있는 이유는 뭘까?',
+        hint: '켜지는 네 입력의 마지막 자리를 살펴보세요.',
       },
       {
         id: 'logic-circuit-m2',
@@ -757,9 +710,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'cpu-scheduling': [
       {
         id: 'cpu-scheduling-m1',
-        question:
-          '기본 작업을 FCFS와 SJF로 실행하면 평균 대기 시간이 얼마나 달라지나요? 긴 작업이 먼저 실행될 때 짧은 작업들이 얼마나 기다리는지 찾아보세요.',
-        hint: '간트 차트에서 P2와 P3가 처음 실행되는 시각을 각각 찾아 도착 시각을 빼 보세요.',
+        question: '같은 일들을 했는데 평균 대기 시간은 왜 다를까?',
+        hint: 'P1이 먼저 시작할 때 P2와 P3가 기다리는 시간을 더해 보세요.',
       },
       {
         id: 'cpu-scheduling-m2',
@@ -771,9 +723,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'disk-scheduling': [
       {
         id: 'disk-scheduling-m1',
-        question:
-          '헤드를 53에서 출발시키면 FCFS와 SSTF 중 어느 쪽의 총 이동 거리가 더 짧나요? 경로에서 차이가 큰 구간을 찾아보세요.',
-        hint: '요청이 들어온 순서대로 움직일 때와 현재 위치에서 가장 가까운 요청을 고를 때 헤드가 처음 어디로 가는지 살펴보세요.',
+        question: '처리할 위치가 같은데 총거리가 달라진 까닭은 뭘까?',
+        hint: '지나온 위치를 따라가며 한쪽 끝에서 반대편으로 건너뛴 구간을 찾으세요.',
       },
       {
         id: 'disk-scheduling-m2',
@@ -785,9 +736,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     deadlock: [
       {
         id: 'deadlock-m1',
-        question:
-          '기본 그래프에서 P1과 P2는 서로 어떤 자원을 기다리나요? P1을 종료하면 P2가 끝날 수 있는 이유를 설명해 보세요.',
-        hint: 'P1을 종료하기 전과 후에 R1을 누가 가지고 있는지, P2가 어떤 자원을 요청했는지 살펴보세요.',
+        question: '한 작업의 종료가 다른 작업을 어떻게 풀어 줬을까?',
+        hint: 'P2가 기다리는 자원을 누가 가지고 있었는지 찾아보세요.',
       },
       {
         id: 'deadlock-m2',
@@ -799,9 +749,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'memory-placement': [
       {
         id: 'memory-placement-m1',
-        question:
-          '기본 예제를 가변 분할과 최초 적합으로 실행해 보세요. 빈 공간의 합이 426KB를 넘는데도 마지막 요청이 실패하는 이유는 무엇인가요?',
-        hint: '가장 큰 빈 공간의 크기를 마지막 요청과 비교하세요. 고정 분할로 바꾸면 이미 배정한 분할 안에 남은 공간은 어떻게 되나요?',
+        question: '빈 공간을 왜 하나처럼 쓸 수 없었을까?',
+        hint: '빈칸의 전체 합과 가장 큰 빈칸의 크기를 구별하세요.',
       },
       {
         id: 'memory-placement-m2',
@@ -813,9 +762,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'page-replacement': [
       {
         id: 'page-replacement-m1',
-        question:
-          '기본 참조열을 프레임 3개로 실행해 보세요. 처음으로 3을 불러올 때 FIFO, LRU, OPT는 각각 어떤 페이지를 내보내나요?',
-        hint: '페이지가 들어온 순서와 마지막으로 쓰인 순서를 비교하고, 앞으로 가장 늦게 다시 쓰일 페이지도 찾아보세요.',
+        question: '오래전 들어온 쪽과 오래 안 쓴 쪽이 같은 페이지일까?',
+        hint: '0번이 처음 들어온 순서와 마지막으로 쓰인 순서를 따로 살펴보세요.',
       },
       {
         id: 'page-replacement-m2',
@@ -830,9 +778,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'file-basics': [
       {
         id: 'file-basics-m1',
-        question:
-          '로그인한 뒤 notes.txt를 복사하고 옮겨 보세요. cp와 mv를 실행할 때마다 디렉터리 트리에서 무엇이 달라지나요?',
-        hint: 'cp notes.txt copy.txt로 복사하고 mv copy.txt docs/로 옮기세요. ls와 ls docs로 원본과 복사본이 어디에 있는지 확인하세요.',
+        question: '경로가 바뀐 경우와 사본이 늘어난 경우는 어떻게 다를까?',
+        hint: '위에 표시된 명령을 읽고 copy.txt의 앞에 붙은 경로를 살펴보세요.',
       },
       {
         id: 'file-basics-m2',
@@ -844,9 +791,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'users-permissions': [
       {
         id: 'users-permissions-m1',
-        question:
-          'report.txt의 권한을 644에서 600으로 바꾸면 누가 읽기 권한을 잃나요? ls -l로 바뀐 비트를 찾아보세요.',
-        hint: 'chmod 600 /home/student/report.txt 실행 전후에 ls -l /home/student로 소유자, 그룹, 기타 사용자의 권한을 차례로 읽어 보세요.',
+        question: '소유자와 다른 사용자가 같은 파일을 다르게 보는 이유는 뭘까?',
+        hint: '권한 문자를 세 자리씩 나누고 각 묶음에서 r의 유무를 보세요.',
       },
       {
         id: 'users-permissions-m2',
@@ -858,9 +804,8 @@ export const LAB_MISSIONS: Record<string, Record<string, LabMission[]>> = deepFr
     'admin-tasks': [
       {
         id: 'admin-tasks-m1',
-        question:
-          '가상 터미널에서 student로 apt install tree를 실행한 뒤 sudo를 붙여 다시 실행해 보세요. 어느 단계부터 which tree가 경로를 보여 주나요?',
-        hint: '설치를 시도할 때마다 권한 안내를 읽고 which tree로 실행 파일이 생겼는지 확인하세요.',
+        question: '같은 요청이 한 번만 처리된 이유는 뭘까?',
+        hint: '명령의 첫 단어와 실행 파일의 위치를 확인하는 결과를 비교하세요.',
       },
       {
         id: 'admin-tasks-m2',

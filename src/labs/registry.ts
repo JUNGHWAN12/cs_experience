@@ -11,8 +11,9 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     id: 'iot-physical-lab',
     title: '가상 피지컬 & IoT 시스템 랩',
     shortTitle: '피지컬 · IoT 랩',
+    fullWidthStage: true,
     summary:
-      '센서(온습도·조도·초음파·토양수분) → 네트워크 전송(Wi-Fi/MQTT) → 클라우드 저장·분석 → 액추에이터(LED·PWM·서보·알림) 4단계 시뮬레이션과 가상 피지컬 입출력 제어를 체험합니다.',
+      '스마트 팜의 인터넷을 끊어 급수와 알림을 비교하고, 교실 조명의 밝기를 바꾸며 센서와 전기 신호로 장치를 제어하는 원리를 알아봅니다.',
     category: 'system',
     status: 'ready',
     milestone: 'M1',
@@ -21,9 +22,9 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
     presets: [
       {
         id: 'iot-4stage',
-        label: 'IoT 4단계 흐름 (스마트 팜·교실)',
+        label: '스마트 팜',
         description:
-          '감지 → 네트워크 전송(Wi-Fi/MQTT) → 클라우드 저장·분석 → 액추에이터 제어의 4단계 흐름과 오프라인 단절 상황을 비교합니다.',
+          '인터넷 연결에 따라 급수와 휴대폰 알림이 어떻게 달라지는지 관찰하세요. 심화 실험에서는 스마트 교실과 온실의 센서, 통신, 클라우드 기록과 제어 규칙을 비교할 수 있어요.',
         tier: 'core',
         defaultParams: {
           scenario: 'smart-farm',
@@ -39,9 +40,9 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
       },
       {
         id: 'physical-pwm',
-        label: '가상 피지컬 PWM · 입출력 제어',
+        label: '교실 조명과 PWM',
         description:
-          '디지털·아날로그 신호 입력(ADC)과 PWM 사각파 듀티 사이클이 LED 밝기와 서보 모터 각도에 미치는 영향을 실험합니다.',
+          '조명 설정에 따라 불빛과 파란 띠가 어떻게 달라지는지 살펴보세요. 심화 실험에서는 디지털·아날로그 입력과 ADC 값, 서보 모터 각도도 확인할 수 있어요.',
         tier: 'core',
         defaultParams: {
           scenario: 'pwm-physical',
@@ -586,7 +587,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         description:
           '이웃 수 k와 트리 깊이를 바꾸며 2차원 분류 결정 경계와 과적합 변화를 관찰합니다.',
         tier: 'core',
-        defaultParams: { model: 'knn', k: 3 },
+        defaultParams: { model: 'logistic', datasetId: 'moons-nonlinear', k: 3 },
         missions: getMissionsForPreset(
           'classification-lab',
           'decision-boundaries',
@@ -713,7 +714,7 @@ export const LAB_REGISTRY: readonly LabModuleMeta[] = deepFreeze([
         description:
           '가중치·편향과 활성화 함수에 따른 직선 경계와 다층 은닉층의 비선형 XOR 해결 과정을 비교합니다.',
         tier: 'core',
-        defaultParams: { gate: 'XOR', hiddenUnits: 2 },
+        defaultParams: { arch: 'single', gate: 'XOR', hiddenUnits: 2 },
         missions: getMissionsForPreset('neural-net-lab', 'perceptron-mlp'),
       },
       {

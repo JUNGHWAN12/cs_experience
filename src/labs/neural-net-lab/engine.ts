@@ -275,7 +275,7 @@ export interface PerceptronMlpParams {
 export const DEFAULT_PERCEPTRON_MLP_PARAMS: PerceptronMlpParams = {
   gate: 'XOR',
   hiddenUnits: 2,
-  arch: 'mlp',
+  arch: 'single',
   activation: 'sigmoid',
   learningRate: 0.6,
   w1: 1.5,

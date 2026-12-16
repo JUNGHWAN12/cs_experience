@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLabTabs } from './useLabTabs';
 import { Link } from 'react-router-dom';
 import {
@@ -45,6 +45,10 @@ export interface LabShellProps {
   playback: StepPlaybackState | null;
   summary: LabExperimentSummary | null;
   shareUrl: string;
+  intro?: {
+    task: string;
+    render: (goToMain: () => void) => React.ReactNode;
+  };
   children: React.ReactNode;
 }
 
@@ -148,8 +152,18 @@ export function LabShell({
   playback,
   summary,
   shareUrl,
+  intro,
   children,
 }: LabShellProps) {
+  const mainHeading = useRef<HTMLHeadingElement>(null);
+  const starter = useRef<HTMLDivElement>(null);
+  const toolsId = useId();
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const collapseTools = intro && !toolsOpen;
+  function jumpTo(target?: HTMLElement | null) {
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: 'start' });
+  }
   const [activeTab, setActiveTab] = useState<SidePanelTab>('missions');
   const { tabProps, panelProps } = useLabTabs(SIDE_TABS, activeTab, setActiveTab);
   // Match Tailwind's lg breakpoint, including changes to the browser's default font size.
@@ -281,19 +295,24 @@ export function LabShell({
   }, [playback]);
 
   return (
-    <div className="space-y-3">
+    <div className={lab.fullWidthStage ? 'mx-auto max-w-[1080px] space-y-3' : 'space-y-3'}>
       {/* Narrow mobile advisory banner (< 768px) */}
-      <div className="no-print rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] px-3.5 py-2.5 text-[13px] text-[var(--p-muted)] md:hidden">
-        태블릿·크롬북 가로 화면 권장 — 넓은 화면에서 캔버스와 탐구 미션을 나란히 보며 실험할 수 있습니다.
-      </div>
+      {!lab.fullWidthStage && !intro && (
+        <div className="no-print rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] px-3.5 py-2.5 text-[13px] text-[var(--p-muted)] md:hidden">
+          태블릿·크롬북 가로 화면 권장 — 넓은 화면에서 캔버스와 탐구 미션을 나란히 보며 실험할 수 있습니다.
+        </div>
+      )}
 
       {/* Compact Top Workspace Toolbar (min-h 56px, safe for 1366x768) */}
       <div className="no-print border-b border-[var(--p-line)] pb-2.5">
-        <div className="flex min-h-[56px] flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
+        <div className={[
+          'flex min-h-[56px] flex-col gap-2 xl:flex-row xl:items-center xl:justify-between',
+          intro && 'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center',
+        ].filter(Boolean).join(' ')}>
           <div className="min-w-0 space-y-1">
             <nav
               aria-label="체험 랩 경로"
-              className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-[var(--p-muted)]"
+              className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-[var(--p-muted)] ${collapseTools ? 'max-sm:hidden' : ''}`}
             >
               {primarySubject && (
                 <>
@@ -326,14 +345,26 @@ export function LabShell({
               className={
                 presentationMode
                   ? 'text-xl font-medium tracking-[-0.035em] text-[var(--p-ink)] sm:text-2xl'
-                  : 'text-2xl font-medium tracking-[-0.035em] text-[var(--p-ink)] sm:text-[26px]'
+                  : `${intro ? 'text-xl break-keep' : 'text-2xl'} font-medium tracking-[-0.035em] text-[var(--p-ink)] sm:text-[26px]`
               }
             >
               {lab.title}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {intro && (
+            <button
+              type="button"
+              aria-expanded={toolsOpen}
+              aria-controls={toolsId}
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-[var(--r-btn)] border border-[var(--p-line)] px-2 text-[13px] sm:hidden"
+              onClick={() => setToolsOpen(open => !open)}
+            >
+              수업 도구
+              <ChevronDown className={toolsOpen ? 'rotate-180' : ''} size={16} aria-hidden="true" />
+            </button>
+          )}
+          <div id={toolsId} className={`col-span-full flex flex-wrap items-center gap-2 ${collapseTools ? 'max-sm:hidden' : ''}`}>
             <button
               type="button"
               onClick={onTogglePresentation}
@@ -397,10 +428,22 @@ export function LabShell({
         </div>
 
         {/* Preset switcher tabs (core first, extended clearly separated) */}
+        {intro && lab.presets.length > 1 && (
+          <select
+            aria-label="체험 고르기"
+            className="mt-2 min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-accent)] bg-white px-2 text-sm font-medium text-[var(--p-accent)] sm:hidden"
+            value={preset.id}
+            onChange={event => onSelectPreset(event.target.value)}
+          >
+            {[...corePresets, ...extendedPresets].map(item => (
+              <option key={item.id} value={item.id}>{item.label}{item.tier === 'extended' ? ' (심화)' : ''}</option>
+            ))}
+          </select>
+        )}
         <div
           role="group"
           aria-label="체험 프리셋 선택"
-          className="mt-2 flex flex-wrap items-center gap-2"
+          className={`mt-2 flex flex-wrap items-center gap-2 ${intro ? 'max-sm:hidden' : ''}`}
         >
           {corePresets.map((item) => {
             const active = item.id === preset.id;
@@ -472,6 +515,31 @@ export function LabShell({
         )}
       </div>
 
+      {intro && (
+        <div ref={starter} className="no-print">
+          {intro.render(() => jumpTo(mainHeading.current))}
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--p-line)] pt-3">
+            <h2
+              ref={mainHeading}
+              tabIndex={-1}
+              className="scroll-mt-3 text-xl font-semibold text-[var(--p-ink)]"
+            >
+              본 실험
+            </h2>
+            <span className="order-last w-full break-keep text-sm text-[var(--p-muted)] md:order-none md:w-auto">
+              첫 실험은 연습용입니다. 공유 링크와 실험 요약에는 본 실험의 설정이 담깁니다.
+            </span>
+            <button
+              type="button"
+              className="ml-auto min-h-[44px] px-2 text-sm text-[var(--p-accent)] hover:underline"
+              onClick={() => jumpTo(starter.current?.querySelector('button'))}
+            >
+              첫 실험으로 이동
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Connected Concept Banner */}
       {concept && (
         <section
@@ -515,7 +583,7 @@ export function LabShell({
       <div
         className={[
           'no-print grid grid-cols-1 gap-5',
-          presentationMode
+          lab.fullWidthStage ? '' : presentationMode
             ? 'lg:grid-cols-[minmax(0,72fr)_minmax(0,28fr)]'
             : 'lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] xl:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]',
         ].join(' ')}
@@ -524,7 +592,7 @@ export function LabShell({
         <div className="min-w-0 space-y-3">
           <div
             className={[
-              'rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4 sm:p-5',
+              lab.fullWidthStage ? '' : 'rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4 sm:p-5',
               presentationMode ? 'text-[17px]' : '',
             ].join(' ')}
           >
@@ -625,7 +693,9 @@ export function LabShell({
         </div>
 
         {/* Right/Bottom Side Panel (Tablet portrait tabbed: 안내 · 요약 / 탐구 미션 / 관련 개념; Desktop stacked) */}
-        <aside className="min-w-0 space-y-4">
+        <aside className={lab.fullWidthStage && stacked
+          ? 'grid min-w-0 grid-cols-3 items-start gap-4'
+          : 'min-w-0 space-y-4'}>
           {!stacked && (
             <div
               role="tablist"
@@ -712,13 +782,18 @@ export function LabShell({
             </div>
 
             <ul className="mt-3 space-y-3">
-              {preset.missions.map((mission) => {
+              {preset.missions.map((mission, index) => {
                 const checked = completedSet.has(mission.id);
                 return (
                   <li
                     key={mission.id}
                     className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] p-3"
                   >
+                    {intro && index === 0 && (
+                      <p className="mb-2 break-keep text-sm text-[var(--p-muted)]">
+                        <strong className="mr-2 text-[#00604f]">첫 실험</strong>{intro.task}
+                      </p>
+                    )}
                     <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
                       <input
                         type="checkbox"
@@ -886,7 +961,10 @@ export function LabShell({
             </h3>
             <ol className="space-y-4 text-[14px]">
               {preset.missions.map((mission, idx) => (
-                <li key={mission.id} className="space-y-2">
+                <li key={mission.id} className="space-y-2 break-inside-avoid">
+                  {intro && idx === 0 && (
+                    <p><strong className="mr-2">첫 실험</strong>{intro.task}</p>
+                  )}
                   <p className="font-medium text-[var(--p-ink)]">
                     {idx + 1}. {mission.question}
                   </p>

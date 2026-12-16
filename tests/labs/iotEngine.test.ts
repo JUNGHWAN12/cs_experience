@@ -221,7 +221,8 @@ describe('IotPhysicalLab component presets & LabRuntimeProps contract (StrictMod
     expect(firstSummary.observationNote).toContain('② 입출력 장치 구성');
     expect(firstSummary.observationNote).toContain('③ 제어 규칙 및 실행 결과');
 
-    expect(screen.getByText(/설계·연습용 가상 시뮬레이터/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/심화 실험 · 스마트 교실/));
+    expect(screen.getByText(/설계·연습용 가상 시뮬레이터/)).toBeVisible();
     expect(screen.getByText('기록 1/1')).toBeInTheDocument();
 
     // Toggle offline: StrictMode must add exactly 1 cloudHistory entry (1/2, not 1/3)
@@ -284,7 +285,8 @@ describe('IotPhysicalLab component presets & LabRuntimeProps contract (StrictMod
     );
 
     expect(onPlaybackChange).toHaveBeenCalledWith(null);
-    expect(screen.getByText('실시간 PWM 사각파 파형 (Duty Cycle 75%)')).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/심화 실험 · 입력 전압/));
+    expect(screen.getByText('실시간 PWM 사각파 파형 (Duty Cycle 75%)')).toBeVisible();
     expect(screen.getAllByText('135°').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('img', { name: '서보 모터 각도 135도' })).toBeInTheDocument();
 
@@ -310,6 +312,7 @@ describe('IotPhysicalLab component presets & LabRuntimeProps contract (StrictMod
         }),
       ),
     );
-    expect(screen.getByText('실시간 PWM 사각파 파형 (Duty Cycle 50%)')).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/심화 실험 · 입력 전압/));
+    expect(screen.getByText('실시간 PWM 사각파 파형 (Duty Cycle 50%)')).toBeVisible();
   });
 });

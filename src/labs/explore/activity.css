@@ -1,0 +1,66 @@
+.trial {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(20rem, 1fr);
+  background: white;
+  border: 1px solid #c5dad5;
+  border-radius: 16px;
+  color: #152f36;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 5px 18px -15px #17473d;
+}
+.trial-scene {
+  min-width: 0;
+  padding: clamp(12px, 1.7vw, 24px);
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-height: 235px;
+  border-radius: 15px 0 0 15px;
+  background: #eef7f3;
+  border-right: 1px solid #c5dad5;
+}
+.trial-actions { display: grid; align-content: center; min-width: 0; gap: 16px; padding: clamp(16px, 2vw, 28px); }
+.trial-input { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.trial-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.trial-options button { flex: 1 0 auto; }
+.trial-outcome { border-top: 1px solid #c5dad5; padding-top: 14px; color: #075746; font-weight: 600; }
+.trial :where(button) {
+  padding: 8px 13px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 9px;
+  border: 1px solid #708883;
+  background: white;
+  font-size: .94em;
+  font-weight: 600;
+  cursor: pointer;
+}
+.trial button:enabled:hover { border-color: #006552; box-shadow: inset 0 0 0 1px #006552; }
+.trial button[aria-pressed="true"] {
+  border-color: #006552;
+  box-shadow: inset 0 0 0 1px #006552;
+  background: #e0f4eb;
+  color: #005644;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.trial button.primary { background: #006552; border-color: #006552; color: white; }
+.trial button.primary:enabled:hover { background: #004b3c; }
+.trial button:disabled { cursor: default; opacity: .57; }
+.trial input[type="range"] { width: 100%; min-height: 44px; accent-color: #006552; cursor: pointer; }
+.trial input, .trial select { max-width: 100%; }
+.trial svg { max-width: 100%; }
+.trial-bars { display: grid; gap: 14px; width: 100%; text-align: left; }
+.trial-bars dt { font-size: .94em; font-weight: 600; }
+.trial-bars dd { display: flex; align-items: center; gap: 12px; }
+.trial-bars b { min-width: 4.5em; text-align: right; }
+.trial-track { flex: 1; border-radius: 4px; background: #d5e4e1; }
+.trial-track span { border-radius: 4px; display: block; height: 18px; }
+@media (max-width: 52rem) {
+  .trial { grid-template-columns: minmax(0, 1fr); }
+  .trial-scene { min-height: 165px; border-right: 0; border-radius: 15px 15px 0 0; border-bottom: 1px solid #c5dad5; }
+  .trial-actions { padding: 14px; gap: 12px; }
+  .trial-outcome { padding-top: 10px; }
+  .trial { font-size: .9375rem; }
+}
