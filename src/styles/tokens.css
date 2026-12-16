@@ -61,9 +61,17 @@
     scroll-margin-top: 1.5rem;
   }
 
+  /* Interactive SVG elements need their own >= 44px hit area (transparent circle or rect). */
   button,
   [role="button"] {
     min-width: 44px;
+  }
+
+  button,
+  [role="button"],
+  select,
+  summary,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not([type="file"]) {
     min-height: 44px;
   }
 

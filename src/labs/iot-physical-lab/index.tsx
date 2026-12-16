@@ -1554,26 +1554,30 @@ function PhysicalPwmStage({
                 }
               />
               <div className="flex flex-wrap gap-2">
-                {[0, 25, 50, 75, 100].map((presetVal) => (
-                  <button
-                    key={presetVal}
-                    type="button"
-                    onClick={() =>
-                      onUpdate((prev) => ({
-                        ...prev,
-                        sensorPercent: presetVal,
-                      }))
-                    }
-                    className={[
-                      'min-h-[44px] min-w-[48px] flex-1 rounded-[var(--r-btn)] border px-2 font-mono text-[13px] font-medium',
-                      params.sensorPercent === presetVal
-                        ? 'border-[var(--p-accent)] bg-[var(--p-surface)] text-[var(--p-accent)]'
-                        : 'border-[var(--p-line)] bg-[var(--p-bg)] text-[var(--p-ink)]',
-                    ].join(' ')}
-                  >
-                    {presetVal}%
-                  </button>
-                ))}
+                {[0, 25, 50, 75, 100].map((presetVal) => {
+                  const isActive = params.sensorPercent === presetVal;
+                  return (
+                    <button
+                      key={presetVal}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() =>
+                        onUpdate((prev) => ({
+                          ...prev,
+                          sensorPercent: presetVal,
+                        }))
+                      }
+                      className={[
+                        'min-h-[44px] min-w-[48px] flex-1 rounded-[var(--r-btn)] border px-2 font-mono text-[13px] font-medium',
+                        isActive
+                          ? 'border-[var(--p-accent)] bg-[var(--p-surface)] text-[var(--p-accent)] underline underline-offset-4'
+                          : 'border-[#737373] bg-[var(--p-bg)] text-[var(--p-ink)]',
+                      ].join(' ')}
+                    >
+                      {presetVal}%
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ) : (

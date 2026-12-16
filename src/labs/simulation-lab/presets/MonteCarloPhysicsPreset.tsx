@@ -1195,6 +1195,7 @@ export default function MonteCarloPhysicsPreset({
               >
                 <canvas
                   ref={canvasRef}
+                  role="img"
                   aria-label={`단위 사분원 몬테카를로 표본 ${activeCheckpoint.count}개 시각화. 내부 ${activeCheckpoint.insideCount}개, 추정 원주율 ${activeCheckpoint.piEstimate.toFixed(4)}`}
                   style={{ width: '100%', height: 'auto', aspectRatio: '1 / 1' }}
                   className="touch-canvas block"

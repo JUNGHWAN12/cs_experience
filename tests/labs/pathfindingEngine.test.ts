@@ -260,7 +260,7 @@ describe('PathfindingLab component (StrictMode, touch-canvas pointer drawing, Pl
     fireEvent.click(weightBrushBtn);
     const sampleCell = screen.getByTestId('grid-cell-0-0');
     fireEvent.click(sampleCell);
-    expect(sampleCell).toHaveAttribute('aria-label', '격자 (0, 0) 가중치 5');
+    expect(sampleCell).toHaveAttribute('aria-label', '1행 1열, 가중치 5');
 
     // Advance playback step
     act(() => {

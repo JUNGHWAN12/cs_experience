@@ -656,7 +656,7 @@ describe('creative-art-lab React component runtime', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'PNG 저장' }));
-    expect(screen.getByRole('status')).toHaveTextContent('지원하지 않습니다');
+    expect(screen.getByRole('status', { name: 'PNG 저장 결과' })).toHaveTextContent('지원하지 않습니다');
 
     const paletteGroup = screen.getByRole('group', { name: '팔레트 프리셋 선택' });
     fireEvent.click(within(paletteGroup).getByRole('button', { name: '모노 잉크' }));

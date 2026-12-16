@@ -6,13 +6,13 @@ import { curriculumSources } from '../data/curriculumMeta';
 import { getMappingStats } from '../data/conceptLabMap';
 import { getPlannedLabs, getReadyLabs } from '../labs/registry';
 import { clearStudyData, getBookmarks } from '../lib/studyStorage';
-import { STUDY_DATA_EVENT, notifyStudyDataChanged } from '../components/Layout';
+import { STUDY_DATA_EVENT, STUDY_RESET_MESSAGES, notifyStudyDataChanged } from '../components/Layout';
+import { ConfirmActionButton } from '../components/ConfirmActionButton';
 
 export function GuidePage() {
   const [bookmarkCount, setBookmarkCount] = useState<number>(
     () => getBookmarks().length,
   );
-  const [resetNotice, setResetNotice] = useState<string | null>(null);
 
   const mappingStats = getMappingStats();
   const readyLabsCount = getReadyLabs().length;
@@ -27,12 +27,9 @@ export function GuidePage() {
   }, []);
 
   const handleReset = () => {
-    clearStudyData();
+    if (!clearStudyData()) return false;
     notifyStudyDataChanged();
-    setBookmarkCount(0);
-    setResetNotice(
-      '이 브라우저에 저장된 북마크와 탐구 미션 체크 기록을 모두 초기화했습니다.',
-    );
+    return true;
   };
 
   return (
@@ -223,7 +220,7 @@ export function GuidePage() {
         </div>
       </section>
 
-      {/* 공용 크롬북·실습실 PC 안내 및 원클릭 초기화 (E4) */}
+      {/* 공용 크롬북·실습실 PC 안내 및 기록 초기화 (E4) */}
       <section
         aria-labelledby="guide-storage-heading"
         className="rounded-[var(--r-lg)] border border-[var(--p-line)] bg-[var(--p-bg)] p-6"
@@ -235,33 +232,23 @@ export function GuidePage() {
           공용 크롬북 · 실습실 PC 사용 안내
         </h2>
         <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
-          개념 북마크와 체험 랩의 탐구 미션 체크 기록은 외부 서버로 전송되지 않고 현재 브라우저 저장소에만 보관됩니다. 학교 공용 크롬북이나 정보실 PC에서 학습을 마친 뒤에는 아래 버튼을 눌러 내 기록을 깔끔하게 비워 주세요.
+          학습 기록은 외부 서버로 전송되지 않고 현재 브라우저에만 저장됩니다. 공용 기기에서 학습을 마치면
+          화면 상단이나 아래의 ‘내 기록 초기화’ 버튼을 두 번 누르세요. 북마크·미션 기록·프로젝트 초안(기획서와 루브릭)이 모두 지워집니다.
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--r-btn)] border border-[var(--p-ink)] bg-[var(--p-bg)] px-4 text-[14px] font-medium text-[var(--p-ink)] transition-colors hover:bg-[var(--p-surface)]"
-          >
-            <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>내 기록 초기화</span>
-          </button>
+          <ConfirmActionButton
+            label="내 기록 초기화"
+            {...STUDY_RESET_MESSAGES}
+            onConfirm={handleReset}
+            icon={<RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--r-btn)] border border-[var(--p-ink)] bg-[var(--p-bg)] px-4 text-[14px] font-medium text-[var(--p-ink)] transition-colors hover:bg-[var(--p-surface)] [--confirm-width:15em]"
+          />
 
           <span className="tabular-nums text-[14px] text-[var(--p-muted)]">
             현재 이 브라우저에 저장된 북마크: {bookmarkCount}개
           </span>
         </div>
-
-        {resetNotice && (
-          <p
-            role="status"
-            aria-live="polite"
-            className="mt-3 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] px-3.5 py-2.5 text-base text-[var(--p-ink)]"
-          >
-            {resetNotice}
-          </p>
-        )}
       </section>
 
       <div className="flex flex-wrap gap-3 pt-2">

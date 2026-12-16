@@ -16,6 +16,7 @@ import {
   Printer,
   Sparkles,
 } from 'lucide-react';
+import { ConfirmActionButton } from '../../../components/ConfirmActionButton';
 import {
   STUDY_DATA_EVENT,
   notifyStudyDataChanged,
@@ -488,14 +489,15 @@ export default function ProjectSdgsMvpPreset({
 
   const handleClearDraft = useCallback(() => {
     const draftKey = PROJECT_DRAFT_KEYS[state.params.template];
-    clearProjectDraft(draftKey);
+    setStatusMessage(null);
+    if (!clearProjectDraft(draftKey)) return false;
     setState((prev) => ({
       ...prev,
       draft: createEmptyProjectDraft(),
       saveRevision: 0,
     }));
     notifyStudyDataChanged();
-    setStatusMessage('현재 템플릿의 로컬 초안을 비웠습니다.');
+    return true;
   }, [state.params.template]);
 
   const handleCopyMarkdown = useCallback(async () => {
@@ -590,14 +592,17 @@ export default function ProjectSdgsMvpPreset({
             <span>예시 채우기</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleClearDraft}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[8px] bg-[#ffffff] px-3.5 text-[14px] font-medium text-[#111111] ring-1 ring-inset ring-[rgba(17,17,17,0.12)] hover:bg-[#e9edf7]"
-          >
-            <Eraser className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>초안 비우기</span>
-          </button>
+          <ConfirmActionButton
+            key={`${scopeKey}:${state.params.template}`}
+            label="초안 비우기"
+            confirmLabel="한 번 더 누르면 초안이 지워집니다"
+            onConfirm={handleClearDraft}
+            toolbarMessage={statusMessage}
+            errorMessage="초안을 지우지 못했습니다. 브라우저 저장소 설정을 확인한 뒤 다시 시도하세요."
+            successMessage="현재 템플릿의 로컬 초안을 비웠습니다."
+            icon={<Eraser className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#858585] bg-[#ffffff] px-3.5 text-[14px] font-medium text-[#111111] hover:bg-[#e9edf7]"
+          />
 
           <button
             type="button"
@@ -629,8 +634,6 @@ export default function ProjectSdgsMvpPreset({
 
         {statusMessage && (
           <div
-            role="status"
-            aria-live="polite"
             className="flex items-start gap-2 rounded-[8px] bg-[#ffffff] px-3 py-2 text-[14px] text-[#111111] ring-1 ring-inset ring-[#1a4be0]"
           >
             <Check

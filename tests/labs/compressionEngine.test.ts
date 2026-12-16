@@ -307,7 +307,7 @@ describe('CompressionLab component (StrictMode, 3 presets, malformed initialPara
 
     const pixelGrid = screen.getByTestId('quantize-pixel-grid');
     expect(pixelGrid).toHaveAttribute('tabindex', '0');
-    expect(pixelGrid).toHaveAttribute('role', 'group');
+    expect(pixelGrid).toHaveAttribute('role', 'application');
     expect(pixelGrid.querySelectorAll('button, [role="button"]')).toHaveLength(0);
 
     // Select white (255) brush and verify cell (0,1) initially differs from 255

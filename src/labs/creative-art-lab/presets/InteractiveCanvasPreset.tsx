@@ -64,6 +64,7 @@ interface ScopedArtState {
 
 interface TransientCanvasState {
   scopeKey: string;
+  announcement?: string;
   pointer: NormalizedPointer;
   speed: number;
   pinned: boolean;
@@ -788,51 +789,32 @@ export default function InteractiveCanvasPreset({
 
   const handleCanvasKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      const step = event.shiftKey ? 0.01 : 0.05;
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        setTransient((prev) => ({
-          ...prev,
-          pointer: clampPointer({ x: prev.pointer.x - step, y: prev.pointer.y }),
-          speed: 0,
-        }));
-      } else if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        setTransient((prev) => ({
-          ...prev,
-          pointer: clampPointer({ x: prev.pointer.x + step, y: prev.pointer.y }),
-          speed: 0,
-        }));
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        setTransient((prev) => ({
-          ...prev,
-          pointer: clampPointer({ x: prev.pointer.x, y: prev.pointer.y - step }),
-          speed: 0,
-        }));
-      } else if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        setTransient((prev) => ({
-          ...prev,
-          pointer: clampPointer({ x: prev.pointer.x, y: prev.pointer.y + step }),
-          speed: 0,
-        }));
-      } else if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        setTransient((prev) => ({
-          ...prev,
-          pinned: !prev.pinned,
-          speed: 0,
-        }));
-      } else if (event.key === 'Home') {
-        event.preventDefault();
-        setTransient((prev) => ({
-          ...prev,
-          pointer: { x: 0.5, y: 0.5 },
-          pinned: false,
-          speed: 0,
-        }));
+      const { key, shiftKey } = event;
+      const step = shiftKey ? 0.01 : 0.05;
+      const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0;
+      const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0;
+      const toggle = key === 'Enter' || key === ' ';
+      if (!dx && !dy && !toggle && key !== 'Home') {
+        return;
       }
+
+      event.preventDefault();
+      setTransient((prev) => {
+        const pointer = key === 'Home'
+          ? { x: 0.5, y: 0.5 }
+          : clampPointer({ x: prev.pointer.x + dx, y: prev.pointer.y + dy });
+        const pinned = key === 'Home' ? false : toggle ? !prev.pinned : prev.pinned;
+        const xPct = Math.round(pointer.x * 100);
+        const yPct = Math.round(pointer.y * 100);
+        const action = pinned ? '고정' : toggle ? '해제' : '이동';
+        return {
+          ...prev,
+          pointer,
+          pinned,
+          speed: 0,
+          announcement: `가로 ${xPct}%, 세로 ${yPct}%, 초점 ${action}`,
+        };
+      });
     },
     [],
   );
@@ -946,9 +928,10 @@ export default function InteractiveCanvasPreset({
             <div
               ref={stageRef}
               data-testid="art-canvas-stage"
-              role="region"
+              role="application"
+              aria-roledescription="그리기 캔버스"
               tabIndex={0}
-              aria-label="인터랙티브 미디어 아트 캔버스 (방향키로 초점 이동, Shift+방향키 미세 이동, Enter 또는 Space로 초점 고정)"
+              aria-label="인터랙티브 미디어 아트 캔버스. 한 칸은 1%입니다. 방향키로 5칸, Shift+방향키로 1칸 이동하고 Space 또는 Enter로 초점을 고정하거나 해제합니다."
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
@@ -965,7 +948,13 @@ export default function InteractiveCanvasPreset({
               <div className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[#ffffff] px-2.5 py-1 text-[13px] font-medium text-[#111111] tabular-nums">
                 ({pointerXPct}%, {pointerYPct}%) · {transient.pinned ? '고정' : '이동'}
               </div>
+              <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                {transient.announcement}
+              </span>
             </div>
+            <p className="text-[13px] break-keep text-[#595959]">
+              방향키로 초점 이동 · Shift+방향키로 미세 이동 · Space 또는 Enter로 고정·해제
+            </p>
 
             {/* Canvas control buttons */}
             <div className="flex flex-wrap gap-2">
@@ -1026,7 +1015,9 @@ export default function InteractiveCanvasPreset({
             {transient.exportStatus !== null && (
               <p
                 role="status"
+                aria-label="PNG 저장 결과"
                 aria-live="polite"
+                aria-atomic="true"
                 className="rounded-[var(--r-sm)] bg-[#f4f4f4] px-3 py-2 text-[13px] text-[#111111]"
               >
                 {transient.exportStatus}

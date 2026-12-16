@@ -373,21 +373,29 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
       name: /내 기록 초기화/,
     });
     fireEvent.click(resetBtn);
+    expect(getBookmarks()).toEqual(['info-1-3-quick-sort']);
+    expect(getCompletedMissions('sorting-lab', 'basic-compare')).toEqual([
+      'basic-compare-m1',
+    ]);
+    expect(resetBtn).toHaveAccessibleName('한 번 더 누르면 북마크·미션·프로젝트 초안이 모두 지워집니다');
+    fireEvent.click(resetBtn);
 
     expect(getBookmarks()).toEqual([]);
     expect(getCompletedMissions('sorting-lab', 'basic-compare')).toEqual([]);
-    expect(within(main).getByRole('status')).toHaveTextContent(/초기화/);
+    expect(within(main).getByRole('status')).toHaveTextContent('북마크·미션 기록·프로젝트 초안을 모두 지웠습니다');
 
     // Also verify header reset clears study data cleanly
     toggleBookmark('info-1-2-huffman-coding');
     expect(getBookmarks()).toEqual(['info-1-2-huffman-coding']);
     const header = document.querySelector('header') as HTMLElement;
-    fireEvent.click(
-      within(header).getByRole('button', { name: /내 기록 초기화/ }),
-    );
+    const headerReset = within(header).getByRole('button', { name: '내 기록 초기화' });
+    fireEvent.click(headerReset);
+    expect(getBookmarks()).toEqual(['info-1-2-huffman-coding']);
+    expect(headerReset).toHaveAccessibleName('한 번 더 누르면 북마크·미션·프로젝트 초안이 모두 지워집니다');
+    fireEvent.click(headerReset);
     await waitFor(() => {
       expect(getBookmarks()).toEqual([]);
-      expect(within(header).getByRole('status')).toHaveTextContent(/초기화/);
+      expect(within(header).getByRole('status')).toHaveTextContent('북마크·미션 기록·프로젝트 초안을 모두 지웠습니다');
     });
   });
 
