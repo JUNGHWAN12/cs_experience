@@ -185,10 +185,10 @@ export const SIBLING_CLASSIFIERS: readonly SiblingClassifierInfo[] = [
 
 export const DEFAULT_DECISION_BOUNDARIES_PARAMS: Readonly<DecisionBoundariesParams> =
   {
-    model: 'knn',
+    model: 'logistic',
     k: 3,
     maxDepth: 2,
-    datasetId: 'linear-sep',
+    datasetId: 'moons-nonlinear',
   };
 
 export const DEFAULT_CONFUSION_METRICS_PARAMS: Readonly<ConfusionMetricsParams> =

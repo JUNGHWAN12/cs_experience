@@ -740,6 +740,27 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(text).not.toMatch(/\bM[1-5]\b/);
   });
 
+  it('opens experiments by question and narrows the directory by question or concept', async () => {
+    renderApp(['/labs']);
+    const search = await screen.findByRole('searchbox', { name: '체험 찾기' });
+    const questions = () => Array.from(document.querySelectorAll('article a[href*="preset="]'));
+    expect(questions()).toHaveLength(57);
+    expect(new Set(questions().map(item => item.getAttribute('href'))).size).toBe(57);
+    expect(questions().every(item => item.textContent?.includes('?'))).toBe(true);
+    fireEvent.change(search, { target: { value: '컵라면' } });
+    expect(questions()).toHaveLength(1);
+    expect(questions()[0].textContent).toContain('같이 산 건수');
+    fireEvent.change(search, { target: { value: '없는 체험 제목' } });
+    expect(screen.getByText(/조건에 맞는 체험이 없어요/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: '검색 조건 지우기' }));
+    expect(questions()).toHaveLength(57);
+    fireEvent.change(search, { target: { value: 'Q 학습' } });
+    const link = screen.getByRole('link', { name: /목표에 닿기 전/ });
+    expect(link).toHaveAttribute('href', '/lab/reinforcement-lab?preset=gridworld-qlearning');
+    fireEvent.click(link);
+    expect(await screen.findByRole('button', { name: '목표로 한 칸 이동' })).toBeInTheDocument();
+  });
+
   it('shows the directory preview, guide badge and curriculum links for a mapped planned lab', async () => {
     const lab = mockPlannedLab('network-lab');
     const directory = renderApp(['/labs']);
@@ -890,6 +911,33 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(
       screen.getAllByRole('link', { name: /홈/ }).length,
     ).toBeGreaterThanOrEqual(1);
+  });
+
+  it('connects each sorting starter to the correct preset and moves keyboard focus to the full lab', async () => {
+    renderApp(['/lab/sorting-lab?preset=basic-compare']);
+    const lab = registry.getLabById('sorting-lab')!;
+    const first = await screen.findByRole('button', { name: '두 방법으로 정리하기' });
+    fireEvent.click(first);
+    const sheet = document.querySelector('.print-sheet')!;
+    expect(sheet).toHaveTextContent('같은 카드 줄을 두 방법으로 정리하고');
+    expect(sheet).toHaveTextContent(lab.presets[0].missions[0].question);
+    expect(sheet).not.toHaveTextContent('개념과 연결하기');
+    const utilities = screen.getByRole('button', { name: '수업 도구' });
+    expect(utilities).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(utilities);
+    expect(utilities).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('button', { name: '본 실험으로 이동' }));
+    expect(screen.getByRole('heading', { name: '본 실험' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: '첫 실험으로 이동' }));
+    expect(screen.getByRole('region', { name: /거의 정리된 카드/ })).toContainElement(document.activeElement as HTMLElement);
+    fireEvent.click(within(screen.getByRole('group', { name: '체험 프리셋 선택' })).getByText(lab.presets[1].label));
+    expect(await screen.findByRole('button', { name: '3을 기준으로 나누기' })).toBeInTheDocument();
+    expect(first).not.toBeInTheDocument();
+    const compact = screen.getByRole('combobox', { name: '체험 고르기' });
+    expect(compact).toHaveValue('divide-conquer');
+    expect(sheet).toHaveTextContent('3을 기준으로 나눈 다음');
+    fireEvent.change(compact, { target: { value: 'basic-compare' } });
+    expect(await screen.findByRole('button', { name: '두 방법으로 정리하기' })).toBeInTheDocument();
   });
 
   it('supports LabShell presentation toggle, WAI-ARIA tabs keyboard navigation, persisted mission checkboxes, hint expansion, playback bar, summary copy, and print sheet', async () => {
@@ -1366,7 +1414,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     // (b) Switch preset -> child effect emits new preset's params/playback/summary
     //     without wiping them or spuriously incrementing resetSignal!
     fireEvent.click(
-      screen.getByRole('button', { name: '가상 피지컬 PWM · 입출력 제어' }),
+      screen.getByRole('button', { name: '교실 조명과 PWM' }),
     );
     await waitFor(() => {
       const sp = new URLSearchParams(currentSearch);

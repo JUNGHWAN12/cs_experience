@@ -52,6 +52,16 @@ function assertUniqueSummaryLabels(summary: LabExperimentSummary): void {
 }
 
 describe('classification-lab pure engine', () => {
+  it('keeps the moons interleaved so one straight boundary misses more training points than either local rule', () => {
+    const points = getBoundaryDataset('moons-nonlinear').points;
+    const line = trainLogisticRegression(points);
+    const tree = trainDecisionTree(points, 2);
+    expect(points).toHaveLength(32);
+    expect(evaluateClassifierAccuracy(points, line.predictLabel).correct).toBe(26);
+    expect(evaluateClassifierAccuracy(points, (x, y) => predictKnn(points, x, y, 3).label).correct).toBe(30);
+    expect(evaluateClassifierAccuracy(points, (x, y) => predictTree(tree, x, y).label).correct).toBe(28);
+  });
+
   it('achieves 100% training accuracy for k-NN (k=1) on unique points, handles ties/empty safely, and normalizes even k to odd', () => {
     for (const ds of ML_CLASSIFICATION_DATASETS) {
       const ev = evaluateClassifierAccuracy(
@@ -300,16 +310,16 @@ describe('classification-lab pure engine', () => {
 
     // Non-plain objects fall back cleanly
     expect(parseDecisionBoundariesParams(null)).toEqual({
-      model: 'knn',
+      model: 'logistic',
       k: 3,
       maxDepth: 2,
-      datasetId: 'linear-sep',
+      datasetId: 'moons-nonlinear',
     });
     expect(parseDecisionBoundariesParams([])).toEqual({
-      model: 'knn',
+      model: 'logistic',
       k: 3,
       maxDepth: 2,
-      datasetId: 'linear-sep',
+      datasetId: 'moons-nonlinear',
     });
     expect(parseConfusionMetricsParams(null)).toEqual({
       threshold: 0.5,
@@ -322,16 +332,16 @@ describe('classification-lab pure engine', () => {
 
     // Prototype-inherited keys are ignored via Object.hasOwn
     const inheritedBoundary = Object.create({
-      model: 'logistic',
+      model: 'tree',
       k: 9,
       maxDepth: 5,
       datasetId: 'overlap-noise',
     }) as Record<string, unknown>;
     expect(parseDecisionBoundariesParams(inheritedBoundary)).toEqual({
-      model: 'knn',
+      model: 'logistic',
       k: 3,
       maxDepth: 2,
-      datasetId: 'linear-sep',
+      datasetId: 'moons-nonlinear',
     });
 
     const inheritedConfusion = Object.create({
@@ -383,7 +393,7 @@ describe('ClassificationLab component (StrictMode, jsdom-safe canvas)', () => {
             presentationMode: false,
             resetSignal: 0,
             seed: 42,
-            initialParams: { model: 'knn', k: 4, maxDepth: 2 },
+            initialParams: { model: 'knn', k: 4, maxDepth: 2, datasetId: 'linear-sep' },
             onParamsChange,
             onPlaybackChange,
             onSummaryChange,
@@ -548,7 +558,7 @@ describe('ClassificationLab component (StrictMode, jsdom-safe canvas)', () => {
       expect(onPlaybackChange).toHaveBeenCalledWith(null);
       expect(onSummaryChange).toHaveBeenCalled();
       expect(onParamsChange.mock.calls.slice(-1)[0]).toEqual([
-        { model: 'knn', k: 3, maxDepth: 2, datasetId: 'linear-sep' },
+        { model: 'logistic', k: 3, maxDepth: 2, datasetId: 'moons-nonlinear' },
         42,
       ]);
 

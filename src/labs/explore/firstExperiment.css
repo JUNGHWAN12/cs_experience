@@ -1,0 +1,49 @@
+.first-experiment {
+  color: #173436;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.first-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.first-tools strong {
+  margin-right: auto;
+  font-size: 14px;
+  color: #006552;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.first-tools strong::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #00856a; }
+.first-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 8px;
+  color: #385452;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.first-tools button:hover { background: #edf6f2; }
+.first-experiment h2 { font-size: clamp(21px, 1.85vw, 28px); font-weight: 700; letter-spacing: -.035em; line-height: 1.36; }
+.first-task { color: #425b5d; margin: 6px 0 16px; }
+.first-loading { min-height: 235px; display: grid; place-items: center; }
+.first-reflect { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 18px 0 8px; }
+.first-reflect h3, .first-guidance h3, .first-transfer strong { font-weight: 700; color: #00604f; }
+.first-reflect p { font-weight: 550; }
+.first-guidance { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; align-items: start; }
+.first-guidance details { border: 1px solid #c5d9d4; border-radius: 10px; min-width: 0; }
+.first-guidance summary { cursor: pointer; min-height: 44px; line-height: 24px; padding: 10px 14px; color: #23554e; font-size: 15px; font-weight: 600; }
+.first-guidance summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.first-guidance details[open] { background: #f6faf8; }
+.first-guidance h3, .first-guidance p { padding: 0 14px 10px; }
+.first-guidance p { font-size: .97em; }
+.first-transfer strong { margin-right: 10px; }
+@media (max-width: 40rem) {
+  .first-guidance { grid-template-columns: 1fr; gap: 8px; }
+  .first-tools { margin-bottom: 6px; }
+  .first-tools button { font-size: 13px; padding: 0 2px; gap: 3px; }
+  .first-tools strong { font-size: 13px; gap: 4px; }
+  .first-task { font-size: 15px; }
+}
