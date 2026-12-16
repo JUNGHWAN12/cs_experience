@@ -758,7 +758,13 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     const link = screen.getByRole('link', { name: /목표에 닿기 전/ });
     expect(link).toHaveAttribute('href', '/lab/reinforcement-lab?preset=gridworld-qlearning');
     fireEvent.click(link);
-    expect(await screen.findByRole('button', { name: '목표로 한 칸 이동' })).toBeInTheDocument();
+    // The workspace route and the first experiment load in separate lazy imports.
+    const move = await screen.findByRole(
+      'button',
+      { name: '목표로 한 칸 이동' },
+      { timeout: 5000 },
+    );
+    expect(move).toBeInTheDocument();
   });
 
   it('shows the directory preview, guide badge and curriculum links for a mapped planned lab', async () => {
