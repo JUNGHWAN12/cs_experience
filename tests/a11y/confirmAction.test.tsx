@@ -187,7 +187,7 @@ it('keeps a stored bookmark until the second header reset press', async () => {
   const button = screen.getByRole('button', { name: '내 기록 초기화' });
   fireEvent.click(button);
   expect(localStorage.getItem(STUDY_STORAGE_KEY)).toBe(saved);
-  expect(button).toHaveAccessibleName('한 번 더 누르면 북마크·미션·프로젝트 초안이 모두 지워집니다');
+  expect(button).toHaveAccessibleName('모두 삭제. 한 번 더 누르면 북마크·미션·프로젝트 초안이 모두 지워집니다');
   expect(screen.getByRole('status')).toHaveTextContent('프로젝트 초안');
   fireEvent.click(button);
   await waitFor(() =>

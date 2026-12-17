@@ -55,6 +55,34 @@ it('compares local watering and cloud delivery without changing soil moisture', 
   expect(screen.getByText(/심화 실험 · 스마트 교실/).closest('details')!.open).toBe(false);
 });
 
+it('compares against the shared state and clears the local explanation on reset', () => {
+  const lab = openLab('iot-4stage', { soilMoisture: 39, networkOnline: false });
+  const rows = () => within(screen.getByRole('table', {
+    name: '처음과 지금의 실험 결과',
+  })).getAllByRole('row');
+  fireEvent.click(screen.getByText('내 설명 적기'));
+  const note = screen.getByRole('textbox', { name: '무엇이 달라졌고, 왜 그랬을까요?' });
+  fireEvent.change(note, { target: { value: '물이 나온다' } });
+  press('다시 연결');
+  press('40%');
+  expect(rows()[1]).toHaveTextContent(/처음끊김39%.*열림/);
+  expect(rows()[2]).toHaveTextContent(/지금연결40%.*닫힘/);
+  const diagram = within(screen.getByRole('region', { name: '인터넷이 끊겨도 물이 나올까?' })).getByRole('img');
+  expect(diagram).toHaveTextContent('수분 40%');
+  press('연결 끊기');
+  press('39%');
+  expect(diagram).toHaveTextContent('수신 중단');
+  expect(diagram).not.toHaveTextContent('수분 39%');
+  press('다시 연결');
+  expect(diagram).toHaveTextContent('수분 39%');
+  expect(note).toHaveValue('물이 나온다');
+  expect(JSON.stringify(lab.onParamsChange.mock.calls)).not.toContain('물이 나온다');
+  lab.reset();
+  expect(rows()[1]).toHaveTextContent(/처음연결32%/);
+  fireEvent.click(screen.getByText('내 설명 적기'));
+  expect(screen.getByRole('textbox', { name: '무엇이 달라졌고, 왜 그랬을까요?' })).toHaveValue('');
+});
+
 it('uses the shared rule and connection, including an inclusive limit', () => {
   const lab = openLab('iot-4stage', {
     scenario: 'smart-classroom', soilMoisture: 32, threshold: 32, soilOp: '<=', networkOnline: false,

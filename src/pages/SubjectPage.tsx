@@ -1,3 +1,4 @@
+import { SectionLinks } from '../components/SectionLinks';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { curriculumStats, getSubjectById } from '../data/curriculum';
@@ -41,7 +42,7 @@ export function SubjectPage() {
   const plannedLabs = subjectLabs.filter((l) => l.status === 'planned');
 
   return (
-    <div className="space-y-10">
+    <div className="reading-page space-y-10" data-subject={subject.id}>
       <nav
         aria-label="현재 위치"
         className="flex flex-wrap items-center gap-2 text-[14px] text-[var(--p-muted)]"
@@ -60,8 +61,11 @@ export function SubjectPage() {
 
       {/* Subject Header */}
       <header className="border-b border-[var(--p-line)] pb-6">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-[var(--p-muted)]">
-          <span className="rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2 py-0.5 font-medium text-[var(--p-ink)]">
+        <h1 className="text-3xl font-medium tracking-[-0.04em] text-[var(--p-ink)] sm:text-4xl">
+          {subject.name}
+        </h1>
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-[var(--p-muted)]">
+          <span className="subject-marker">
             {subject.number} · {subject.code}
           </span>
           <span>{subject.category}</span>
@@ -70,49 +74,20 @@ export function SubjectPage() {
             단원 {subject.units.length}개 · 성취기준 {subject.standardCount}개 · 세부 개념 {subject.conceptCount}개
           </span>
         </div>
-
-        <h1 className="mt-3 text-3xl font-medium tracking-[-0.04em] text-[var(--p-ink)] sm:text-4xl">
-          {subject.name}
-        </h1>
+        <SectionLinks
+          items={[
+            ['subject-units-heading', '단원 찾기'],
+            readyLabs.length > 0 && ['subject-labs-heading', '체험 랩 보기'],
+            ['subject-overview-heading', '과목 목표 읽기'],
+          ]}
+        />
       </header>
-
-      {/* Official Subject Nature & Goals */}
-      <section
-        aria-labelledby="subject-overview-heading"
-        className="space-y-4 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-5 sm:p-6"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2
-            id="subject-overview-heading"
-            className="text-xl font-medium text-[var(--p-ink)]"
-          >
-            과목의 성격과 목표
-          </h2>
-          <span className="text-[13px] text-[var(--p-muted)]">
-            출처: {meta.sourceCitation}
-          </span>
-        </div>
-
-        <p className="text-base leading-relaxed text-[var(--p-ink)]">
-          {meta.natureSummary}
-        </p>
-
-        <div className="border-t border-[var(--p-line)] pt-4">
-          <h3 className="text-base font-medium text-[var(--p-ink)]">
-            과목 목표
-          </h3>
-          <ol className="mt-2 list-decimal space-y-2 pl-5 text-base leading-relaxed text-[var(--p-ink)]">
-            {meta.goals.map((goal, idx) => (
-              <li key={idx}>{goal}</li>
-            ))}
-          </ol>
-        </div>
-      </section>
 
       {/* Units Grid */}
       <section aria-labelledby="subject-units-heading" className="space-y-4">
         <h2
           id="subject-units-heading"
+          tabIndex={-1}
           className="text-2xl font-medium tracking-[-0.035em] text-[var(--p-ink)]"
         >
           단원별 개념 및 성취기준 ({subject.units.length}개 단원)
@@ -179,6 +154,7 @@ export function SubjectPage() {
         <section aria-labelledby="subject-labs-heading" className="space-y-4">
           <h2
             id="subject-labs-heading"
+            tabIndex={-1}
             className="text-2xl font-medium tracking-[-0.035em] text-[var(--p-ink)]"
           >
             이 과목의 바로 체험 랩
@@ -243,6 +219,40 @@ export function SubjectPage() {
           </div>
         </details>
       )}
+
+      {/* Official Subject Nature & Goals */}
+      <section
+        aria-labelledby="subject-overview-heading"
+        className="space-y-4 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="subject-overview-heading"
+            tabIndex={-1}
+            className="text-xl font-medium text-[var(--p-ink)]"
+          >
+            과목의 성격과 목표
+          </h2>
+          <span className="text-[13px] text-[var(--p-muted)]">
+            출처: {meta.sourceCitation}
+          </span>
+        </div>
+
+        <p className="text-base leading-relaxed text-[var(--p-ink)]">
+          {meta.natureSummary}
+        </p>
+
+        <div className="border-t border-[var(--p-line)] pt-4">
+          <h3 className="text-base font-medium text-[var(--p-ink)]">
+            과목 목표
+          </h3>
+          <ol className="mt-2 list-decimal space-y-2 pl-5 text-base leading-relaxed text-[var(--p-ink)]">
+            {meta.goals.map((goal, idx) => (
+              <li key={idx}>{goal}</li>
+            ))}
+          </ol>
+        </div>
+      </section>
     </div>
   );
 }

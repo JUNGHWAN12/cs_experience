@@ -2,6 +2,7 @@ import { lazy, Suspense, useId, useState } from 'react';
 import { ArrowDown, RotateCcw } from 'lucide-react';
 import type { LabPreset } from '../types';
 import { lessons } from './lessons';
+import { ObservationNote } from '../../components/ObservationNote';
 import './firstExperiment.css';
 
 const activities = {
@@ -27,7 +28,6 @@ export function FirstExperiment({ preset, goToMain }: FirstExperimentProps) {
   return (
     <section className="first-experiment" data-first-experiment={preset.id} aria-labelledby={heading}>
       <div className="first-tools">
-        <strong>먼저 해 보기</strong>
         <button type="button" onClick={() => setRound(value => value + 1)}>
           <RotateCcw size={15} aria-hidden="true" />첫 실험 다시 시작
         </button>
@@ -47,6 +47,7 @@ export function FirstExperiment({ preset, goToMain }: FirstExperimentProps) {
           <h3>내 말로 설명해요</h3>
           <p>{mission.question}</p>
         </div>
+        <ObservationNote />
         <div className="first-guidance">
           <details>
             <summary>단서 보기</summary>

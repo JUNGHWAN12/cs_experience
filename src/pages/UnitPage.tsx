@@ -1,3 +1,4 @@
+import { SectionLinks } from '../components/SectionLinks';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Info } from 'lucide-react';
@@ -141,7 +142,7 @@ export function UnitPage() {
       : undefined;
 
   return (
-    <div className="space-y-10">
+    <div className="reading-page space-y-10" data-subject={subject.id}>
       {/* Breadcrumb */}
       <nav
         aria-label="현재 위치"
@@ -168,8 +169,11 @@ export function UnitPage() {
 
       {/* Unit Header */}
       <header className="border-b border-[var(--p-line)] pb-6">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-[var(--p-muted)]">
-          <span className="rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2 py-0.5 font-medium text-[var(--p-ink)]">
+        <h1 className="text-3xl font-medium tracking-[-0.04em] text-[var(--p-ink)] sm:text-4xl">
+          {unit.number}. {unit.title}
+        </h1>
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-[var(--p-muted)]">
+          <span className="subject-marker">
             {subject.number} · {subject.code}
           </span>
           <span>단원 {unit.number}</span>
@@ -178,10 +182,13 @@ export function UnitPage() {
             성취기준 {unit.standards.length}개 · 세부 개념 {unit.conceptCount}개
           </span>
         </div>
-
-        <h1 className="mt-3 text-3xl font-medium tracking-[-0.04em] text-[var(--p-ink)] sm:text-4xl">
-          {unit.number}. {unit.title}
-        </h1>
+        <SectionLinks
+          items={[
+            readyUnitLabs.length + plannedUnitLabs.length > 0 && ['unit-labs-heading', '체험 랩 보기'],
+            ['unit-concepts-heading', '개념 찾기'],
+            ['unit-standards-heading', '성취기준 읽기'],
+          ]}
+        />
       </header>
 
       {/* Official curriculum metadata */}
@@ -208,52 +215,25 @@ export function UnitPage() {
                 핵심 아이디어
               </h3>
             )}
-            <ul className="space-y-2 text-base leading-relaxed text-[var(--p-ink)]">
-              {overviewItems?.map((item, idx) => (
-                <li
-                  key={idx}
-                  className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] px-4 py-3"
-                >
-                  {item}
-                </li>
-              ))}
+            <ul className="list-disc space-y-2 pl-5 text-base leading-relaxed">
+              {overviewItems?.map((item, idx) => <li key={idx}>{item}</li>)}
             </ul>
           </div>
 
           {!isVocational && (
-            <div className="grid grid-cols-1 gap-4 pt-1 md:grid-cols-3">
-              <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4">
-                <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
-                  지식·이해
-                </h3>
-                <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
-                  {unitMeta.contentElements.knowledge.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4">
-                <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
-                  과정·기능
-                </h3>
-                <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
-                  {unitMeta.contentElements.process.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-bg)] p-4">
-                <h3 className="font-mono text-[13px] font-medium text-[var(--p-muted)]">
-                  가치·태도
-                </h3>
-                <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base text-[var(--p-ink)]">
-                  {unitMeta.contentElements.attitude.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
+            <div className="grid gap-5 border-t border-[var(--p-line)] pt-5 md:grid-cols-3">
+              {([
+                ['지식·이해', unitMeta.contentElements.knowledge],
+                ['과정·기능', unitMeta.contentElements.process],
+                ['가치·태도', unitMeta.contentElements.attitude],
+              ] as const).map(([title, items]) => (
+                <div key={title}>
+                  <h3 className="font-medium text-[var(--p-deep)]">{title}</h3>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                    {items.map((item, idx) => <li key={idx}>{item}</li>)}
+                  </ul>
+                </div>
+              ))}
             </div>
           )}
         </section>
@@ -286,6 +266,7 @@ export function UnitPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             id="unit-standards-heading"
+            tabIndex={-1}
             className="text-2xl font-medium tracking-[-0.035em] text-[var(--p-ink)]"
           >
             성취기준 ({unit.standards.length}개)
@@ -411,6 +392,7 @@ export function UnitPage() {
         <section aria-labelledby="unit-labs-heading" className="space-y-4">
           <h2
             id="unit-labs-heading"
+            tabIndex={-1}
             className="text-2xl font-medium tracking-[-0.035em] text-[var(--p-ink)]"
           >
             이 단원의 체험 랩
@@ -477,6 +459,7 @@ export function UnitPage() {
       <section aria-labelledby="unit-concepts-heading" className="space-y-8">
         <h2
           id="unit-concepts-heading"
+          tabIndex={-1}
           className="text-2xl font-medium tracking-[-0.035em] text-[var(--p-ink)]"
         >
           세부 개념 ({unit.conceptCount}개)

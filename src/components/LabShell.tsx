@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLabTabs } from './useLabTabs';
+import '../styles/workspace.css';
 import { Link } from 'react-router-dom';
 import {
   Check,
@@ -159,7 +160,7 @@ export function LabShell({
   const starter = useRef<HTMLDivElement>(null);
   const toolsId = useId();
   const [toolsOpen, setToolsOpen] = useState(false);
-  const collapseTools = intro && !toolsOpen;
+  const collapseTools = !toolsOpen;
   function jumpTo(target?: HTMLElement | null) {
     target?.focus({ preventScroll: true });
     target?.scrollIntoView?.({ block: 'start' });
@@ -295,7 +296,7 @@ export function LabShell({
   }, [playback]);
 
   return (
-    <div className={lab.fullWidthStage ? 'mx-auto max-w-[1080px] space-y-3' : 'space-y-3'}>
+    <div className={lab.fullWidthStage ? 'lab-shell mx-auto max-w-[1152px] space-y-3' : 'lab-shell space-y-3'}>
       {/* Narrow mobile advisory banner (< 768px) */}
       {!lab.fullWidthStage && !intro && (
         <div className="no-print rounded-[var(--r-sm)] border border-[var(--p-line)] bg-[var(--p-surface)] px-3.5 py-2.5 text-[13px] text-[var(--p-muted)] md:hidden">
@@ -304,15 +305,15 @@ export function LabShell({
       )}
 
       {/* Compact Top Workspace Toolbar (min-h 56px, safe for 1366x768) */}
-      <div className="no-print border-b border-[var(--p-line)] pb-2.5">
+      <div className="lab-toolbar no-print">
         <div className={[
-          'flex min-h-[56px] flex-col gap-2 xl:flex-row xl:items-center xl:justify-between',
-          intro && 'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center',
+          'flex min-h-[56px] flex-col gap-2 lg:flex-row lg:items-center lg:justify-between',
+          'max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center',
         ].filter(Boolean).join(' ')}>
-          <div className="min-w-0 space-y-1">
+          <div className="lab-heading min-w-0 space-y-1">
             <nav
               aria-label="체험 랩 경로"
-              className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-[var(--p-muted)] ${collapseTools ? 'max-sm:hidden' : ''}`}
+              className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-[var(--p-muted)] ${collapseTools ? 'max-md:hidden' : ''}`}
             >
               {primarySubject && (
                 <>
@@ -336,7 +337,7 @@ export function LabShell({
                   <span aria-hidden="true">/</span>
                 </>
               )}
-              <span className="font-medium text-[var(--p-ink)]">
+              <span className="lab-short-name font-medium text-[var(--p-ink)]">
                 {lab.shortTitle}
               </span>
             </nav>
@@ -352,19 +353,17 @@ export function LabShell({
             </h1>
           </div>
 
-          {intro && (
-            <button
+          <button
               type="button"
               aria-expanded={toolsOpen}
               aria-controls={toolsId}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-[var(--r-btn)] border border-[var(--p-line)] px-2 text-[13px] sm:hidden"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-[var(--r-btn)] border border-[var(--p-line)] px-2 text-[13px] md:hidden"
               onClick={() => setToolsOpen(open => !open)}
             >
               수업 도구
               <ChevronDown className={toolsOpen ? 'rotate-180' : ''} size={16} aria-hidden="true" />
-            </button>
-          )}
-          <div id={toolsId} className={`col-span-full flex flex-wrap items-center gap-2 ${collapseTools ? 'max-sm:hidden' : ''}`}>
+          </button>
+          <div id={toolsId} className={`lab-actions col-span-full flex flex-wrap items-center gap-2 ${collapseTools ? 'max-md:hidden' : ''}`}>
             <button
               type="button"
               onClick={onTogglePresentation}
@@ -428,50 +427,24 @@ export function LabShell({
         </div>
 
         {/* Preset switcher tabs (core first, extended clearly separated) */}
-        {intro && lab.presets.length > 1 && (
-          <select
-            aria-label="체험 고르기"
-            className="mt-2 min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-accent)] bg-white px-2 text-sm font-medium text-[var(--p-accent)] sm:hidden"
-            value={preset.id}
-            onChange={event => onSelectPreset(event.target.value)}
-          >
-            {[...corePresets, ...extendedPresets].map(item => (
-              <option key={item.id} value={item.id}>{item.label}{item.tier === 'extended' ? ' (심화)' : ''}</option>
-            ))}
-          </select>
-        )}
-        <div
-          role="group"
-          aria-label="체험 프리셋 선택"
-          className={`mt-2 flex flex-wrap items-center gap-2 ${intro ? 'max-sm:hidden' : ''}`}
-        >
-          {corePresets.map((item) => {
-            const active = item.id === preset.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onSelectPreset(item.id)}
-                className={[
-                  'inline-flex min-h-[44px] items-center rounded-[var(--r-btn)] border px-3.5 text-[14px] font-medium transition-colors',
-                  active
-                    ? 'border-[var(--p-action)] bg-[var(--p-action)] text-[var(--p-action-ink)]'
-                    : 'border-[var(--p-line)] bg-[var(--p-surface)] text-[var(--p-ink)] hover:border-[rgba(17,17,17,0.3)]',
-                ].join(' ')}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-
-          {extendedPresets.length > 0 && (
-            <>
-              <span
-                aria-hidden="true"
-                className="mx-1 hidden h-6 w-px bg-[var(--p-line)] sm:inline-block"
-              />
-              {extendedPresets.map((item) => {
+        {lab.presets.length > 1 && (
+          <>
+            <select
+              aria-label="체험 고르기"
+              className="mt-2 min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-accent)] bg-white px-2 text-sm font-medium text-[var(--p-accent)] sm:hidden"
+              value={preset.id}
+              onChange={event => onSelectPreset(event.target.value)}
+            >
+              {[...corePresets, ...extendedPresets].map(item => (
+                <option key={item.id} value={item.id}>{item.label}{item.tier === 'extended' ? ' (심화)' : ''}</option>
+              ))}
+            </select>
+            <div
+              role="group"
+              aria-label="체험 프리셋 선택"
+              className="mt-2 flex flex-wrap items-center gap-2 max-sm:hidden"
+            >
+              {corePresets.map((item) => {
                 const active = item.id === preset.id;
                 return (
                   <button
@@ -480,28 +453,56 @@ export function LabShell({
                     aria-pressed={active}
                     onClick={() => onSelectPreset(item.id)}
                     className={[
-                      'inline-flex min-h-[44px] items-center gap-2 rounded-[var(--r-btn)] border px-3.5 text-[14px] font-medium transition-colors',
+                      'inline-flex min-h-[44px] items-center rounded-[var(--r-btn)] border px-3.5 text-[14px] font-medium transition-colors',
                       active
                         ? 'border-[var(--p-action)] bg-[var(--p-action)] text-[var(--p-action-ink)]'
-                        : 'border-[var(--p-line)] bg-[var(--p-bg)] text-[var(--p-ink)] hover:bg-[var(--p-surface)]',
+                        : 'border-[var(--p-line)] bg-[var(--p-surface)] text-[var(--p-ink)] hover:border-[rgba(17,17,17,0.3)]',
                     ].join(' ')}
                   >
-                    <span>{item.label}</span>
-                    <span
-                      className={
-                        active
-                          ? 'rounded px-1.5 py-0.5 text-[13px] opacity-90'
-                          : 'rounded bg-[var(--p-surface)] px-1.5 py-0.5 text-[13px] text-[var(--p-muted)]'
-                      }
-                    >
-                      심화
-                    </span>
+                    {item.label}
                   </button>
                 );
               })}
-            </>
-          )}
-        </div>
+
+              {extendedPresets.length > 0 && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="mx-1 hidden h-6 w-px bg-[var(--p-line)] sm:inline-block"
+                  />
+                  {extendedPresets.map((item) => {
+                    const active = item.id === preset.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => onSelectPreset(item.id)}
+                        className={[
+                          'inline-flex min-h-[44px] items-center gap-2 rounded-[var(--r-btn)] border px-3.5 text-[14px] font-medium transition-colors',
+                          active
+                            ? 'border-[var(--p-action)] bg-[var(--p-action)] text-[var(--p-action-ink)]'
+                            : 'border-[var(--p-line)] bg-[var(--p-bg)] text-[var(--p-ink)] hover:bg-[var(--p-surface)]',
+                        ].join(' ')}
+                      >
+                        <span>{item.label}</span>
+                        <span
+                          className={
+                            active
+                              ? 'rounded px-1.5 py-0.5 text-[13px] opacity-90'
+                              : 'rounded bg-[var(--p-surface)] px-1.5 py-0.5 text-[13px] text-[var(--p-muted)]'
+                          }
+                        >
+                          심화
+                        </span>
+                      </button>
+                    );
+                  })}
+                </>
+              )}
+            </div>
+          </>
+        )}
 
         {statusFeedback && (
           <div

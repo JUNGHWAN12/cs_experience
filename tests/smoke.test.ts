@@ -19,12 +19,12 @@ describe('foundation smoke checks', () => {
     expect(viteConfig).toMatchObject({ base: './' });
   });
 
-  it('defines white-link-blue design tokens without pure black or external CDNs', () => {
+  it('defines the navy and cobalt design tokens without pure black or external CDNs', () => {
     expect(tokensCss).toContain('--p-bg: #ffffff');
-    expect(tokensCss).toContain('--p-surface: #f4f4f4');
-    expect(tokensCss).toContain('--p-ink: #111111');
-    expect(tokensCss).toContain('--p-muted: #595959');
-    expect(tokensCss).toContain('--p-accent: #1a4be0');
+    expect(tokensCss).toContain('--p-surface: #f3f6fb');
+    expect(tokensCss).toContain('--p-ink: #11264a');
+    expect(tokensCss).toContain('--p-muted: #485d75');
+    expect(tokensCss).toContain('--p-accent: #164ce4');
     expect(tokensCss.toLowerCase()).not.toContain('#000000');
 
     expect(indexHtml).not.toContain('fonts.googleapis.com');

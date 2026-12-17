@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { RotateCcw } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { RotateCcw, Search } from 'lucide-react';
 import { curriculumCitations } from '../data/citations';
 import curriculumStats from '../data/generated/curriculum-stats.json';
 import { ConfirmActionButton } from './ConfirmActionButton';
@@ -25,13 +25,16 @@ export interface LayoutProps {
 }
 
 const NAV_ITEMS = [
-  { to: '/', label: '홈', end: true },
-  { to: '/curriculum', label: '개념 백과', end: false },
-  { to: '/labs', label: '체험 랩', end: false },
-  { to: '/guide', label: '일러두기', end: false },
-] as const;
+  { to: '/', label: '홈' },
+  { to: '/labs', label: '체험 랩' },
+  { to: '/curriculum', label: '개념 백과' },
+  { to: '/guide', label: '일러두기' },
+];
 
 export function Layout({ hideChrome = false, children }: LayoutProps) {
+  const { pathname } = useLocation();
+  const section = pathname.startsWith('/lab/') ? '/labs'
+    : /^\/(subject|unit)\//.test(pathname) ? '/curriculum' : pathname;
   const handleHeaderReset = async () => {
     const { clearStudyData } = await import('../lib/studyStorage');
     if (!clearStudyData()) return false;
@@ -68,52 +71,35 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
       </a>
 
       {!hideChrome && (
-        <header className="no-print border-b border-[var(--p-line)] bg-[var(--p-bg)]">
-          <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <Link
-                to="/"
-                className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--p-ink)] no-underline"
-              >
-                <span className="rounded-[6px] border border-[var(--p-line)] bg-[var(--p-surface)] px-2 py-0.5 font-mono text-[13px] text-[var(--p-muted)]">
-                  2022 개정
-                </span>
-                <span className="text-[17px] font-medium tracking-[-0.03em]">
-                  정보과 개념 탐구실
-                </span>
+        <header className="site-header no-print">
+          <div className="site-row">
+            <Link className="site-brand" to="/">
+              <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" width="38" height="38">
+                <rect width="40" height="40" rx="12" fill="var(--p-action)" />
+                <path d="M7 10Q15 10 19 14V32Q14 28 7 28Z" fill="white" />
+                <path d="M33 10Q25 10 21 14V32Q26 28 33 28Z" fill="#a3f5d1" />
+                <path d="M11 16H14L16 18V24M25 24V20L29 16" stroke="var(--p-action)" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
+              정보과 개념 탐구실
+            </Link>
+            <nav aria-label="주 메뉴" className="site-nav gap-2">
+              {NAV_ITEMS.map(({ to, label }) => (
+                <Link key={to} to={to} aria-current={section === to ? (pathname === to ? 'page' : 'location') : undefined}>
+                  {label}
+                </Link>
+              ))}
+            </nav>
+            <div className="site-utils">
+              <Link className="site-search" aria-label="체험 검색" to="/labs" state={{ focusSearch: true }}>
+                <Search size={19} aria-hidden="true" /><span>체험 검색</span>
               </Link>
-
-              <nav aria-label="주 메뉴" className="flex flex-wrap items-center gap-2">
-                {NAV_ITEMS.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    className={({ isActive }) =>
-                      [
-                        'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--r-btn)] px-3 text-[15px] no-underline transition-colors',
-                        isActive
-                          ? 'bg-[var(--p-surface)] font-medium text-[var(--p-accent)]'
-                          : 'text-[var(--p-ink)] hover:bg-[var(--p-surface)]',
-                      ].join(' ')
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                ))}
-              </nav>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="hidden text-[13px] text-[var(--p-muted)] xl:inline">
-                공용 크롬북·PC는 수업 후 기록 초기화
-              </span>
               <ConfirmActionButton
+                compact
                 label="내 기록 초기화"
                 {...STUDY_RESET_MESSAGES}
                 onConfirm={handleHeaderReset}
-                icon={<RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--r-btn)] border border-[#858585] bg-[var(--p-bg)] px-3 text-[13px] font-medium text-[var(--p-ink)] transition-colors hover:bg-[var(--p-surface)] [--confirm-width:15em]"
+                icon={<RotateCcw size={16} aria-hidden="true" />}
+                className="site-reset"
               />
             </div>
           </div>
@@ -126,7 +112,7 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
         className={
           hideChrome
             ? 'w-full flex-1 px-3 py-3 sm:px-4'
-            : 'mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8'
+            : `site-main flex-1 ${pathname.startsWith('/lab/') ? 'workspace-main' : ''}`
         }
       >
         {children}
@@ -134,10 +120,10 @@ export function Layout({ hideChrome = false, children }: LayoutProps) {
 
       {!hideChrome && (
         <footer className="no-print mt-12 border-t border-[var(--p-line)] bg-[var(--p-surface)] text-[var(--p-muted)]">
-          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <div className="site-row flex flex-col gap-4 py-7 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1 text-[13px]">
               <p className="font-medium text-[var(--p-ink)]">
-                고등학교 정보과 인터랙티브 개념 탐구실
+                2022 개정 교육과정 · 고등학교 정보과 인터랙티브 개념 탐구실
               </p>
               <p>
                 {curriculumStats.subjectCount}개 과목 교육과정 출처 ·{' '}

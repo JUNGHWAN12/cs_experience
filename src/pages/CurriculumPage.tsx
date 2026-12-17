@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bookmark, RotateCcw, Search } from 'lucide-react';
+import { Bookmark, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import {
   curriculum,
   curriculumStats,
@@ -26,6 +26,7 @@ export function CurriculumPage() {
   const [basis, setBasis] = useState<ConceptBasis | 'all'>('all');
   const [level, setLevel] = useState<ConceptLevel | 'all'>('all');
   const [experience, setExperience] = useState<ExperienceFilter>('all');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [bookmarks, setBookmarks] = useState<string[]>(() => getBookmarks());
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
@@ -112,14 +113,9 @@ export function CurriculumPage() {
     setVisibleCount(INITIAL_VISIBLE_COUNT);
   }, [query, subjectId, unitId, basis, level, experience, bookmarkedOnly]);
 
-  const hasActiveFilter =
-    query.trim().length > 0 ||
-    subjectId !== 'all' ||
-    unitId !== 'all' ||
-    basis !== 'all' ||
-    level !== 'all' ||
-    experience !== 'all' ||
-    bookmarkedOnly;
+  const filterCount = [subjectId, unitId, basis, level, experience]
+    .filter(value => value !== 'all').length;
+  const hasActiveFilter = query.trim().length > 0 || filterCount > 0 || bookmarkedOnly;
 
   const handleToggleBookmark = useCallback((conceptId: string) => {
     const next = toggleBookmark(conceptId);
@@ -138,26 +134,19 @@ export function CurriculumPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="border-b border-[var(--p-line)] pb-5">
-        <p className="font-mono text-[13px] text-[var(--p-muted)]">
-          CURRICULUM ENCYCLOPEDIA
-        </p>
-        <h1 className="mt-1.5 text-3xl font-medium tracking-[-0.04em] text-[var(--p-ink)]">
-          정보과 전체 개념 백과
-        </h1>
+    <div className="reading-page space-y-6">
+      <header>
+        <h1>정보과 전체 개념 백과</h1>
         <p className="mt-2 text-base text-[var(--p-muted)]">
-          <span className="tabular-nums font-medium text-[var(--p-ink)]">
-            {curriculumStats.subjectCount}개 과목 {curriculumStats.conceptCount}개
-          </span>{' '}
-          세부 개념을 키워드, 과목, 단원, 근거(명시/확장), 수준(기본/심화), 체험 상태별로 검색하고 북마크할 수 있습니다.
+          {curriculumStats.subjectCount}개 과목의 {curriculumStats.conceptCount}개 개념을 검색하고,
+          더 알아보고 싶은 개념은 북마크에 담아 두세요.
         </p>
       </header>
 
       {/* Search & Filter Panel */}
       <section
         aria-label="필터 패널"
-        className="space-y-4 rounded-[var(--r-md)] border border-[var(--p-line)] bg-[var(--p-surface)] p-4 sm:p-5"
+        className="catalog-search space-y-3"
       >
         <div>
           <label
@@ -178,13 +167,27 @@ export function CurriculumPage() {
               autoComplete="off"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="개념명, 설명, 성취기준 코드 입력 (예: 허프만, k-평균, 12정01-01)…"
+              placeholder="개념명, 설명, 성취기준 코드"
               className="min-h-[44px] w-full rounded-[var(--r-btn)] border border-[var(--p-line)] bg-[var(--p-bg)] py-2 pl-10 pr-4 text-base text-[var(--p-ink)] placeholder:text-[var(--p-muted)]"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <button
+          type="button"
+          aria-expanded={filtersOpen}
+          aria-controls="concept-filters"
+          className="flex min-h-[44px] items-center gap-2 text-sm font-medium text-[var(--p-deep)] lg:hidden"
+          onClick={() => setFiltersOpen(open => !open)}
+        >
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          상세 필터 {filtersOpen ? '접기' : '열기'}{filterCount > 0 && ` (적용 ${filterCount}개)`}
+        </button>
+
+        <div
+          id="concept-filters"
+          className={`${filtersOpen ? 'grid' : 'hidden'} grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-5`}
+        >
           <div>
             <label
               htmlFor="filter-subject"
@@ -298,7 +301,7 @@ export function CurriculumPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--p-line)] pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"

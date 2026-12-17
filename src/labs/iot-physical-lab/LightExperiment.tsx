@@ -104,6 +104,11 @@ export function LightExperiment({ params, previous, percent, onChange }: LightPr
       task={digital
         ? '스위치를 켜고 꺼 보세요. 조절기로 돌아가면 어떤 밝기를 더 만들 수 있을까요?'
         : '25%와 75%를 번갈아 눌러 보세요. 불빛이 밝아질 때 파란 띠의 폭은 어떻게 달라지나요?'}
+      comparison={[
+        ['입력', digital ? '스위치' : '조절기'], ['켜진 비율', percent + '%'],
+        ['반복 속도', hz + 'Hz'], ['한 번 켜진 시간', (period * percent / 100).toFixed(2) + 'ms'],
+        ['조명', state],
+      ]}
       scene={<Lamp label={`교실 조명 설정 ${percent}%, ${state}`} percent={percent} />}
       readings={[['켜진 비율', `${percent}%`], ['꺼진 비율', `${100 - percent}%`], ['조명 상태', state]]}
       controls={
