@@ -40,6 +40,7 @@ export const ConceptRow = memo(function ConceptRow({
   return (
     <article
       id={concept.id}
+      data-subject={concept.subjectId}
       className={[
         'rounded-[var(--r-md)] border bg-[var(--p-bg)] p-4 sm:p-5 transition-colors',
         highlighted
@@ -47,11 +48,11 @@ export const ConceptRow = memo(function ConceptRow({
           : 'border-[var(--p-line)]',
       ].join(' ')}
     >
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 flex-1 space-y-2">
           {showContext && subject && unit && (
             <div className="-my-1 flex flex-wrap items-center gap-x-2 text-[13px] text-[var(--p-muted)]">
-              <span className="font-mono font-medium text-[var(--p-ink)]">
+              <span className="subject-marker">
                 {subject.number} · {subject.code}
               </span>
               <Link
@@ -75,7 +76,7 @@ export const ConceptRow = memo(function ConceptRow({
           )}
 
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-[17px] font-medium text-[var(--p-ink)]">
+            <h3 className="text-[19px] font-medium text-[var(--p-ink)]">
               {concept.title}
             </h3>
 

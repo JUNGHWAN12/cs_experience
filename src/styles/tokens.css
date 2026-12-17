@@ -1,28 +1,33 @@
 :root {
   --p-bg: #ffffff;
-  --p-surface: #f4f4f4;
-  --p-ink: #111111;
-  --p-muted: #595959;
-  --p-accent: #1a4be0;
+  --p-surface: #f3f6fb;
+  --p-soft: #eaf3ff;
+  --p-deep: #123cab;
+  --p-green: #066452;
+  --p-mint: #e3f6ee;
+  --p-control: #7a8da9;
+  --p-ink: #11264a;
+  --p-muted: #485d75;
+  --p-accent: #164ce4;
   --p-accent-ink: #ffffff;
-  --p-action: #1a4be0;
+  --p-action: #164ce4;
   --p-action-ink: #ffffff;
   --p-inv-bg: #111111;
   --p-inv-surface: #1e1e1e;
   --p-inv-ink: #ffffff;
   --p-inv-muted: #9a9a9a;
-  --p-line: rgba(17, 17, 17, 0.12);
+  --p-line: #d8e2ef;
 
   --r-lg: 20px;
   --r-md: 12px;
   --r-sm: 8px;
-  --r-btn: 8px;
+  --r-btn: 10px;
 
-  --font-display: "Host Grotesk", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
-  --font-text: "Host Grotesk", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+  --font-display: "Pretendard", "Noto Sans KR", "Host Grotesk", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-text: "Pretendard", "Noto Sans KR", "Host Grotesk", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  --display-weight: 500;
+  --display-weight: 700;
   --display-tracking: -0.035em;
   --display-tracking-xl: -0.04em;
 }
@@ -35,8 +40,15 @@
     font-size: 16px;
     line-height: 1.6;
     touch-action: manipulation;
+    scrollbar-color: #8298b6 var(--p-surface);
+    caret-color: var(--p-accent);
+    text-underline-offset: 0.22em;
   }
 
+  ::selection { color: var(--p-ink); background: #c9ddff; }
+  button:enabled, summary, select, input[type=range] { cursor: pointer; }
+  button:disabled { cursor: default; }
+  input::placeholder, textarea::placeholder { color: var(--p-muted); }
   body {
     margin: 0;
     min-height: 100vh;
@@ -93,15 +105,15 @@
 
 @layer components {
   .taste-card {
-    background-color: var(--p-surface);
+    background-color: var(--p-bg);
     border: 1px solid var(--p-line);
     border-radius: var(--r-md);
-    transition: transform 160ms ease, border-color 160ms ease;
+    transition: border-color 160ms ease, background-color 160ms ease;
   }
 
-  .taste-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(17, 17, 17, 0.28);
+  a.taste-card:hover {
+    background: var(--p-surface);
+    border-color: var(--p-accent);
   }
 
   .skip-link {
@@ -136,9 +148,6 @@
     scroll-behavior: auto !important;
   }
 
-  .taste-card:hover {
-    transform: none;
-  }
 }
 
 @media print {

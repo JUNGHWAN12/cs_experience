@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 interface ConfirmActionButtonProps {
   label: string;
+  compact?: boolean;
   confirmLabel: string;
   onConfirm: () => boolean | void | Promise<boolean | void>;
   className?: string;
@@ -17,6 +18,7 @@ interface ConfirmActionButtonProps {
 
 export function ConfirmActionButton({
   label,
+  compact,
   confirmLabel,
   onConfirm,
   className,
@@ -69,6 +71,7 @@ export function ConfirmActionButton({
       <button
         type="button"
         className={className}
+        aria-label={compact && armed ? `모두 삭제. ${confirmLabel}` : undefined}
         style={armed ? { color: '#b3261e', borderColor: '#b3261e', backgroundColor: '#fff' } : undefined}
         title={title}
         aria-disabled={state === 'pending' || undefined}
@@ -81,8 +84,8 @@ export function ConfirmActionButton({
         }}
       >
         {icon}
-        {/* Reserve the warning's space so a second press lands on the same target. */}
-        <span
+        {/* Compact toolbars show the full warning just below the same target. */}
+        {compact ? <span>{armed ? '모두 삭제' : label}</span> : <span
           className="grid max-w-[var(--confirm-width,11em)] text-balance leading-[1.45] break-keep after:invisible after:col-start-1 after:row-start-1 after:content-[attr(data-confirm)]"
           data-confirm={confirmLabel}
         >
@@ -91,9 +94,9 @@ export function ConfirmActionButton({
             {state === 'success' && <span aria-hidden="true"> · 완료</span>}
             {state === 'error' && <span aria-hidden="true"> · 삭제 실패</span>}
           </span>
-        </span>
+        </span>}
       </button>
-      <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+      <span role="status" aria-live="polite" aria-atomic="true" className={compact ? `reset-note ${state}` : 'sr-only'}>
         {armed ? confirmLabel : toolbarMessage ?? result}
       </span>
     </>

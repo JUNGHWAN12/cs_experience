@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Children, isValidElement, useState, type ReactNode } from 'react';
 import './activity.css';
 
 interface ActivityProps {
@@ -7,13 +7,32 @@ interface ActivityProps {
   result: ReactNode;
 }
 
+// The lab results use text, formatted numbers and inline markup. Keep a
+// read-only first reading without mounting a second set of live elements.
+function reading(node: ReactNode): string {
+  return Children.toArray(node).map(part => {
+    if (!isValidElement<{ children?: ReactNode }>(part)) return String(part);
+    return part.type === 'br' ? ' ' : reading(part.props.children);
+  }).join('');
+}
+
 export function Activity({ children, controls, result }: ActivityProps) {
+  const current = reading(result);
+  const [initial] = useState(current);
   return (
     <div className="trial">
       <div className="trial-scene">{children}</div>
       <div className="trial-actions">
         <div className="trial-input">{controls}</div>
-        <div className="trial-outcome" role="status" aria-atomic="true">{result}</div>
+        <dl className="trial-readings" aria-label="첫 실험 관찰 결과">
+          {initial && initial !== current && (
+            <div><dt>처음</dt><dd>{initial}</dd></div>
+          )}
+          <div>
+            <dt>지금</dt>
+            <dd className="trial-outcome" role="status" aria-atomic="true">{result}</dd>
+          </div>
+        </dl>
       </div>
     </div>
   );

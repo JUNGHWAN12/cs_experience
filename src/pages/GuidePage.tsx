@@ -1,3 +1,4 @@
+import { SectionLinks } from '../components/SectionLinks';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
@@ -33,23 +34,30 @@ export function GuidePage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
+    <div className="reading-page mx-auto max-w-4xl space-y-10">
       <header className="border-b border-[var(--p-line)] pb-6">
-        <p className="font-mono text-[13px] text-[var(--p-muted)]">
-          GUIDE · 이용 안내 및 표기 기준
-        </p>
         <h1 className="mt-2 text-3xl font-medium tracking-[-0.04em] text-[var(--p-ink)]">
           일러두기
         </h1>
         <p className="mt-3 text-base leading-relaxed text-[var(--p-muted)]">
-          이 탐구실은 2022 개정 고등학교 정보과 교육과정의 성취기준과 세부 개념을 정확하게 구분하고, 원리를 직접 실험할 수 있도록 설계되었습니다.
+          <Link to="/labs">체험 랩</Link>에서 궁금한 질문을 골라 직접 실험해 보세요.
+          무엇이 달라졌는지 내 말로 설명한 뒤 <Link to="/curriculum">개념 백과</Link>에서 관련 용어를 찾아볼 수 있습니다.
         </p>
+        <SectionLinks
+          items={[
+            ['guide-criteria-heading', '표기 기준'],
+            ['guide-mapping-heading', '체험 연결'],
+            ['guide-source-heading', '자료 출처'],
+            ['guide-storage-heading', '공용 기기 사용'],
+          ]}
+        />
       </header>
 
       {/* 근거(명시/확장) & 수준(기본/심화) */}
       <section aria-labelledby="guide-criteria-heading" className="space-y-5">
         <h2
           id="guide-criteria-heading"
+          tabIndex={-1}
           className="text-2xl font-medium text-[var(--p-ink)]"
         >
           개념 표기 기준 (근거 · 수준)
@@ -132,6 +140,7 @@ export function GuidePage() {
       <section aria-labelledby="guide-mapping-heading" className="space-y-4">
         <h2
           id="guide-mapping-heading"
+          tabIndex={-1}
           className="text-2xl font-medium text-[var(--p-ink)]"
         >
           개념과 체험 랩 연결 기준
@@ -197,6 +206,7 @@ export function GuidePage() {
       <section aria-labelledby="guide-source-heading" className="space-y-4">
         <h2
           id="guide-source-heading"
+          tabIndex={-1}
           className="text-2xl font-medium text-[var(--p-ink)]"
         >
           공식 교육과정 출처 및 데이터 안내
@@ -227,12 +237,13 @@ export function GuidePage() {
       >
         <h2
           id="guide-storage-heading"
+          tabIndex={-1}
           className="text-xl font-medium text-[var(--p-ink)]"
         >
           공용 크롬북 · 실습실 PC 사용 안내
         </h2>
         <p className="mt-2 text-base leading-relaxed text-[var(--p-muted)]">
-          학습 기록은 외부 서버로 전송되지 않고 현재 브라우저에만 저장됩니다. 공용 기기에서 학습을 마치면
+          첫 실험에 적은 내 설명은 따로 저장되지 않습니다. 북마크·미션 기록·프로젝트 초안은 현재 브라우저에만 저장됩니다. 공용 기기에서 학습을 마치면
           화면 상단이나 아래의 ‘내 기록 초기화’ 버튼을 두 번 누르세요. 북마크·미션 기록·프로젝트 초안(기획서와 루브릭)이 모두 지워집니다.
         </p>
 

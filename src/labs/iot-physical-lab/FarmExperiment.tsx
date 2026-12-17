@@ -62,9 +62,15 @@ export function FarmExperiment({ params, previous, pipeline, onChange }: FarmPro
     <Experiment
       title="인터넷이 끊겨도 물이 나올까?"
       task={task}
+      comparison={[
+        ['연결', online ? '연결' : '끊김'], ['수분', soil + '%'],
+        ['조건', soilOp + threshold + '%'], ['밸브', valve],
+        ['기록', online ? '저장' : '중단'], ['알림', message],
+      ]}
       scene={
         <Garden
           soil={soil} online={online} water={water} alerting={alerting}
+          location={location} threshold={threshold} operator={soilOp}
           label={`${location} 수분 ${soil}%, 인터넷 ${connection}, 급수 밸브 ${valve}, 클라우드 기록 ${record}, 휴대폰 알림 ${message}`}
         />
       }
@@ -89,7 +95,7 @@ export function FarmExperiment({ params, previous, pipeline, onChange }: FarmPro
           </div>
           <PercentControl
             label="흙의 수분" percent={soil}
-            choices={[threshold + 8 * step, threshold, adjacent]}
+            choices={[threshold + 8 * step, adjacent, threshold]}
             onChange={soilMoisture => onChange({ soilMoisture })}
           />
           <div>

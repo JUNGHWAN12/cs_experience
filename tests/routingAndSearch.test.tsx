@@ -19,6 +19,7 @@ import { LabShell } from '../src/components/LabShell';
 import { PlannedLabView } from '../src/components/PlannedLabView';
 import {
   compactStandardCode,
+  curriculum,
   curriculumStats,
   getConceptById,
   searchConcepts,
@@ -322,6 +323,22 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     expect(text).not.toMatch(/\bM[1-5]\b/);
   });
 
+  it('keeps the introduction, curriculum and filtered lab links separate on each subject card', async () => {
+    renderApp(['/']);
+    const subjects = within(await screen.findByRole('region', { name: '과목별 교육과정 탐색' }));
+    expect(subjects.getAllByRole('article')).toHaveLength(curriculumStats.subjectCount);
+    for (const { id, name } of curriculum.subjects) {
+      const card = within(subjects.getByRole('article', { name }));
+      expect(card.getByRole('link', { name })).toHaveAttribute('href', `/subject/${id}`);
+      const summary = card.getByText('과목 소개');
+      expect(summary.closest('details')).not.toHaveAttribute('open');
+      fireEvent.click(summary);
+      expect(summary.closest('details')).toHaveAttribute('open');
+      expect(card.getByRole('link', { name: `${name} 체험 랩` }))
+        .toHaveAttribute('href', `/labs?subject=${id}`);
+    }
+  });
+
   it('focuses main#top when clicking the skip link under HashRouter without navigating to 404', async () => {
     window.location.hash = '#/guide';
 
@@ -391,7 +408,7 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     const headerReset = within(header).getByRole('button', { name: '내 기록 초기화' });
     fireEvent.click(headerReset);
     expect(getBookmarks()).toEqual(['info-1-2-huffman-coding']);
-    expect(headerReset).toHaveAccessibleName('한 번 더 누르면 북마크·미션·프로젝트 초안이 모두 지워집니다');
+    expect(headerReset).toHaveAccessibleName('모두 삭제. 한 번 더 누르면 북마크·미션·프로젝트 초안이 모두 지워집니다');
     fireEvent.click(headerReset);
     await waitFor(() => {
       expect(getBookmarks()).toEqual([]);
@@ -738,6 +755,106 @@ describe('Task 4: App Shell, Guide, Encyclopedia, Official PDF Accordion & LabSh
     // Zero internal milestone codes
     const text = document.body.textContent ?? '';
     expect(text).not.toMatch(/\bM[1-5]\b/);
+  });
+
+  it('keeps the lab introductions separate from the visible questions', async () => {
+    renderApp(['/labs']);
+    await screen.findByRole('searchbox', { name: '체험 찾기' });
+    const cards = screen.getAllByRole('article');
+    const ready = registry.getReadyLabs();
+    expect(cards).toHaveLength(ready.length);
+    for (const [i, card] of cards.entries()) {
+      expect(card).toHaveAccessibleName(ready[i].title);
+      expect(card.querySelector('svg.lab-diagram[aria-hidden="true"]')?.childElementCount).toBeGreaterThan(0);
+      const links = within(card).getAllByRole('link');
+      expect(links.map(link => link.getAttribute('href'))).toEqual(
+        ready[i].presets.map(preset => `/lab/${ready[i].id}?preset=${preset.id}`),
+      );
+    }
+    const first = within(cards[0]);
+    const toggle = first.getByRole('button', { name: `${ready[0].title} 소개` });
+    const intro = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+    expect(intro).not.toBeVisible();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(intro).toBeVisible();
+    expect(intro).toHaveTextContent(ready[0].summary);
+    expect(intro).toHaveTextContent(ready[0].unitIds.join(', '));
+    expect(first.getAllByRole('link')).toHaveLength(2);
+    fireEvent.click(toggle);
+    expect(intro).not.toBeVisible();
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('clears just the search term with the button or Escape and keeps the subject', async () => {
+    renderApp(['/labs?subject=info']);
+    const search = await screen.findByRole('searchbox', { name: '체험 찾기' });
+    const picker = screen.getByRole('combobox', { name: '과목별 체험 랩 필터' });
+    const selected = screen.getByRole('button', { name: '정보', pressed: true });
+    const total = document.querySelectorAll('article a').length;
+    fireEvent.change(search, { target: { value: '스마트 팜' } });
+    expect(document.querySelectorAll('article a')).toHaveLength(1);
+    expect(document.querySelector('article mark')).toHaveTextContent('스마트 팜');
+    fireEvent.click(screen.getByRole('button', { name: '검색어 지우기' }));
+    expect(search).toHaveFocus();
+    expect(search).toHaveValue('');
+    expect(document.querySelectorAll('article a')).toHaveLength(total);
+
+    fireEvent.change(search, { target: { value: '인터넷이 끊겨도' } });
+    fireEvent.keyDown(search, { key: 'Escape', isComposing: true });
+    expect(search).toHaveValue('인터넷이 끊겨도');
+    fireEvent.keyDown(search, { key: 'Escape' });
+    expect(search).toHaveValue('');
+    expect(picker).toHaveValue('info');
+    expect(selected).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelectorAll('article a')).toHaveLength(total);
+    document.documentElement.scrollTop = 1500;
+    fireEvent.click(screen.getByRole('button', { name: '목록 처음으로' }));
+    expect(search).toHaveFocus();
+    expect(document.documentElement.scrollTop).toBe(0);
+  });
+
+  it('highlights the original spelling when a query skips spaces, dots or hyphens', async () => {
+    renderApp(['/labs']);
+    const search = await screen.findByRole('searchbox', { name: '체험 찾기' });
+    for (const [term, original] of [
+      ['두초승달', '두 초승달'],
+      ['knn', 'k-NN'],
+      ['Knn결정트리', 'k-NN · 결정 트리'],
+    ]) {
+      fireEvent.change(search, { target: { value: term } });
+      const result = document.querySelector('a[href*="preset=decision-boundaries"]');
+      expect(result?.querySelector('mark')?.textContent).toBe(original);
+      expect(result).toHaveTextContent('두 초승달을 직선 하나로 나눌 수 있을까?');
+    }
+    fireEvent.change(search, { target: { value: ' ·- ' } });
+    expect(document.querySelector('article mark')).toBeNull();
+    expect(document.querySelectorAll('article a')).toHaveLength(57);
+  });
+
+  it('recovers from an empty result without losing the search focus', async () => {
+    renderApp(['/labs?subject=info&q=unmatched%20word']);
+    const all = await screen.findByRole('button', { name: '전체 질문 보기' });
+    fireEvent.click(all);
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+    expect(screen.getByRole('combobox')).toHaveValue('all');
+    expect(document.querySelectorAll('article a')).toHaveLength(57);
+  });
+
+  it('restores a filtered question map from the URL and clears both filters', async () => {
+    renderApp(['/labs?subject=info&q=스마트%20팜']);
+    const search = await screen.findByRole('searchbox', { name: '체험 찾기' });
+    expect(search).toHaveValue('스마트 팜');
+    const subject = screen.getByRole('combobox', { name: '과목별 체험 랩 필터' });
+    expect(subject).toHaveValue('info');
+    expect(screen.getByRole('link', { name: /인터넷이 끊겨도/ })).toHaveAttribute(
+      'href', '/lab/iot-physical-lab?preset=iot-4stage',
+    );
+    fireEvent.click(screen.getByRole('button', { name: '검색 조건 지우기' }));
+    expect(search).toHaveValue('');
+    expect(search).toHaveFocus();
+    expect(subject).toHaveValue('all');
+    expect(document.querySelectorAll('article a[href*="preset="]')).toHaveLength(57);
   });
 
   it('opens experiments by question and narrows the directory by question or concept', async () => {

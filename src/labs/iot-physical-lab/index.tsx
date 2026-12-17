@@ -547,6 +547,7 @@ export default function IotPhysicalLab({
     <div key={currentScopeKey} data-lab-id="iot-physical-lab" data-preset-id={presetId}>
       {isPwmPreset ? (
         <LightExperiment
+          key={pwmState.scopeKey}
           params={pwmParams}
           previous={pwmState.previous}
           percent={pwmOutput(pwmParams).pwmPercent}
@@ -554,6 +555,7 @@ export default function IotPhysicalLab({
         />
       ) : (
         <FarmExperiment
+          key={iotState.scopeKey}
           params={iotParams}
           previous={iotState.previous}
           pipeline={iotPipeline}

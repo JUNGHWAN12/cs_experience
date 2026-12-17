@@ -21,4 +21,8 @@ it('lets the student change a measured value and read the unit and selection', (
   expect(button).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('status')).toHaveTextContent('동전 3개');
   expect(screen.getByText('3개')).toBeVisible();
+  expect(screen.getByLabelText('첫 실험 관찰 결과')).toHaveTextContent('처음동전 0개지금동전 3개');
+  fireEvent.click(screen.getByRole('button', { name: '없음' }));
+  expect(screen.queryByText('처음')).not.toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent('동전 0개');
 });
